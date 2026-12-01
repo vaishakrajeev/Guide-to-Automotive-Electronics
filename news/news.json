@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "source_note": "Aggregated from different Internet sources. Summaries are written in our own words; follow the links for the full stories.",
   "trends": [
     {
@@ -184,9 +184,23 @@
     {
       "id": "sdv-india",
       "chip": "SDV & India engineering",
-      "title": "Software-defined vehicles are pulling engineering work into India",
-      "summary": "India's engineering firms are building AI toolchains such as L&T Technology Services' SDVault.ai and moving teams next to customers, as KPIT has done with a new office beside Volkswagen in Wolfsburg. Industry leaders, Synopsys and CAAR's SDV adviser all say India and its carmakers must own their vehicle software and electronics and spend more on R&D, while the government's PLI Auto scheme backs local production of advanced automotive technology.",
+      "title": "Software-defined vehicles are reshaping engineering, with India at the centre",
+      "summary": "Engineering for software-defined vehicles is being reorganised around AI: Volkswagen and Accenture plan an AI-driven engineering joint venture, and L&T Technology Services has launched its SDVault.ai toolchain. Indian firms are moving teams next to customers, as KPIT has done beside Volkswagen in Wolfsburg, while industry leaders, Synopsys and CAAR's SDV adviser say India and its carmakers must own their vehicle software and spend more on R&D, backed by the government's PLI Auto scheme.",
       "items": [
+        {
+          "date": "2026-11-30",
+          "title": "Volkswagen Group and Accenture to form AI-driven engineering joint venture",
+          "source": "Accenture Newsroom",
+          "url": "https://newsroom.accenture.com/news/2026/volkswagen-group-and-accenture-to-form-ai-driven-engineering-joint-venture",
+          "summary": "Volkswagen Group and Accenture plan a joint venture to provide AI-driven engineering, with a new ownership structure aimed at making it a global automotive technology player. It is another sign that vehicle and software engineering is being reorganised around AI tools.",
+          "keywords": [
+            "Engineering Services",
+            "AI",
+            "Software-Defined Vehicle",
+            "Volkswagen"
+          ],
+          "script": "Accenture has announced that it will form an A I driven engineering joint venture with the Volkswagen Group. The announcement describes a new ownership structure designed to position the business alongside technology and A I companies, with the stated goal of becoming a global automotive tech driver. The full press release could not be read for this overview, so details such as the ownership split, staff numbers, locations and timing are not reported here.\n\nWhy would a carmaker put engineering work into a joint venture with a consulting and technology firm? Vehicle development has become dominated by software and electronics. A modern car carries many millions of lines of code across its control units and central computers, and that code must be specified, written, integrated, tested and updated for years after the car is sold. Carmakers want the scale and tooling of software companies, while technology firms want deep automotive know how. A joint venture lets both sides share the cost, the risk and the people, and it can sell its services to other carmakers too.\n\nA I is being applied across this engineering chain. Language models can help turn requirements into structured specifications and trace each requirement to its tests. Code assistants can generate boilerplate such as communication stacks and configuration files. The biggest gains are often in testing. Software in the loop testing runs control code against simulated vehicles on ordinary servers, and hardware in the loop testing connects a real control unit to a real time simulator of the engine, battery or chassis. A I can generate test cases, spot unusual results and prioritise which tests to rerun after a change.\n\nAutomotive rules limit how far this can go. Development follows the V model, in which every design step on the way down is matched by a verification step on the way up. Process maturity is assessed with Automotive S P I C E, and safety relevant software must follow I S O twenty six two six two, which requires the tools used in development to be qualified when their errors could go unnoticed. Any A I generated code or test therefore still needs review, traceability and evidence that it does what it should.\n\nFor engineers and students, it is worth learning both the V model and modern test automation, because A I tools are arriving in both. The full report from Accenture Newsroom is linked on this page."
+        },
         {
           "date": "2026-11-28",
           "title": "KPIT opens Wolfsburg engineering office to work closer with Volkswagen",
@@ -284,22 +298,6 @@
           "audio_sec": 170
         },
         {
-          "date": "2026-11-24",
-          "title": "Tech firm claims AI-led virtual twins can deliver 10x engineering gains for OEMs",
-          "source": "ET Auto",
-          "url": "https://auto.economictimes.indiatimes.com/news/auto-technology/this-tech-co-claims-ai-led-virtual-twins-can-deliver-10x-engineering-gains-help-oems-match-china-speed/136134992",
-          "summary": "A technology company tells ET Auto that AI-driven virtual twins can make vehicle engineering ten times faster and help established carmakers keep up with Chinese development speed. The 10x figure is the company's own claim, framed against the pressure of SDVs and fast electrification.",
-          "keywords": [
-            "Virtual Twin",
-            "AI",
-            "Virtual Validation",
-            "Software-Defined Vehicle"
-          ],
-          "script": "ET Auto has published an interview with a technology company that says A I led virtual twins can deliver ten times gains in engineering productivity. The company argues that this could help established carmakers match what the industry calls China speed, the much shorter development cycles of Chinese manufacturers. The pitch is set against the pressure created by software defined vehicles and rapid electrification. The source article could not be opened for this overview, so the details come from its published summary. Keep in mind that the ten times figure is the company's own claim.\n\nWhat is a virtual twin? It is a digital model of a product that behaves like the real one closely enough to be used for engineering decisions. In vehicle development it can describe the mechanical structure, the thermal behaviour of a battery, the dynamics of the chassis, or the electronics and software that control them. Engineers test the model instead of waiting for physical prototypes, which are expensive and arrive late.\n\nFor electronics and software, the key methods have names worth knowing. Model in the loop tests control algorithms as simulation models. Software in the loop runs the real compiled code on a computer against a simulated vehicle. Hardware in the loop connects a real E C U to a real time simulator that pretends to be the rest of the car, feeding it sensor signals and reading its outputs. A virtual E C U goes one step further and runs the production software on a simulated processor, so testing can start before the hardware exists.\n\nWhere does A I come in? Simulation produces huge amounts of data. Machine learning can build fast surrogate models that approximate slow physics simulations, suggest test cases that are most likely to find faults, and help engineers sort through results. For driver assistance, A I is also used to generate realistic traffic scenarios.\n\nThere are limits. A twin is only as good as its validation against real measurements, and safety standards such as I S O twenty six two six two expect clear evidence that simulation tools are trustworthy. Physical testing does not disappear. It becomes more targeted. Prototype vehicles are then used mainly to confirm what the models predicted and to calibrate them for the next round of work.\n\nVirtual validation is one of the fastest growing skills in automotive engineering. The full report from ET Auto is linked on this page.",
-          "audio": "news/audio/d4948b788f06.mp3",
-          "audio_sec": 157
-        },
-        {
           "date": "2026-11-23",
           "title": "L&T Technology Services launches AI platform for software-defined vehicle engineering",
           "source": "ET Auto",
@@ -322,8 +320,23 @@
       "id": "power-electronics",
       "chip": "Power electronics",
       "title": "Power electronics and electrified powertrains",
-      "summary": "Better high-voltage DC/DC conversion, hybrids built for several powertrain options, isolated drivers for solid-state relays and higher-power LIN motor drivers for smart actuators. Charging is going hands-free too, with Mahle pairing automated parking and 11 kW inductive charging. In India, Toyota is expanding hybrid capacity and may extend its flex-fuel hybrid powertrain beyond the Innova Hycross, while in the 12-volt aftermarket, continuous battery monitors and supercapacitor starters are adding electronics to battery care.",
+      "summary": "Silicon carbide is spreading beyond traction inverters: onsemi is working with Toyota Industries on electric compressors and has a Nidec Mobility design win for its SiC JFETs in hybrids. Alongside come better high-voltage DC/DC conversion, hybrids built for several powertrain options and higher-power LIN motor drivers for smart actuators. Charging is going hands-free with Mahle's automated parking and 11 kW inductive charging, Toyota is expanding hybrid capacity in India, and 12-volt battery care is gaining continuous monitors and supercapacitor starters.",
       "items": [
+        {
+          "date": "2026-11-30",
+          "title": "onsemi widens automotive work with Toyota Industries and Nidec Mobility",
+          "source": "Autocar Professional",
+          "url": "https://www.autocarpro.in/news/onsemi-expands-automotive-technology-work-with-toyota-nidec-136236",
+          "summary": "onsemi is working with Toyota Industries on electric compressors and has won a Nidec Mobility design for its EliteSiC JFET technology in hybrid vehicles. Both deals show silicon carbide power devices spreading from traction inverters into auxiliary high-voltage loads.",
+          "keywords": [
+            "Silicon Carbide",
+            "JFET",
+            "Electric Compressor",
+            "Power Electronics",
+            "Hybrid Vehicles"
+          ],
+          "script": "Onsemi, the American chipmaker, has widened its automotive work with two Japanese partners, according to a report in Autocar Professional. The first is a collaboration with Toyota Industries on electric compressors, the units that drive the air conditioning and battery cooling loop in electrified cars. The second is a design win at Nidec Mobility for onsemi's Elite S I C J F E T technology in hybrid vehicle applications. Other coverage noted that, as electrified vehicles run hotter and at higher voltages, the compressor has become as much an electronics task as a mechanical one. The full article could not be read for this overview, so only these headline points are reported.\n\nWhy does a compressor need advanced power chips? In a petrol car, the air conditioning compressor is driven by a belt from the engine. In a hybrid or battery electric car the engine may be off, so the compressor gets its own electric motor, fed directly from the high voltage battery. A small inverter sits on the compressor housing. It turns direct current from the battery into three phase alternating current, switching transistors on and off thousands of times a second to control motor speed. The same refrigerant loop often cools the battery during fast charging. As packs move from four hundred volt to eight hundred volt designs, the switches in that inverter must block higher voltages while staying efficient in a hot, cramped space.\n\nThat is where silicon carbide comes in. Silicon carbide is a wide band gap semiconductor. It withstands a much stronger electric field than silicon, so a smaller device can block the same voltage with lower resistance. It also tolerates heat and switches faster, shrinking nearby filters and heat sinks. Most automotive silicon carbide parts are MOSFETs, controlled by the voltage on an insulated gate. A J F E T, or junction field effect transistor, controls current with a reverse biased junction instead of an oxide layer. It is normally on, so designers often pair it with a small low voltage silicon MOSFET in a cascode arrangement to make a normally off switch. The appeal is very low on resistance per chip area and no gate oxide to wear out. Discrete parts for cars are qualified to the A E C Q one hundred and one standard, and the inverter's safety design follows I S O twenty six two six two.\n\nFor students, compressor inverters are a compact way to learn motor control, thermal design and wide band gap devices in one box. The full report from Autocar Professional is linked on this page."
+        },
         {
           "date": "2026-11-28",
           "title": "Mahle develops automated parking with wireless EV charging",
@@ -424,22 +437,6 @@
         },
         {
           "date": "2026-11-20",
-          "title": "Toshiba launches photovoltaic-output photocoupler for automotive relays",
-          "source": "PV Magazine",
-          "url": "https://www.pv-magazine.com/2026/11/20/toshiba-launches-photovoltaic-output-photocoupler-for-automotive-relays/",
-          "summary": "Toshiba has introduced the TLX9909, an optically isolated device that generates its own gate voltage to switch MOSFET-based solid-state relays in vehicle equipment.",
-          "keywords": [
-            "Photocoupler",
-            "Solid-State Relay",
-            "Galvanic Isolation",
-            "MOSFET Gate Drive"
-          ],
-          "script": "Toshiba has launched a new part for automotive equipment called the T L X ninety nine oh nine. It is a photovoltaic-output photocoupler. Its job is to drive solid-state relays, often shortened to S S Rs, which replace mechanical relays in a vehicle. The announcement was reported by P V Magazine. The short alert we received did not list electrical ratings or a shipping date, so we will not guess at those. Instead, let's look at how this kind of device works and why carmakers want it.\n\nStart with the problem. A relay lets a small control signal switch a much larger load, while keeping the two circuits apart. A classic electromechanical relay uses a coil and moving contacts. It is cheap and robust, but contacts wear, they bounce, they can arc, and they click. A solid-state relay does the same job with semiconductors, usually two power MOSFETs connected back to back so they can block current in both directions.\n\nThe tricky part is driving those MOSFETs. Their gates must be lifted several volts above their sources, and in a high-voltage system the sources may float hundreds of volts away from the low-voltage control electronics. That is where a photovoltaic-output photocoupler comes in. On the input side there is an infrared L E D. On the output side there is a stack of tiny photodiodes connected in series, acting like a miniature solar cell. When the L E D lights up, the photodiode stack generates a small voltage on its own, with no isolated power supply needed. That voltage charges the MOSFET gates and turns the relay on. When the L E D switches off, an internal discharge circuit pulls the gates down and the relay opens.\n\nThe light path is the isolation barrier. There is no electrical connection between the microcontroller side and the switched side, which is what designers call galvanic isolation. Package design matters a lot here, because creepage and clearance distances decide how much voltage the barrier can safely withstand over the life of the car.\n\nIn electric vehicles, isolated switches like these are commonly used around the battery, for example in insulation-resistance monitoring and in battery management circuits. For automotive use, optoelectronic parts are normally qualified to A E C Q one oh two stress tests.\n\nTo go further, study MOSFET gate charge, turn-on time and isolation coordination. The full report from P V Magazine is linked on this page.",
-          "audio": "news/audio/818603930e8f.mp3",
-          "audio_sec": 157
-        },
-        {
-          "date": "2026-11-20",
           "title": "Toyota Develops New Hybrid for Future Multi-Pathway Vehicle Platforms",
           "source": "Electronic Design",
           "url": "https://www.electronicdesign.com/markets/automotive/article/55420296/electronic-design-toyota-develops-new-hybrid-for-future-multi-pathway-vehicle-platforms",
@@ -458,9 +455,51 @@
     {
       "id": "ecu-sensing-supply-chain",
       "chip": "ECUs & sensing",
-      "title": "ECUs, cameras and the electronics supply chain",
-      "summary": "Electronics manufacturing is spreading to new players and places, from Aimtron's push into electric two- and three-wheeler electronics in India to Sahasra's Asetronics venture and a Hongfa and VinFast plant in Vietnam, while Forvia Hella has named a new head for its China electronics business. Component supply is a growing concern: AI servers compete with cars for circuit-board capacity and MLCC makers are speeding up expansion, while CT scanning and self-calibrating sensors aim to cut defects and end-of-line work.",
+      "title": "ECUs, lighting chips and the electronics supply chain",
+      "summary": "Partnerships are reshaping who builds vehicle control units: Huaqin Automotive Electronics has signed an MoU with NXP, and India Nippon Electricals is teaming up with BorgWarner on fuel-injection ECUs. Manufacturing is spreading to new players and places, from Aimtron's growing automotive business in India to a Hongfa and VinFast plant in Vietnam, while Forvia Hella has a new head for its China electronics unit. Chipmakers such as NOVOSENSE are targeting LED lighting, Infineon's self-calibrating angle sensors cut end-of-line work, and MLCC makers are speeding up capacity expansion.",
       "items": [
+        {
+          "date": "2026-11-30",
+          "title": "Huaqin Automotive Electronics and NXP sign MoU on intelligent vehicle technology",
+          "source": "Gasgoo",
+          "url": "https://autonews.gasgoo.com/articles/news/huaqin-automotive-electronics-nxp-sign-mou-to-advance-intelligent-vehicle-technologies-2127374640422780929",
+          "summary": "Huaqin Automotive Electronics and NXP Semiconductors signed a memorandum of understanding on November 24 to work together on intelligent vehicle technologies. It is a statement of intent rather than a supply contract, but it pairs a major automotive chip vendor with a Chinese electronics manufacturer moving into car systems.",
+          "keywords": [
+            "NXP",
+            "Vehicle Processors",
+            "Domain Controllers",
+            "Electronics Manufacturing"
+          ],
+          "script": "Huaqin Automotive Electronics and N X P Semiconductors have signed a memorandum of understanding to advance intelligent vehicle technologies. According to Gasgoo, the agreement was signed on November twenty fourth, twenty twenty six. Huaqin Automotive Electronics is the vehicle business of Huaqin, a Chinese electronics design and manufacturing company, while N X P, headquartered in the Netherlands, is one of the largest suppliers of automotive processors and microcontrollers. The full article could not be read for this overview, so the specific products and projects in the agreement are not reported here. Remember that a memorandum of understanding is a statement of intent, not yet a supply contract.\n\nSo what does a partnership like this usually involve? A chip vendor such as N X P sells more than silicon. It provides reference designs, software development kits, drivers, an operating system port and safety documentation. An electronics manufacturer then turns that into a finished control unit. It designs the circuit board, the power supply and the cooling, writes or integrates the application software, and runs the validation and production line. In cars, that production must meet the I A T F sixteen nine four nine quality standard, and the hardware is stressed through temperature cycling, vibration and electromagnetic compatibility tests.\n\nIntelligent vehicle technology today mostly means centralised computing. Instead of a hundred small E C Us, carmakers are moving to a few domain or zonal controllers. A zonal controller gathers the sensors and actuators in one area of the car and connects them to a central computer over automotive Ethernet. Microcontrollers handle real time tasks such as motor control or lighting, while larger processors handle networking, gateways, driver assistance and over the air updates. N X P's portfolio spans these layers, from small microcontrollers to vehicle network processors and radar chips, so a partner that builds control units can draw on one family of parts and one set of tools.\n\nTwo standards shape every such design. I S O twenty six two six two sets the functional safety process and assigns safety integrity levels, from A up to D, to each function. I S O twenty one four three four sets the cybersecurity process, which is why modern automotive processors include hardware security engines for secure boot, key storage and encrypted communication.\n\nWatch whether this memorandum turns into named products, and study how zonal architectures split work between microcontrollers and processors. The full report from Gasgoo is linked on this page."
+        },
+        {
+          "date": "2026-11-30",
+          "title": "India Nippon Electricals partners with BorgWarner on EFI control units",
+          "source": "Sahi",
+          "url": "https://www.sahi.com/news/india-nippon-electricals-partners-with-borgwarner-for-efi-control-units",
+          "summary": "India Nippon Electricals has partnered with BorgWarner on electronic fuel injection control units, widening its range of vehicle electronics. Engine control units of this kind are central to meeting India's emission and on-board diagnostics rules for small vehicles.",
+          "keywords": [
+            "EFI",
+            "Engine Control Unit",
+            "BorgWarner",
+            "Two-Wheelers"
+          ],
+          "script": "India Nippon Electricals has partnered with BorgWarner on electronic fuel injection control units, according to a report on the financial news site Sahi. The report says the move expands the Indian company's automotive electronics business. India Nippon Electricals is known for ignition and electrical systems used largely in two and three wheelers, while BorgWarner is a global supplier of powertrain and electrification systems. The full article could not be read for this overview, so the terms of the partnership, the target vehicles and any figures are not reported here.\n\nWhat does an E F I control unit actually do? Fuel injection replaced the carburettor because it meters fuel far more precisely. The engine control unit, or E C U, reads a set of sensors many times per engine revolution. A crankshaft position sensor gives engine speed and the exact angle of the piston. A throttle position sensor shows how hard the rider is asking for power. A manifold absolute pressure sensor and an intake air temperature sensor let the E C U estimate how much air is entering each cylinder, a method called speed density. An engine temperature sensor adjusts the mixture for cold starts.\n\nFrom these inputs, the E C U calculates how long to open the injector on each cycle, known as the injector pulse width, and when to fire the spark plug. An oxygen sensor in the exhaust then reports whether the mixture is rich or lean, and the E C U continuously trims the fuel in a closed loop to keep it close to the ideal ratio for the catalytic converter. Inside, the unit is built around an automotive microcontroller with timers that capture sensor edges and drive injectors and ignition coils with precise timing, plus power stages and protection circuits.\n\nIn India, these units matter because of regulation. Bharat Stage six emission norms and on board diagnostics rules require two wheelers to monitor their own emission related components and store fault codes, which is very difficult without an electronic control unit. Fuel blends with more ethanol add another task, since the E C U must adapt the mixture to the fuel in the tank. Because ethanol carries less energy per litre, the unit has to inject more of it to keep the engine running smoothly.\n\nWatch how Indian suppliers localise engine electronics through partnerships like this, and study the speed density method. The full report from Sahi is linked on this page."
+        },
+        {
+          "date": "2026-11-30",
+          "title": "NOVOSENSE talks automotive lighting electronics at Electronica 2026",
+          "source": "All About Circuits",
+          "url": "https://www.allaboutcircuits.com/news/exclusive-interviewnovosense-shines-a-light-on-all-things-automotive-lighting/",
+          "summary": "All About Circuits interviewed chipmaker NOVOSENSE at Electronica 2026 about its work in automotive lighting. The piece is a reminder that headlamps, rear lamps and ambient lighting now depend on dedicated LED driver and diagnostic chips.",
+          "keywords": [
+            "LED Drivers",
+            "Automotive Lighting",
+            "Analog ICs",
+            "Electronica"
+          ],
+          "script": "All About Circuits has published an exclusive interview with NOVOSENSE about automotive lighting, recorded around the Electronica twenty twenty six trade show. NOVOSENSE is a Chinese chip company that designs analog and mixed signal integrated circuits, including parts for vehicles. The site introduced the piece by noting how much innovation is happening across automotive electronics, with lighting a clear example. The full interview could not be read for this overview, so the specific products and figures discussed are not reported here.\n\nLighting may sound simple, but in a modern car it is a serious electronics job. Almost every lamp now uses light emitting diodes. An L E D needs a controlled current rather than a fixed voltage, because a small change in voltage causes a large change in current and brightness. So each string of L E Ds is fed by a driver chip that regulates current precisely. For low power lamps, such as tail lights and indicators, linear drivers are common. They are simple and quiet electrically, but they turn the excess voltage into heat. For headlamps, which draw much more power, switching drivers based on buck, boost or buck boost converters are used. They are efficient but must be designed carefully to pass electromagnetic emission tests such as C I S P R twenty five.\n\nBrightness is usually controlled with pulse width modulation, switching the current on and off faster than the eye can see. Drivers also perform diagnostics. They detect open or shorted L E Ds and report faults to the body control module, because a failed brake light or indicator must be flagged to the driver. Thermal derating lowers current when the lamp gets too hot, protecting the L E Ds over the car's life.\n\nThe newest designs go further. Matrix and pixel headlamps split the beam into many segments that can be switched individually, so the car can dim the part of the beam that would dazzle an oncoming driver while keeping the rest on full. Interior ambient lighting uses red, green and blue L E Ds in long chains, each with a tiny controller addressed over the L I N bus or newer serial links. Lamp behaviour is also governed by U N E C E lighting regulations.\n\nFor students, a lamp driver is a great first project in power conversion, diagnostics and in vehicle networking. The full report from All About Circuits is linked on this page."
+        },
         {
           "date": "2026-11-28",
           "title": "Forvia Hella names Stephen Wan head of its China electronics business",
@@ -541,64 +580,29 @@
           "script": "Infineon has introduced a new family of digital angle sensors that can calibrate themselves automatically. The automotive qualified versions carry the part number T L E four nine zero one two, and according to the report they are designed to comply with I S O requirements for automotive use. The news was carried by Military and Aerospace Electronics. The source page could not be opened for this overview, so the details here are limited to the published summary, and the rest of this overview explains the technology behind it.\n\nAn angle sensor tells a controller exactly where a rotating shaft is pointing. In a car, that information is needed everywhere. The electric power steering system needs the angle of the steering column and of its motor. A brushless motor in a pump, fan or electric drive needs the rotor position so the inverter can switch the phases at the right moment. Throttle bodies, pedal modules and gear selectors also use angle sensing.\n\nMost of these sensors are magnetic. A small magnet is fixed to the end of the shaft, and a sensor chip sits just beneath it. As the shaft turns, the direction of the magnetic field turns with it. The chip measures two field components at right angles, roughly a sine and a cosine, and computes the angle from them using an arctangent calculation, often done with the CORDIC algorithm. The sensing element can be a Hall plate, or a magnetoresistive element such as anisotropic, giant or tunnel magnetoresistance, each with its own trade offs in sensitivity, noise and temperature drift.\n\nThe weak spot is calibration. In a real assembly the magnet is never perfectly centred, the two channels have slightly different gains and offsets, and the signals are not exactly ninety degrees apart. Traditionally each unit is calibrated at the end of the production line, which costs time and test equipment. Automatic calibration moves that job into the chip, which learns and corrects these errors while it runs.\n\nDigital output matters too. Interfaces such as S E N T or S P C send the angle as a robust digital message instead of an analog voltage, which reduces noise problems on long wires. For safety related uses such as steering, the sensor must also support I S O twenty six two six two, usually with diagnostics and sometimes with two independent sensing dies in one package.\n\nIf you study motor control, angle sensing is worth learning in depth. The full report from Military and Aerospace Electronics is linked on this page.",
           "audio": "news/audio/4d415d01aefd.mp3",
           "audio_sec": 162
-        },
-        {
-          "date": "2026-11-23",
-          "title": "Industrial CT and AI expose hidden defects in automotive electrical connectors",
-          "source": "Electronics For You Business",
-          "url": "https://www.electronicsforyou.biz/industry-buzz/industrial-ct-and-ai-expose-hidden-defects-in-automotive-electrical-connectors/",
-          "summary": "A report on how industrial X-ray computed tomography, paired with AI analysis, can find faults inside automotive connectors that visual and electrical checks miss.",
-          "keywords": [
-            "Computed Tomography",
-            "Connectors",
-            "Non-Destructive Testing",
-            "AI Inspection",
-            "Quality"
-          ],
-          "script": "Electronics For You Business has reported on the use of industrial computed tomography, combined with artificial intelligence, to find hidden defects inside automotive electrical connectors. The story came through as a short alert, so the companies involved and the specific findings are described in the linked article. Here we focus on why connectors matter and how this inspection method works.\n\nA modern car contains hundreds of connectors and several thousand contact points. Every sensor, actuator and control unit depends on them. Field studies have long shown that a large share of electrical faults in vehicles come not from the chips, but from wiring and connections. The trouble is that many connector faults cannot be seen from outside. A terminal may look fully seated while it is slightly crooked inside its housing. A crimp may pass a pull test but contain voids. A locking latch may be cracked under the plastic.\n\nComputed tomography, or C T, is the same principle used in hospital scanners. The part is placed on a rotating stage between an X ray source and a detector. Hundreds or thousands of images are taken from different angles. Software then reconstructs a full three dimensional model, showing the inside of the part, slice by slice, without cutting it open.\n\nThe challenge is the amount of data. One scan can produce gigabytes of volume information. That is where A I comes in. Machine learning models can segment the image, separating metal terminals from plastic housing, and then flag anomalies such as gaps, misalignments, porosity or foreign particles. This makes the analysis faster and more consistent than a human inspector scrolling through slices.\n\nConnector quality is tightly specified. Standards such as U S C A R two in North America and L V two one four in Germany define tests for vibration, temperature cycling, humidity and mating forces. In electric vehicles, high voltage connectors add more risk, because a poor contact can overheat at hundreds of amps. They also include interlock pins that tell the battery system when a plug is opened.\n\nSmall faults lead to intermittent problems, such as fretting corrosion that comes and goes with vibration. These are the hardest faults to diagnose in a workshop, because the car often behaves perfectly by the time a technician connects a tester.\n\nFor students, connectors are a reminder that reliability depends on mechanics as much as electronics. The full report from Electronics For You Business is linked on this page.",
-          "audio": "news/audio/ff49216e7473.mp3",
-          "audio_sec": 159
-        },
-        {
-          "date": "2026-11-22",
-          "title": "Sahasra promoters form 55:45 Asetronics manufacturing venture",
-          "source": "Multibagg AI",
-          "url": "https://www.multibagg.ai/market-pulse/articles/sahasra-asetronics-joint-venture-announcement-cmwqz7r3m003b2mmthdvb11a1",
-          "summary": "The promoters of Sahasra are setting up a 55:45 joint venture with Asetronics to manufacture electronics for automotive, medical, industrial and railway customers in Europe and India.",
-          "keywords": [
-            "Electronics Manufacturing Services",
-            "Joint Venture",
-            "PCB Assembly",
-            "India"
-          ],
-          "script": "The promoters of Sahasra, an Indian semiconductor company, have formed a manufacturing joint venture with Asetronics. The split is fifty-five to forty-five. The new company, Sahasra Asetronics, will target electronics manufacturing for automotive, medical, industrial and railway customers, in both Europe and India. Our information comes from a brief market alert, and the source page could not be retrieved, so details such as investment, location and timing are not confirmed here. The story still says a lot about how vehicle electronics actually get built.\n\nMost car electronics are not assembled by the carmaker, or even by the brand on the E C U label. They are often built by electronics manufacturing services companies, known as E M S providers. An E M S plant takes a bare printed circuit board and turns it into a working module.\n\nThe heart of that process is surface mount technology. A stencil prints solder paste onto the pads. High-speed pick-and-place machines set thousands of components per hour. The board then passes through a reflow oven, where a carefully controlled temperature profile melts the solder. After that come inspections: automated optical inspection to check placement, X-ray for hidden joints under ball grid array packages, and in-circuit or functional testing to prove the module works. Many automotive boards also receive a conformal coating to protect against moisture and contamination.\n\nAutomotive work adds strict rules. Plants are certified to I A T F sixteen nine four nine, and workmanship is judged against I P C A six ten, usually at the highest reliability class. Every board must be traceable, so a failure in the field can be linked back to the component lot, the machine and even the oven profile used on that day. Medical work follows I S O thirteen four eight five, and railway electronics have their own standard, E N fifty one fifty five, for vibration, temperature and supply variation.\n\nServing these four sectors together makes sense, because they share the same need for high reliability and long product lifetimes.\n\nThere is a strategic angle too. Governments in Europe and India both want more electronics production closer to home after the supply shocks of recent years. A venture that links an Indian semiconductor business with an electronics manufacturer could shorten the path from packaged chip to finished, tested module.\n\nFor students, this is a good prompt to learn design for manufacturing and test. The full report from Multibagg AI is linked on this page.",
-          "audio": "news/audio/a56d47724a38.mp3",
-          "audio_sec": 161
-        },
-        {
-          "date": "2026-11-22",
-          "title": "Global Electronics Association warns AI server boards are crowding out auto, medical and other sectors",
-          "source": "AI News",
-          "url": "https://aiweekly.co/alerts/global-electronics-association-warns-ai-server-boards-are-crowding-out-auto",
-          "summary": "The industry body has issued an alert that demand for AI server boards is squeezing printed circuit board supply for cars and medical devices. It warns the crunch could rival the 2021 chip shortage.",
-          "keywords": [
-            "Printed Circuit Boards",
-            "Supply Chain",
-            "AI Servers",
-            "Component Shortage"
-          ],
-          "script": "The Global Electronics Association has issued an industry alert about printed circuit boards. Its warning is that boards for artificial intelligence servers are taking up so much manufacturing capacity that other sectors, including automotive and medical, are being crowded out. The association says this supply crunch could rival the chip shortage of twenty twenty-one. The report came to us through a short news alert, and the original article could not be retrieved, so we do not have lead times or price figures. Let's focus on why boards matter and why cars are exposed.\n\nA printed circuit board, or P C B, is the layered structure that carries and connects every chip in an E C U. It is built from copper foil laminated onto glass-fibre fabric impregnated with resin. Simple boards have two or four layers. A modern A D A S domain controller or central computer may use many more, with very fine lines and microvias, a style called high density interconnect.\n\nA I server boards are at the extreme end. They are large, have very high layer counts, and need premium low-loss laminates to carry high-speed signals. Each one consumes a lot of press time, drilling capacity and specialised material. When fabricators can sell that capacity at a high margin, lower-margin work waits in the queue.\n\nAutomotive buyers cannot simply switch to another board shop. Every automotive P C B is qualified for a specific design. The supplier must work under I A T F sixteen nine four nine quality management, and changes go through a production part approval process, or P P A P. Boards must survive thermal cycling, vibration and humidity for fifteen years or more, so materials and processes are locked once approved. Requalifying a new source can take months.\n\nThat is exactly what made twenty twenty-one so painful. A missing part worth a few cents stopped entire vehicle lines, because nothing else was approved to replace it.\n\nThere is also a design angle. As cars move towards zonal architectures and central computers, automotive boards start to look more like server boards. Higher layer counts, fast serial links for cameras and multi-gigabit Ethernet all call for the same premium laminates. So the competition for capacity is likely to grow, not shrink.\n\nFor engineers, the lesson is design for resilience: second-source qualification, standard stack-ups, and close monitoring of materials such as laminate and glass fabric. The full report from AI News is linked on this page.",
-          "audio": "news/audio/d16acb704fb3.mp3",
-          "audio_sec": 168
         }
       ]
     },
     {
       "id": "platforms-standards",
       "chip": "Platforms & standards",
-      "title": "Shared platforms and standardisation",
-      "summary": "To cut cost and development time, carmakers are sharing platforms and agreeing on common parts. In China, a shared standard is being written for drive-by-wire chassis, and suppliers such as FORVIA HELLA are shipping second-generation brake-by-wire pedals to Chinese customers.",
+      "title": "Shared platforms, standards and drive-by-wire chassis",
+      "summary": "To cut cost and development time, carmakers are sharing platforms and agreeing on common parts. Drive-by-wire is reaching production: China is writing a shared standard for drive-by-wire chassis, FORVIA HELLA is shipping second-generation brake-by-wire pedals, and BYD has put a fold-away steering wheel into a production car thanks to steer-by-wire.",
       "items": [
+        {
+          "date": "2026-11-30",
+          "title": "BYD puts a fold-away steering wheel into a production car using steer-by-wire",
+          "source": "Dezeen",
+          "url": "https://www.dezeen.com/2026/11/30/byd-tai-9-fangchengbao/",
+          "summary": "Dezeen reports that BYD has introduced a steering wheel that folds away in a production car. It is possible because the car has no mechanical steering column and steers by wire, with electronics linking the wheel to the front axle.",
+          "keywords": [
+            "Steer-by-Wire",
+            "Chassis Electronics",
+            "Functional Safety",
+            "BYD"
+          ],
+          "script": "Design magazine Dezeen reports that BYD has debuted a fold away steering wheel in a production car. According to the report, the feature is possible because the car does not have a traditional steering column. Instead it uses steer by wire technology, so there is no mechanical shaft linking the steering wheel to the front wheels. The full article could not be read for this overview, so details such as when the wheel can be stowed and which markets will get the car are not reported here.\n\nSteer by wire splits steering into two electronic halves. At the driver's end is the steering wheel actuator. Sensors measure the angle and torque the driver applies, and a feedback motor pushes back on the wheel so it still feels natural, recreating the self centring and road feel a mechanical column would give. At the road end is the road wheel actuator, an electric motor driving the steering rack. A controller reads the driver's command, works out the target wheel angle and closes a position loop on the rack.\n\nRemoving the column brings real advantages. The steering ratio can change with speed, light and quick when parking, calm and stable on the motorway. The wheel can be placed or moved more freely, which is what makes folding or retracting it possible. Packaging and crash design become easier, because there is no rigid shaft running through the bulkhead towards the driver, and the same system can be commanded directly by driver assistance or automated driving software.\n\nThe challenge is safety. With no mechanical backup, the system must keep working after a single fault. That means redundancy almost everywhere: duplicated sensors, two or more control units, motors with separate windings, independent power supplies and redundant communication links. Steering is rated at the highest automotive safety integrity level, D, under I S O twenty six two six two, and the design must show that any single failure leads to a safe, controllable state. Regulators have also had to adapt, since steering rules such as U N E C E Regulation seventy nine were written with a mechanical connection in mind. China is drafting common standards for drive by wire chassis, which helps explain why Chinese carmakers are first to production.\n\nFor students, steer by wire, along with its sister technology brake by wire, is an excellent case study in fail operational design and redundancy. The full report from Dezeen is linked on this page."
+        },
         {
           "date": "2026-11-23",
           "title": "FORVIA HELLA introduces second-generation brake-by-wire pedal",
