@@ -406,7 +406,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <a href="#ecus"><span class="n">CHAPTER 03</span><span class="tt">Electronic control units</span><span class="d">Every major ECU by domain, its inputs and outputs, ECU hardware and AUTOSAR.</span><span class="tags"><span>ECU explorer</span><span>block diagram</span></span></a>
     <a href="#sensors"><span class="n">CHAPTER 04</span><span class="tt">Sensors &amp; actuators</span><span class="d">Integration levels, wheel-speed and lambda sensors, MEMS, ADAS sensors, power stages and by-wire actuators.</span><span class="tags"><span>wheel-speed sim</span><span>lambda curves</span></span></a>
     <a href="#power"><span class="n">CHAPTER 05</span><span class="tt">Vehicle electrical system</span><span class="d">Battery, alternator, starter, energy management, terminal designations, 48 V and zonal power.</span><span class="tags"><span>charge-balance sim</span><span>starter circuit</span></span></a>
-    <a href="#chassis"><span class="n">CHAPTER 06</span><span class="tt">Chassis &amp; safety systems</span><span class="d">ABS, TCS, ESC, ACC and ADAS levels, airbags and occupant protection, x-by-wire.</span><span class="tags"><span>μ-slip &amp; stopping sim</span><span>ESC wheel logic</span></span></a>
+    <a href="#chassis"><span class="n">CHAPTER 06</span><span class="tt">Chassis &amp; safety systems</span><span class="d">ABS, TCS, ESC, wheel alignment (camber, caster), ACC and ADAS levels, airbags and occupant protection, x-by-wire.</span><span class="tags"><span>μ-slip &amp; stopping sim</span><span>ESC wheel logic</span><span>Camber &amp; caster</span></span></a>
     <a href="#networks"><span class="n">CHAPTER 07</span><span class="tt">Networks &amp; diagnostics</span><span class="d">CAN, CAN FD, J1939, LIN, FlexRay, Ethernet, error confinement, bit timing, EMC, UDS, DoIP and XCP.</span><span class="tags"><span>CAN arbitration sim</span><span>XCP session sim</span></span></a>
     <a href="#sdv"><span class="n">CHAPTER 08</span><span class="tt">Software-defined vehicle</span><span class="d">Zonal E/E architecture, signals vs services, SOME/IP and service discovery, DDS, vehicle APIs, Adaptive AUTOSAR stack, ara::com, execution and state management, UCM.</span><span class="tags"><span>SOME/IP header builder</span><span>SD sequence</span><span>Adaptive stack</span><span>ara::com steps</span></span></a>
     <a href="#process"><span class="n">CHAPTER 09</span><span class="tt">Development process</span><span class="d">V-model for system and software, Automotive SPICE, ISO 26262 and XiL testing.</span><span class="tags"><span>interactive V-model</span><span>ASIL tool</span></span></a>
@@ -1142,7 +1142,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p class="eyebrow">Chapter 06</p>
   <h1>Chassis &amp; safety systems</h1>
   <p class="lede">Chassis systems decide how much of the available tyre grip turns into braking, traction and cornering force. Safety systems protect the occupants when grip runs out. Almost all of them share the same building blocks: four wheel-speed sensors, a yaw-rate and acceleration cluster, a hydraulic modulator and a fast control loop.</p>
-  <p class="ref">Sources: author's M.Tech course material (Automotive Systems: ABS, TCS, ESP, ACC, ADAS, occupant safety, x-by-wire) and Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 46–69, checked against current regulations. Diagrams redrawn.</p>
+  <p class="ref">Sources: author's M.Tech course material (Automotive Systems: ABS, TCS, ESP, ACC, ADAS, occupant safety, x-by-wire) and Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 46–69, checked against current regulations. Wheel alignment from the author's M.Tech course notes (Suspension Systems) and Hillier, <i>Fundamentals of Motor Vehicle Technology</i>, Book 1, 5th ed. Diagrams redrawn.</p>
 
   <h2>Tyre grip and brake slip</h2>
   <p>A braked wheel turns slightly slower than the car moves. <b>Brake slip</b> λ = (v<sub>vehicle</sub> − v<sub>wheel</sub>) ÷ v<sub>vehicle</sub>: 0 % is a free-rolling wheel, 100 % a locked one. Braking force rises with slip up to a peak, usually between about 8 % and 30 %, then falls. A locked wheel also loses almost all of its <b>side force</b>, which is why a car with locked front wheels cannot be steered.</p>
@@ -1185,6 +1185,49 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     </tbody></table></div>
   <p class="small muted">ESC has been mandatory for new passenger cars in the USA (from model year 2012) and the EU (all new cars from November 2014). In 2026 the same brake unit also blends regenerative braking in EVs and acts as the actuator for automatic emergency braking.</p>
 
+  <h2>Wheel alignment: camber and caster</h2>
+  <p>Every brake and stability function above assumes the tyres meet the road the way the engineers intended. That is set by the <b>wheel alignment</b>: a handful of small angles, usually a few degrees at most, built into the suspension and steering geometry. Two of them shape how the car grips and how the steering feels: <b>camber</b>, seen from the front, and <b>caster</b>, seen from the side.</p>
+
+  <h3>Camber: the tilt of the wheel seen from the front</h3>
+  <p><b>Camber</b> γ is the angle between the wheel's centre plane and the vertical, looking at the car from the front. When the top of the wheel leans <b>outwards</b>, away from the car, camber is <b>positive</b>; when it leans <b>inwards</b>, camber is <b>negative</b>. Modern passenger cars run slightly negative camber, typically about −0.5° to −1.5° at the front and −1° to −2° at the rear; race cars use −2° to −4°.</p>
+  <p>Why negative? In a bend the body rolls towards the outside, and on many suspensions (struts especially) the outer wheel rolls with it, which pushes its top outwards. A little static negative camber cancels this, so the heavily loaded outer tyre stays flat on the road and keeps its full contact patch. A leaning tyre also produces <b>camber thrust</b>, a side force towards the side it leans, which adds to cornering grip. The price is wear: too much camber in either direction wears one shoulder of the tread, and unequal camber left and right makes the car pull towards the side with more positive camber.</p>
+  <figure class="fig">
+    <div class="fig-h"><span class="cap"><b>Fig. 6.3</b> · Camber and contact pressure, front axle seen from the front</span>
+      <div class="ctrls">
+        <label class="rng" for="cm-g">Static camber <input type="range" id="cm-g" min="-4" max="4" step="0.25" value="-1"> <b id="cm-go">−1.0°</b></label>
+        <div class="seg" id="cm-m" role="group" aria-label="Driving state"><button aria-pressed="true" data-m="st">Straight ahead</button><button aria-pressed="false" data-m="cn">Cornering (outer wheel)</button></div></div></div>
+    <div class="fig-b scroll"><div id="dg-cm"></div></div>
+    <div class="fig-f" id="cm-desc"></div>
+  </figure>
+
+  <h3>Caster: the tilt of the steering axis seen from the side</h3>
+  <p>The front wheel steers about a <b>steering axis</b>, the line through the upper strut mount (or upper ball joint) and the lower ball joint. <b>Caster</b> τ is the angle of that axis from the vertical, looking from the side. When the top of the axis leans <b>rearwards</b>, caster is <b>positive</b>. Passenger cars typically use about 3° to 8° of positive caster.</p>
+  <p>Extended down to the road, a positive-caster axis meets the ground <b>ahead of</b> the tyre's contact patch. The distance between the two is the <b>caster trail</b> n, roughly n ≈ r · tan τ for a wheel of loaded radius r with the axis through the wheel centre. The tyre is therefore dragged behind the steering axis, exactly like the swivel wheel of a shopping trolley. Any side force on the tyre acts behind the axis and turns the wheel back towards straight ahead: this <b>self-aligning torque</b> gives straight-line stability, returns the steering wheel after a bend and is what the driver feels as steering feedback.</p>
+  <p>Caster has two side effects. More trail means more steering effort, which is one reason electric power steering made larger caster angles practical. And when the wheels are steered, caster tilts them: the outer wheel in a bend gains negative camber, roughly −τ · sin δ for steering angle δ, which helps grip just when it is needed. Unequal caster left and right makes the car pull towards the side with <b>less</b> caster.</p>
+  <figure class="fig">
+    <div class="fig-h"><span class="cap"><b>Fig. 6.4</b> · Caster angle, trail and self-aligning torque, side view of the front wheel</span>
+      <div class="ctrls">
+        <label class="rng" for="cs-t">Caster <input type="range" id="cs-t" min="-3" max="10" step="0.5" value="5"> <b id="cs-to">5.0°</b></label>
+        <span class="readout"><span>Trail <b id="cs-n">–</b></span><span>Aligning torque <b id="cs-m">–</b></span></span></div></div>
+    <div class="fig-b scroll"><div id="dg-cs"></div></div>
+    <div class="fig-f" id="cs-desc"></div>
+  </figure>
+
+  <div class="tbl"><table>
+    <thead><tr><th>Angle</th><th>Seen from</th><th>Positive means</th><th>Typical car value</th><th>Main effect</th><th>If wrong</th></tr></thead>
+    <tbody>
+      <tr><td><b>Camber</b></td><td>Front</td><td>Top of wheel tilted out</td><td class="num">−0.5° to −1.5° front, −1° to −2° rear</td><td>Keeps the loaded tyre flat in bends; camber thrust</td><td>Shoulder wear on one edge; pull to the side with more positive camber</td></tr>
+      <tr><td><b>Caster</b></td><td>Side</td><td>Top of steering axis tilted rearwards</td><td class="num">+3° to +8°</td><td>Self-centring, straight-line stability, camber gain when steering</td><td>Wandering (too little), heavy steering (too much), pull to the side with less caster</td></tr>
+      <tr><td>Toe</td><td>Above</td><td>Toe-in: front edges closer than rear edges</td><td class="num">≈ 0° to +0.2° per wheel</td><td>Straight-line stability (toe-in) or sharper turn-in (toe-out)</td><td>Feathered tread wear, higher rolling resistance</td></tr>
+      <tr><td>Steering axis inclination (KPI)</td><td>Front</td><td>Top of steering axis tilted inwards</td><td class="num">≈ 10° to 15°</td><td>With camber, sets the scrub radius; lifts the car when steering, which also self-centres</td><td>Not adjustable; a change means bent parts</td></tr>
+    </tbody></table></div>
+
+  <h3>Why alignment matters to the electronics</h3>
+  <div class="cols">
+    <div><h3>Steering-angle sensor and ESC</h3><p>ESC computes the yaw rate the driver wants from the steering angle. After an alignment, or after any work on the steering, the straight-ahead position of the steering wheel can change, so the steering-angle sensor's zero point must be re-learned with a diagnostic tester. An offset of a few degrees makes ESC believe the driver is steering on a straight road and can trigger false interventions.</p></div>
+    <div><h3>EPS and ADAS calibration</h3><p>EPS software can add a small steady torque to cancel a drift caused by road camber or slight alignment errors. Front cameras and radars are aimed relative to the car's <b>thrust line</b>, the direction the rear axle actually points. That is why workshops perform the wheel alignment first and the static or dynamic ADAS calibration afterwards; a misaligned axle tilts the whole lane and object picture.</p></div>
+  </div>
+
   <h2>Driver assistance: from ACC to Level 2+</h2>
   <p><b>Adaptive cruise control (ACC)</b> holds a set speed until a slower vehicle appears ahead, then keeps a <b>time gap</b> to it, typically 1 to 2.5 s, using the engine and brakes. The radar measures distance and closing speed directly. The required distance grows with speed: at 100 km/h a 1.8 s gap is 50 m.</p>
   <div class="tbl"><table>
@@ -1221,6 +1264,8 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <li>ABS phases: build (inlet open), hold (both closed), release (outlet open + return pump).</li>
     <li>TCS brakes the spinning wheel and cuts drive torque.</li>
     <li>ESC: oversteer → brake outer front wheel; understeer → brake inner rear wheel.</li>
+    <li>Camber (front view): top of wheel out = positive. Road cars run ≈ −0.5° to −1.5° so the outer tyre stays flat when the body rolls.</li>
+    <li>Caster (side view): top of steering axis rearwards = positive (≈ 3–8°). Trail n ≈ r·tan τ gives self-centring; car pulls to the side with less caster.</li>
     <li>ACC keeps a time gap (1–2.5 s); distance = gap × speed.</li>
     <li>Frontal airbag: ~10 ms to decide, ~30 ms to inflate; side airbags within ~5–10 ms.</li>
     <li>By-wire systems need redundant sensing, power and communication (fail-operational).</li>
@@ -3339,6 +3384,116 @@ function drawES(){
 }
 if($('#dg-es')){seg('es-t',drawES);seg('es-m',drawES);drawES();}
 
+/* ---------- Fig 6.3 camber ---------- */
+function drawCM(){
+  const g=+$('#cm-g').value, m=cur('cm-m').m, cn=m==='cn', roll=cn?3:0, X=4;
+  const fmt=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'°';
+  $('#cm-go').textContent=fmt(g);
+  const RY=250, cxs={L:170,R:550}, pv=[360,215];
+  const rot=(x,y,a)=>{const r=a*Math.PI/180,dx=x-pv[0],dy=y-pv[1];return[pv[0]+dx*Math.cos(r)-dy*Math.sin(r),pv[1]+dx*Math.sin(r)+dy*Math.cos(r)]};
+  // body rolls towards the outside of the bend (viewer's left = outside)
+  const bodyA=-roll*X;let s='';
+  s+=`<line x1="${cxs.L}" x2="${cxs.L}" y1="70" y2="${RY}" style="stroke:var(--rule-2);stroke-dasharray:4 4"/><line x1="${cxs.R}" x2="${cxs.R}" y1="70" y2="${RY}" style="stroke:var(--rule-2);stroke-dasharray:4 4"/>`;
+  const eff={L:cn?g+roll:g,R:cn?g-roll:g};
+  const wheel=(k)=>{
+    const out=k==='L'?-1:1, x0=cxs[k], ge=eff[k], a=-out*ge*X; // screen rotation: positive camber tilts top outwards
+    let o=`<g transform="rotate(${a} ${x0} ${RY})"><rect x="${x0-26}" y="${RY-150}" width="52" height="150" rx="10" style="fill:var(--ink);opacity:.85"/><rect x="${x0-8}" y="${RY-92}" width="16" height="34" rx="3" style="fill:var(--sheet)"/><line x1="${x0}" x2="${x0}" y1="${RY-165}" y2="${RY}" style="stroke:var(--signal);stroke-width:1.5"/></g>`;
+    // hub centre for the suspension link
+    const r=a*Math.PI/180, hub=[x0+75*Math.sin(r),RY-75*Math.cos(r)];
+    // angle arc + label
+    const top=[x0+150*Math.sin(r),RY-150*Math.cos(r)];
+    o+=T(top[0]+out*8,top[1]-14,'γ '+fmt(ge),'t',out<0?'end':'start');
+    // pressure bars under the tread
+    for(let i=0;i<10;i++){const u=(i-4.5)/4.5, uo=u*out, h=Math.max(2,Math.min(46,20*(1+0.32*ge*uo)));
+      o+=`<rect x="${x0-25+i*5}" y="${RY+6}" width="4" height="${h}" style="fill:${h>30?'var(--bad)':'var(--accent)'};opacity:.85"/>`}
+    o+=T(x0,RY+68,'contact pressure','lbl','middle');
+    if(cn)o+=T(x0,58,k==='L'?'OUTER WHEEL':'INNER WHEEL','lbl','middle');
+    return [o,hub];
+  };
+  const [wl,hl]=wheel('L'),[wr,hr]=wheel('R');
+  // body
+  const c=[[250,120],[470,120],[470,195],[250,195]].map(p=>rot(p[0],p[1],bodyA));
+  s+=`<path d="M${c.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}Z" style="fill:var(--sheet);stroke:var(--ink);stroke-width:1.5"/>`;
+  const aL=rot(250,175,bodyA),aR=rot(470,175,bodyA);
+  s+=`<line x1="${aL[0]}" y1="${aL[1]}" x2="${hl[0]}" y2="${hl[1]}" style="stroke:var(--ink-2);stroke-width:3"/><line x1="${aR[0]}" y1="${aR[1]}" x2="${hr[0]}" y2="${hr[1]}" style="stroke:var(--ink-2);stroke-width:3"/>`;
+  const bc=rot(360,160,bodyA);s+=`<text class="lbl" x="${bc[0]}" y="${bc[1]}" text-anchor="middle" transform="rotate(${bodyA} ${bc[0]} ${bc[1]})">${cn?'body rolls 3° outwards':'vehicle body'}</text>`;
+  s+=wl+wr;
+  s+=`<rect x="20" y="${RY}" width="680" height="4" style="fill:var(--ink-2)"/>`;
+  if(cn)s+=`<path d="M330 40 L250 40" style="stroke:var(--signal);stroke-width:2.5" marker-end="url(#ahs)"/>`+T(340,44,'centrifugal force → outside of bend','lbl');
+  s+=T(700,24,'angles drawn ×4','lbl','end');
+  mount('dg-cm',720,330,s,'Camber angle front view with contact pressure');
+  let d;
+  if(!cn){
+    if(Math.abs(g)<=0.25)d='Near-zero camber: the tread is flat and pressure is even across it, so wear is low. But there is no reserve against body roll, so in bends the outer tyre will lean onto its outer shoulder.';
+    else if(g<0&&g>=-2)d=`${fmt(g)} is a typical road-car setting. Driving straight, the inner shoulder carries slightly more load (darker bars) and the tyre pushes gently inwards with camber thrust; the left and right thrusts cancel. The pay-off comes in bends.`;
+    else if(g<-2)d=`${fmt(g)} is a track setting. Straight ahead the inner shoulder carries most of the load, so on the road the inner edge of the tread wears quickly and braking grip falls slightly.`;
+    else d=`Positive camber (${fmt(g)}) loads the outer shoulder and wears its edge. It was common on older cars with crossply tyres and to reduce scrub radius; today it mainly appears as a fault (worn bushes, bent strut), and a left–right difference makes the car pull to the side with more positive camber.`;
+  }else{
+    const o=eff.L;
+    d=`With 3° of body roll and a wheel that tilts with the body (no camber recovery from the linkage), the outer wheel sits at ${fmt(o)} to the road and the inner wheel at ${fmt(eff.R)}. `;
+    if(o>0.5)d+='The heavily loaded outer tyre is now on its outer shoulder: the contact patch shrinks and front grip falls, so the car understeers. More static negative camber would fix this.';
+    else if(o<-1.5)d+='The outer tyre still leans inwards, so there is more static negative camber than this roll angle needs. Fine on a track; on the road it costs inner-shoulder wear.';
+    else d+='The outer tyre, which carries most of the load in a bend, is almost flat on the road and uses its full contact patch. That is exactly why road cars run about −0.5° to −1.5° static camber.';
+    d+=' Double-wishbone and multi-link axles recover part of the roll camber by design; struts recover less.';
+  }
+  $('#cm-desc').textContent=d;
+}
+if($('#dg-cm')){seg('cm-m',drawCM);$('#cm-g').oninput=drawCM;drawCM();}
+
+/* ---------- Fig 6.4 caster ---------- */
+function drawCS(){
+  const t=+$('#cs-t').value, X=2, r=300, Fy=3000, tp=30;
+  $('#cs-to').textContent=(t>0?'+':t<0?'−':'')+Math.abs(t).toFixed(1)+'°';
+  const n=r*Math.tan(t*Math.PI/180), M=Fy*(n+tp)/1000, Mc=Fy*n/1000, gain=-t*Math.sin(20*Math.PI/180);
+  $('#cs-n').textContent=n.toFixed(0)+' mm';$('#cs-m').textContent=M.toFixed(0)+' N·m';
+  const cx=250,cy=150,R=100,RY=250,ta=t*X*Math.PI/180,sx=Math.sin(ta),cy_=Math.cos(ta);
+  let s='';
+  s+=`<rect x="20" y="${RY}" width="440" height="4" style="fill:var(--ink-2)"/>`;
+  s+=`<path d="M120 30 L40 30" style="stroke:var(--signal);stroke-width:2.5" marker-end="url(#ahs)"/>`+T(40,50,'direction of travel','lbl');
+  // wheel
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R}" style="fill:var(--ink);opacity:.85"/><circle cx="${cx}" cy="${cy}" r="58" style="fill:var(--sheet);stroke:var(--ink-2)"/><circle cx="${cx}" cy="${cy}" r="6" style="fill:var(--ink)"/>`;
+  // vertical reference
+  s+=`<line x1="${cx}" x2="${cx}" y1="10" y2="${RY}" style="stroke:var(--rule-2);stroke-dasharray:4 4"/>`;
+  // steering axis through wheel centre: top leans rearwards (to the right) for positive caster
+  const P=k=>[cx+k*sx,cy-k*cy_];
+  const top=P(135),bot=P(-(RY-cy)/cy_),strutB=P(40);
+  s+=`<line x1="${top[0]}" y1="${top[1]}" x2="${bot[0]}" y2="${bot[1]}" style="stroke:var(--signal);stroke-width:2;stroke-dasharray:9 5"/>`;
+  s+=`<line x1="${top[0]}" y1="${top[1]}" x2="${strutB[0]}" y2="${strutB[1]}" style="stroke:var(--ink-2);stroke-width:9;stroke-linecap:round"/>`;
+  s+=`<rect x="${top[0]-16}" y="${top[1]-7}" width="32" height="10" rx="2" style="fill:var(--ink-2)"/>`+T(top[0]+22,top[1],'upper strut mount','lbl');
+  const lb=P(-62);s+=`<circle cx="${lb[0]}" cy="${lb[1]}" r="6" style="fill:var(--sheet);stroke:var(--ink);stroke-width:2"/>`+`<line x1="${lb[0]+7}" y1="${lb[1]}" x2="${cx+112}" y2="${lb[1]}" style="stroke:var(--ink-2)"/>`+T(cx+116,lb[1]+4,'lower ball joint','lbl');
+  // angle label
+  if(Math.abs(t)>=0.5){const a0=-Math.PI/2,a1=-Math.PI/2+ta,rr=118;
+    s+=`<path d="M${cx+rr*Math.cos(a0)} ${cy+rr*Math.sin(a0)} A ${rr} ${rr} 0 0 ${t>0?1:0} ${cx+rr*Math.cos(a1)} ${cy+rr*Math.sin(a1)}" style="fill:none;stroke:var(--signal);stroke-width:1.5"/>`;}
+  s+=T(cx+(t>=0?-16:16),42,'τ = '+(t>0?'+':t<0?'−':'')+Math.abs(t).toFixed(1)+'°','t',t>=0?'end':'start');
+  // ground points and trail
+  s+=`<circle cx="${cx}" cy="${RY}" r="5" style="fill:var(--accent)"/><circle cx="${bot[0]}" cy="${RY}" r="5" style="fill:var(--signal)"/>`;
+  const nd=bot[0]-cx;
+  if(Math.abs(nd)>3)s+=`<path d="M${cx} ${RY+18} L${bot[0]} ${RY+18}" style="stroke:var(--ink);stroke-width:1.2"/><line x1="${cx}" x2="${cx}" y1="${RY+10}" y2="${RY+26}" style="stroke:var(--ink)"/><line x1="${bot[0]}" x2="${bot[0]}" y1="${RY+10}" y2="${RY+26}" style="stroke:var(--ink)"/>`;
+  s+=T((cx+bot[0])/2,RY+40,'trail n = '+n.toFixed(0)+' mm','t','middle');
+  s+=T(cx+(nd<0?8:-8),RY-8,'contact patch','lbl',nd<0?'start':'end');
+  s+=T(20,292,'angles drawn ×2','lbl');
+  // top-view inset
+  const ix=600,iy=150,sc=1.4,nn=Math.max(-40,Math.min(70,n*sc)),st=10;
+  s+=`<rect x="475" y="20" width="235" height="260" rx="8" style="fill:none;stroke:var(--rule-2)"/>`+T(592,42,'TOP VIEW, WHEEL STEERED','lbl','middle');
+  s+=`<g transform="rotate(${-st} ${ix} ${iy})"><rect x="${ix+nn-48}" y="${iy-16}" width="96" height="32" rx="8" style="fill:var(--ink);opacity:.85"/>`;
+  s+=`<path d="M${ix+nn} ${iy+12} L${ix+nn} ${iy+70}" style="stroke:var(--bad);stroke-width:2.5" marker-end="url(#ahs)"/>`;
+  s+=`</g><circle cx="${ix}" cy="${iy}" r="6" style="fill:var(--signal);stroke:var(--sheet);stroke-width:2"/>`;
+  s+=`<circle cx="520" cy="62" r="5" style="fill:var(--signal)"/>`+T(531,66,'steering axis (pivot)','lbl');
+  const sa=st*Math.PI/180, fx=ix+nn*Math.cos(sa)+60*Math.sin(sa), fy=iy-nn*Math.sin(sa)+76*Math.cos(sa);
+  s+=T(fx,fy+14,'side force on tyre','lbl','middle');
+  if(Math.abs(n)>2){const back=n>0;
+    s+=`<path d="M${ix-36} ${iy+50} A 46 46 0 0 ${back?1:0} ${ix-36} ${iy-50}" style="fill:none;stroke:${back?'var(--good)':'var(--bad)'};stroke-width:2.5" marker-end="url(#ahs)"/>`;
+    s+=T(592,262,back?'torque turns wheel back to straight':'torque steers wheel further','lbl','middle');}
+  mount('dg-cs',720,300,s,'Caster angle, trail and self-aligning torque');
+  let d;
+  if(t>0)d=`With τ = +${t.toFixed(1)}° and a 300 mm loaded radius, the steering axis meets the road ${n.toFixed(0)} mm ahead of the contact patch. A 3 kN side force in a bend acts ${n.toFixed(0)} mm (caster trail) plus about ${tp} mm (the tyre's own pneumatic trail) behind the axis, giving about ${M.toFixed(0)} N·m of self-aligning torque at the wheel, ${Mc.toFixed(0)} N·m of it from caster. Steered 20°, the outer wheel also gains about ${gain.toFixed(1).replace('-','−')}° of camber.`;
+  else if(t===0)d=`Zero caster: no mechanical trail, so only the tyre's pneumatic trail (about ${tp} mm) centres the wheel. Self-centring is weak, especially at speed, and there is no camber gain when steering.`;
+  else d=`Negative caster: the axis meets the road ${Math.abs(n).toFixed(0)} mm behind the contact patch, so the caster trail works against centring and only the tyre's pneumatic trail is left (net about ${M.toFixed(0)} N·m). Steering feels light and vague and the car wanders. Negative caster on a road car usually means a bent part or a wrong adjustment.`;
+  d+=' Simplified: steering axis through the wheel centre, no hub offset.';
+  $('#cs-desc').textContent=d;
+}
+if($('#dg-cs')){$('#cs-t').oninput=drawCS;drawCS();}
+
 /* ---------- Fig 2.4 BLDC six-step ---------- */
 // sector: Hall (A,B,C) and drive (high, low)
 const BL=[['101','A','B'],['100','A','C'],['110','B','C'],['010','B','A'],['011','C','A'],['001','C','B']];
@@ -3615,6 +3770,11 @@ const G=[
 ['SOME/IP','Scalable service-Oriented MiddlewarE over IP','SDV','sdv','Automotive middleware for services (methods, events, fields) over Ethernet, with its own service discovery.'],
 ['Stuff count','','Networks','networks','CAN FD field carrying the number of dynamic stuff bits modulo 8, Gray-coded with a parity bit.'],
 ['TARA','Threat analysis and risk assessment','Security','security','ISO/SAE 21434 method that identifies assets, threats and attack paths and rates risk to decide on countermeasures.'],
+['Camber','','Chassis & ADAS','chassis','Tilt of the wheel from vertical seen from the front; positive when the top leans outwards. Slight negative camber keeps the loaded outer tyre flat when the body rolls in a bend.'],
+['Caster','','Chassis & ADAS','chassis','Tilt of the steering axis from vertical seen from the side; positive when the top leans rearwards. Creates trail, which gives self-centring and straight-line stability.'],
+['Caster trail','Mechanical trail','Chassis & ADAS','chassis','Distance on the road from where the steering axis meets the ground to the centre of the tyre contact patch, roughly r·tan(caster); side forces acting on it create self-aligning torque.'],
+['Toe','Toe-in / toe-out','Chassis & ADAS','chassis','Angle of the wheels seen from above; toe-in when the front edges point towards each other. Sets straight-line stability versus turn-in response.'],
+['Thrust line','','Chassis & ADAS','chassis','Direction the rear axle actually points the car. Wheel alignment and ADAS camera and radar calibration use it as the vehicle reference.'],
 ['TCS','Traction control system','Chassis & ADAS','chassis','Prevents driven wheels from spinning by braking them and reducing drive torque.'],
 ['TEC / REC','Transmit / receive error counter','Networks','networks','Counters in each CAN node that rise with errors and fall with successful frames, driving fault confinement.'],
 ['TSN','Time-Sensitive Networking','Networks','networks','IEEE 802.1 extensions that give Ethernet bounded latency and time synchronisation.'],
