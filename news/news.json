@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "source_note": "Aggregated from different Internet sources. Summaries are written in our own words; follow the links for the full stories.",
   "trends": [
     {
@@ -142,9 +142,24 @@
     {
       "id": "adas-radar",
       "chip": "ADAS & radar",
-      "title": "Driver assistance: centralised radar and low-cost self-driving",
-      "summary": "Radar chips are being redesigned for centralised architectures, where a central computer processes data from lean sensor front ends, as in Infineon's new four-transmit, four-receive RASIC. The compute behind driver assistance is becoming a product in its own right: Xpeng wants to sell its in-house Turing AI chips to other carmakers and robot makers. China is pushing advanced driver assistance into affordable cars, from a roughly 18,000-dollar Volkswagen sedan to Huawei's mainstream push, and the hardware has become such a status symbol there that drivers now fit dummy lidar covers. Bosch is linking its sensing and braking systems to road safety campaigns in Southeast Asia.",
+      "title": "Driver assistance: centralised radar, low-cost self-driving and EU approval",
+      "summary": "Radar chips are being redesigned for centralised architectures, where a central computer processes data from lean sensor front ends, as in Infineon's new four-transmit, four-receive RASIC. The compute behind driver assistance is becoming a product in its own right: Xpeng wants to sell its in-house Turing AI chips to other carmakers and robot makers. China is pushing advanced driver assistance into affordable cars, from a roughly 18,000-dollar Volkswagen sedan to Huawei's mainstream push, and the hardware has become such a status symbol there that drivers now fit dummy lidar covers. Bosch is linking its sensing and braking systems to road safety campaigns in Southeast Asia. In Europe, France now says it will back EU-wide approval of Tesla's supervised Level 2 system, a key test of how type-approval rules handle software-driven assistance.",
       "items": [
+        {
+          "date": "2026-12-05",
+          "title": "France says it will back Tesla's supervised assisted driving system in the EU vote",
+          "source": "ET Auto",
+          "url": "https://auto.economictimes.indiatimes.com/news/auto-technology/france-says-will-back-teslas-assisted-driving-tech-for-eu/136476067",
+          "summary": "France has said it will vote in favour of EU-wide approval for Tesla Assisted Driving, a supervised Level 2 system rather than hands-off Level 3 automation. As one of the most populous member states, its vote carries heavy weight in the qualified-majority decision.",
+          "keywords": [
+            "Level 2 ADAS",
+            "Type Approval",
+            "UN R171",
+            "Driver Monitoring",
+            "Tesla"
+          ],
+          "script": "E T Auto reports that France has said it will vote to approve Tesla's driver assistance system for use across the European Union. France made the statement on Friday. In Europe the system is sold as Tesla Assisted Driving, and the report stresses that it is not fully automated hands off driving, the level known as Level three. The driver must still watch the road and stay responsible at all times. France's support matters because an E U wide approval needs a qualified majority of member states, weighted by population, and France is one of the largest. The vote is expected at the Technical Committee on Motor Vehicles in mid December.\n\nTo understand the debate, start with the S A E levels of automation, defined in the standard S A E J three zero one six. At Level two, the system can steer, brake and accelerate at the same time, but the human is the supervisor. If something goes wrong, it is the driver's job to react. At Level three, the system itself is responsible while it is engaged, within a defined set of conditions called the operational design domain, and the driver only has to take over when asked.\n\nIn Europe, a new car needs type approval before it can be sold. Most driver assistance features are judged against U N E C E regulations. Regulation seventy nine sets rules for automated steering functions. A newer regulation, number one seven one, covers driver control assistance systems, which are Level two systems that help with both speed and steering over longer stretches of road. It requires driver monitoring, clear warnings, and limits on what the system may do without the driver's confirmation. Level three motorway systems fall under a different rule, regulation one five seven.\n\nWhen a technology does not fit the existing rules, one country can grant an approval under an exemption procedure. The other member states then vote on whether that approval should apply across the whole Union. That is the route Tesla has taken, starting with the Dutch authority, the R D W.\n\nTechnically, Tesla's approach is camera based. A ring of cameras feeds neural networks running on an in-car computer, which output steering and speed commands directly. A cabin camera checks that the driver is paying attention.\n\nThis case will shape how Europe treats software driven assistance. Study S A E J three zero one six and U N regulation one seven one next. The full report from E T Auto is linked on this page."
+        },
         {
           "date": "2026-12-03",
           "title": "Chinese drivers fit fake lidar covers to make their cars look more advanced",
@@ -715,9 +730,23 @@
     {
       "id": "platforms-standards",
       "chip": "Platforms & networks",
-      "title": "Shared platforms, in-vehicle networks and drive-by-wire chassis",
-      "summary": "To cut cost and development time, carmakers are sharing platforms and agreeing on common parts, as Toyota, Nissan and Honda back Japan's parts standardisation plan. Zonal architectures and automotive Ethernet are changing how electronics are connected and tested, from rethinking soldered high-speed connections to Göpel's PCIe-based Ethernet test platform. Drive-by-wire is reaching production: China is writing a shared standard for drive-by-wire chassis, FORVIA HELLA is shipping second-generation brake-by-wire pedals, and BYD has put a fold-away steering wheel into a production car. As cars become more connected, security experts warn that hacking risk is rising, which puts UN R155 and ISO/SAE 21434 at the centre of vehicle design.",
+      "title": "Shared platforms, in-vehicle networks, drive-by-wire and connected-car security",
+      "summary": "To cut cost and development time, carmakers are sharing platforms and agreeing on common parts, as Toyota, Nissan and Honda back Japan's parts standardisation plan. Zonal architectures and automotive Ethernet are changing how electronics are connected and tested, from rethinking soldered high-speed connections to Göpel's PCIe-based Ethernet test platform. Drive-by-wire is reaching production: China is writing a shared standard for drive-by-wire chassis, FORVIA HELLA is shipping second-generation brake-by-wire pedals, and BYD has put a fold-away steering wheel into a production car. As cars become more connected, security experts warn that hacking risk is rising, which puts UN R155 and ISO/SAE 21434 at the centre of vehicle design. Security is also becoming trade policy: a US ban on Chinese connected-vehicle technology is taking shape, with Mercedes-Benz and Volvo possibly given more flexibility, which makes tracing the origin of every telematics module and software component a design requirement.",
       "items": [
+        {
+          "date": "2026-12-04",
+          "title": "Mercedes-Benz and Volvo could get more flexibility under a US ban on Chinese vehicles",
+          "source": "Automotive News",
+          "url": "https://www.autonews.com/newsletters/daily-5/an-daily-5-chinese-vehicle-ban-1204/",
+          "summary": "Automotive News' daily briefing reports that Mercedes-Benz and Volvo, both with major Chinese shareholders, may receive more regulatory flexibility as US restrictions on Chinese vehicles and connected-car technology take shape.",
+          "keywords": [
+            "Connected Vehicles",
+            "Telematics",
+            "Supply Chain Security",
+            "Software Bill Of Materials"
+          ],
+          "script": "The Automotive News Daily five briefing for Friday, December fourth, looks at what a United States ban on Chinese vehicles would mean for several carmakers. According to the briefing, Mercedes-Benz and Volvo could be given more regulatory flexibility as the rules take shape, while Ford's battery technology is also in the spotlight. The full newsletter could not be opened for this overview, so only these points from the news alert are reported here. The detailed terms, and what they mean for each company, are in the linked report.\n\nWhy would a car be banned because of where its electronics come from? The answer is connectivity. A modern car carries a telematics control unit with a cellular modem, plus Wi-Fi, Bluetooth, satellite positioning and, in some models, vehicle to everything radio. Through these links the car sends location, camera and sensor data to the cloud, and it receives over the air software updates. Whoever controls the software in those modules could, in principle, collect sensitive data or interfere with the vehicle remotely.\n\nIn January twenty twenty five, the U S Commerce Department finalised a rule on connected vehicle supply chains. It focuses on two areas. The first is the vehicle connectivity system, meaning the hardware and software that let the car communicate outside itself. The second is automated driving system software. The rule restricts these components when they are designed, developed or supplied by companies linked to China or Russia. The software restrictions start with model year twenty twenty seven, and the hardware restrictions follow later, from model year twenty thirty. Carmakers must be able to show where their connected components come from.\n\nOwnership adds another layer. Volvo is owned by China's Geely, and Mercedes-Benz has large Chinese shareholders. That is why lawmakers and regulators are debating how rules should treat companies with Chinese investors but engineering and production based elsewhere. Earlier this year Volvo received permission from the Commerce Department to keep selling its connected cars in the United States.\n\nFor engineers, this turns supply chain tracing into a design requirement. Teams must keep a software bill of materials, which lists every component and library in an E C U, and document where each chip and module was made. Secure boot, signed software updates and cyber security processes under I S O S A E twenty one four three four all support that evidence.\n\nWatch how the final rules treat ownership, and learn about software bills of materials next. The full report from Automotive News is linked on this page."
+        },
         {
           "date": "2026-12-03",
           "title": "Göpel electronic adds a PCIe version of its 6242 Automotive Ethernet platform",
@@ -830,23 +859,6 @@
           "audio": "news/audio/7e2d552ae4d5.mp3",
           "script": "Japan's carmakers, including Toyota, Nissan and Honda, are backing an industry plan to standardise vehicle parts in order to lower costs. The plan comes from the Japan Automobile Manufacturers Association, known as JAMA. According to the report, no concrete timeline has been set yet for implementing the standardisation goals.\n\nWhy would fierce competitors agree to share parts? The answer lies in rising costs. Each new generation of vehicles adds more electronics, more software, and more development work for safety, emissions and cybersecurity regulations. At the same time, Japanese carmakers face strong price competition, especially from Chinese manufacturers who have moved quickly in electric vehicles and in-car software. When every company designs its own version of a part that customers never see, the industry pays for the same engineering many times over.\n\nStandardisation is not new in the automotive world. Connectors, fasteners, diagnostic interfaces such as the O B D port, and communication protocols such as C A N are all standardised, which is why tools and components work across brands. AUTOSAR is another example: carmakers and suppliers agreed on a common software architecture for control units, so that suppliers can reuse software and carmakers can integrate it more easily. Competition then shifts to the features that customers actually notice.\n\nFor electronics, standard parts could mean common semiconductors, shared control unit hardware, or common interfaces between components. That would help suppliers achieve larger production volumes, which lowers unit costs and can make supply chains more resilient. The semiconductor shortage of recent years showed how vulnerable the industry is when many slightly different chips are each made in small quantities.\n\nThere are trade-offs. Standards take time to agree, and companies worry about losing differentiation. Deciding which parts are truly non-differentiating is often the hardest part of such efforts, which may explain the lack of a timeline.\n\nFor engineers, standardisation is a reminder that good interfaces are as important as good components. If you are designing a module, thinking about how it fits into a standard architecture makes it far more valuable.\n\nThe full report from Automotive News is linked on this page.",
           "audio_sec": 145
-        },
-        {
-          "date": "2026-11-20",
-          "title": "Tata Group draws Honda and Hyundai interest in vehicle and tech sharing",
-          "source": "Team-BHP",
-          "url": "https://www.team-bhp.com/news/tata-group-draws-honda-and-hyundai-interest-vehicle-and-tech-sharing",
-          "summary": "Honda and Hyundai are reported to be exploring platform and technology sharing with Tata.",
-          "keywords": [
-            "Platform sharing",
-            "Technology sharing",
-            "Tata",
-            "Honda",
-            "Hyundai"
-          ],
-          "audio": "news/audio/87c367377717.mp3",
-          "script": "Reports say Honda and Hyundai are exploring opportunities to share vehicles, platforms and technology with the Tata Group. The report describes global manufacturers looking at cooperation with the Indian automotive major, rather than any agreement that has been signed.\n\nPlatform and technology sharing has become common across the global industry, and it is worth understanding why. A vehicle platform is the shared engineering foundation underneath a car: the floor structure, suspension layout, powertrain mounting, and increasingly the electrical and electronic architecture. Developing a new platform costs a great deal of money and takes several years. Sharing it across more models and more brands spreads that cost over more vehicles.\n\nElectrification makes sharing even more attractive. Battery electric platforms, battery packs, motors and power electronics require heavy investment, and suppliers offer better prices for larger volumes. Tata Motors has invested significantly in electric vehicles for the Indian market, and Tata Group companies also have strengths in software and engineering services. For a global carmaker, partnering in India can provide access to cost-competitive engineering, local manufacturing and an understanding of the Indian market, which is one of the largest in the world.\n\nSoftware is a growing part of these discussions. In a software-defined vehicle, the electronic architecture, the operating system and the cloud services are expensive to build and maintain. Several carmakers around the world now share software stacks or collaborate on them, rather than each building everything alone.\n\nThere are challenges, of course. Partners must agree on which parts are shared and which remain unique to each brand, protect their intellectual property, and align development schedules. Sharing electronics also means aligning cybersecurity and functional safety processes, so that each partner can certify the vehicle under its own responsibility.\n\nFor engineers and students in India, partnerships like these could mean more global programmes developed locally, with Indian teams working on platforms used around the world.\n\nAs always with reports of early-stage talks, it is best to treat this as a direction of travel rather than a done deal.\n\nThe full report from Team-B H P is linked on this page.",
-          "audio_sec": 147
         }
       ]
     }
