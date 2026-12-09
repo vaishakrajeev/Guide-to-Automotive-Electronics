@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "source_note": "Aggregated from different Internet sources. Summaries are written in our own words; follow the links for the full stories.",
   "trends": [
     {
@@ -267,8 +267,23 @@
       "id": "sdv-software-ai",
       "chip": "SDV software & AI",
       "title": "Software platforms, compute hardware and AI tools reshape vehicle engineering",
-      "summary": "Software-defined vehicles need software that runs across every layer of the E/E architecture: Vector's new AXUMO platform combines AUTOSAR-based MICROSAR, AI-first VENOVA tools and partner code from zonal ECUs to HPCs and the cloud, and Elektrobit is lining up SDV demonstrations for CES 2027. The extra computing also stresses hardware, with a sponsored article flagging heat, EMI and circuit-board reliability as critical design problems. AI is moving into engineering and production as well: Volkswagen and Accenture plan an AI-driven engineering joint venture, a Capgemini study finds 35% of automotive firms already use AI agents, and Mercedes-Benz reports 20 to 30 percent faster wiring and electronics repairs using Arena Physica's AI agents.",
+      "summary": "Software-defined vehicles need software that runs across every layer of the E/E architecture: Vector's new AXUMO platform combines AUTOSAR-based MICROSAR, AI-first VENOVA tools and partner code from zonal ECUs to HPCs and the cloud, and Elektrobit is lining up SDV demonstrations for CES 2027. A market-report style article in Motorindia values automotive AI at around $60 billion, with deep learning the largest technology share. The extra computing also stresses hardware, with a sponsored article flagging heat, EMI and circuit-board reliability as critical design problems. AI is moving into engineering and production as well: Volkswagen and Accenture plan an AI-driven engineering joint venture, a Capgemini study finds 35% of automotive firms already use AI agents, and Mercedes-Benz reports 20 to 30 percent faster wiring and electronics repairs using Arena Physica's AI agents.",
       "items": [
+        {
+          "date": "2026-12-08",
+          "title": "Motorindia: AI in cars is a $60 billion business, with deep learning doing most of the work",
+          "source": "Motorindia",
+          "url": "https://www.motorindiaonline.in/the-car-is-learning-to-think-and-its-a-60-billion-business/",
+          "summary": "A market-report style article (treat as promotional) values automotive AI at around $60 billion and says deep learning held the largest share of that market in 2025, at 34.7%.",
+          "keywords": [
+            "Deep Learning",
+            "Automotive AI",
+            "Neural Networks",
+            "Perception",
+            "Market Report"
+          ],
+          "script": "An article in the Indian trade magazine Motorindia looks at artificial intelligence in cars as a business, and its headline puts the opportunity at sixty billion dollars. The piece reads like a market research summary, so treat the numbers as a forecast rather than independent reporting. Its central claim is about which technique does the work. Deep learning, it says, made up thirty four point seven percent of the automotive A I market in twenty twenty five, the largest share of any A I technology.\n\nSo what does deep learning actually do inside a vehicle? The best known job is perception. Cameras, radar and lidar produce raw data, and a neural network turns that data into objects, lanes, signs and free space. Convolutional networks were the workhorse for camera images for years. Newer systems use transformer models that combine several cameras into a single bird's eye view of the scene around the car. Some developers go further and train end to end networks that map sensor input almost directly to a planned path.\n\nRunning these networks needs special hardware. A central computer or domain controller carries a system on chip with a neural processing unit, built to do huge numbers of multiply and accumulate operations at low power. Engineers often shrink models by quantising weights from thirty two bit floating point to eight bit integers, which saves memory and energy with only a small loss in accuracy.\n\nDeep learning also reaches beyond driving. In the cockpit it powers voice assistants and driver monitoring cameras that check whether the driver is drowsy or looking away. In the powertrain it can help estimate battery state of health.\n\nThe hard part is safety. A neural network does not follow rules that a person can read line by line, so classic functional safety under I S O twenty six two six two is not enough on its own. Engineers add I S O twenty one four four eight, known as SOTIF, which deals with hazards from performance limits, such as a camera missing an unusual object. The newer standard I S O P A S eight eight hundred gives guidance specific to A I in road vehicles. Training data must be large, varied and carefully labelled, and models are retested after every update sent over the air.\n\nMarket figures like these are best read as a signal of direction, not a precise count. If you want to study further, look at how a bird's eye view perception network is trained and validated. The full report from Motorindia is linked on this page."
+        },
         {
           "date": "2026-12-08",
           "title": "Sponsored: why software-defined vehicles make thermal, EMI and PCB design harder",
