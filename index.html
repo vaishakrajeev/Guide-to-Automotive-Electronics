@@ -946,6 +946,71 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <div class="fig-f">AUTOSAR Adaptive runs on POSIX operating systems for high-performance computers (ADAS, central compute) and communicates with service-oriented SOME/IP rather than fixed signals.</div>
   </figure>
 
+  <h2>Following a message through the stack</h2>
+  <p>A signal crosses the whole stack twice: down through the sender's basic software and up through the receiver's. Each module only knows the one above and below it, and the data changes shape on the way — a <b>signal</b> in the application, an <b>I-PDU</b> in COM and PduR, an <b>L-PDU</b> in the bus interface, and a <b>frame</b> on the wire. Pick a bus and step through it.</p>
+  <style>
+  .cp-segw{max-width:100%;overflow-x:auto}
+  .cp-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font:500 12.5px var(--f-mono);margin:0 0 14px}
+  .cp-crumbs button{border:0;background:none;padding:5px 3px;color:var(--rule-2);cursor:pointer;font:inherit;border-radius:4px}
+  .cp-crumbs button+button::before{content:"→";margin-right:5px;color:var(--rule)}
+  .cp-crumbs .seen{color:var(--ink)}
+  .cp-crumbs .on{color:var(--accent);font-weight:600}
+  .cp-stage{position:relative}
+  .cp-ecus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .cp-col{display:flex;flex-direction:column;justify-content:flex-end;gap:5px}
+  .cp-col h3{margin:0 0 4px;font:600 15px/1.25 var(--f-body)}
+  .cp-col h3 span{display:block;font-weight:400;font-size:13px;color:var(--ink-2)}
+  .cp-box{border:1px solid var(--rule-2);border-radius:6px;padding:6px 10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;font-size:14px;transition:background .3s,border-color .3s,color .3s}
+  .cp-box b{font-weight:600}
+  .cp-box small{font:500 11.5px var(--f-mono);color:var(--ink-2)}
+  .cp-box.app{background:var(--accent-soft)}
+  .cp-box.rte{background:var(--ink);color:var(--paper);border-color:var(--ink)}.cp-box.rte small{color:var(--rule)}
+  .cp-box.svc{background:var(--sheet)}
+  .cp-box.ecual{background:var(--paper)}
+  .cp-box.mcal{background:var(--signal-soft);border-color:var(--signal)}
+  .cp-box.hw{background:var(--paper);border-style:solid;font-family:var(--f-mono)}
+  .cp-box.ext{background:var(--sheet);border-style:dashed}
+  .cp-box.seen{box-shadow:inset 0 0 0 2px var(--accent)}
+  .cp-box.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:none}.cp-box.on small{color:var(--on-accent)}
+  .cp-bus{margin-top:14px;position:relative;height:40px;display:flex;align-items:center}
+  .cp-bus::before,.cp-bus::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--ink);border-radius:2px}
+  .cp-bus::before{top:12px}.cp-bus::after{bottom:12px}
+  .cp-bus span{position:relative;z-index:1;margin:0 auto 0 8px;background:var(--sheet);padding:0 10px;font:500 12px var(--f-mono);color:var(--ink-2)}
+  .cp-bus.on::before,.cp-bus.on::after{background:var(--accent)}
+  .cp-chip{position:absolute;left:0;top:0;z-index:3;background:var(--signal);color:var(--sheet);font:600 12px/1 var(--f-mono);padding:5px 9px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:transform .55s cubic-bezier(.5,0,.2,1)}
+  .cp-info{margin-top:18px;border-top:1px solid var(--rule);padding-top:14px}
+  .cp-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--ink-2)}
+  .cp-info h3{margin:8px 0 10px;font:600 22px/1.1 var(--f-disp);text-transform:uppercase}
+  .cp-api{display:block;background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font:500 13px var(--f-mono);overflow-wrap:anywhere;margin-bottom:12px}
+  .cp-info p{margin:0 0 12px}
+  .cp-frame{display:flex;flex-wrap:wrap;gap:4px}
+  .cp-fld{border:1px solid var(--rule);border-radius:6px;padding:4px 8px;flex:1 1 auto;background:var(--paper)}
+  .cp-fld small{display:block;font-size:12px;color:var(--ink-2)}
+  .cp-fld code,.cp-data{font:500 13px var(--f-mono);overflow-wrap:anywhere}
+  .cp-data{display:block;border:1px dashed var(--rule-2);border-radius:6px;padding:8px 10px}
+  @media (prefers-reduced-motion:reduce){.cp-chip,.cp-box{transition:none}}
+  </style>
+  <figure class="fig" id="cp-fig">
+    <div class="fig-h"><span class="cap"><b>Fig. 3.4</b> · Communication path simulator</span>
+      <div class="ctrls"><div class="cp-segw"><div class="seg" id="cp-buses" role="group" aria-label="Bus"></div></div><button class="btn" id="cp-prev" aria-label="Previous step">←</button><button class="btn pri" id="cp-play">Play</button><button class="btn" id="cp-next" aria-label="Next step">→</button><button class="btn" id="cp-reset">Reset</button></div></div>
+    <div class="fig-b">
+      <nav class="cp-crumbs" id="cp-crumbs" aria-label="Path"></nav>
+      <div class="cp-stage" id="cp-stage">
+        <div class="cp-ecus" id="cp-ecus"></div>
+        <div class="cp-bus" id="cp-bus"><span id="cp-busname"></span></div>
+        <div class="cp-chip" id="cp-chip" aria-hidden="true"></div>
+      </div>
+      <div class="cp-info" aria-live="polite">
+        <div class="cp-meta"><span class="chip sig" id="cp-unit"></span><span id="cp-count"></span><span id="cp-where"></span></div>
+        <h3 id="cp-lname"></h3>
+        <code class="cp-api" id="cp-api"></code>
+        <p id="cp-txt"></p>
+        <div id="cp-data"></div>
+      </div>
+    </div>
+    <div class="fig-f">Outlined boxes show the path so far, the filled box is the current step, and the orange tag is the data unit at that layer. API names follow AUTOSAR Classic 4.x; handles, IDs, slots, addresses and the VIN are example values. In a gateway ECU, PduR can route a received I-PDU straight back out on another bus without it ever reaching COM.</div>
+  </figure>
+
   <h2>From many ECUs to zones</h2>
   <p>The industry is moving from one ECU per function (distributed) to domain controllers and now to <b>zonal architecture</b>: a few powerful central computers plus zone controllers that collect the I/O in each physical corner of the car over Ethernet. Benefits are shorter wiring harnesses, less weight and software that can be updated over the air in one place.</p>
 
@@ -954,6 +1019,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <li>Domains: powertrain, chassis &amp; safety, body &amp; comfort, ADAS, infotainment &amp; connectivity.</li>
     <li>ESC, EPS and airbag ECUs are typically ASIL D; infotainment is usually QM.</li>
     <li>AUTOSAR Classic: SWC → RTE → BSW (services, ECU abstraction, MCAL) + complex drivers.</li>
+    <li>TX path: SWC → RTE → COM (pack signal → I-PDU) → PduR (route) → CanIf (add ID → L-PDU) → Can driver → bus; RX is the mirror image.</li>
     <li>Trend: distributed → domain → zonal + central compute.</li>
   </ol></div>
 </section>
@@ -4914,6 +4980,182 @@ function load(){
   }).catch(e=>{loaded=false;meta.textContent=location.protocol==='file:'?'The news feed loads when the site is served over the web (GitHub Pages or a local server), not when the file is opened directly.':'Could not load the news feed ('+e.message+'). Please try again later.'});
 }
 addEventListener('hashchange',load);load();
+})();
+</script>
+<script>
+/* ---------- AUTOSAR communication path (Fig. 3.4) ---------- */
+(()=>{
+const tag={app:'Application',rte:'RTE',svc:'Services',ecual:'ECU abstraction',mcal:'MCAL',hw:'Hardware',ext:'Off-board'};
+const Ly=(n,s,c)=>({n,s,c});
+const top=[Ly('Application (SWC)','App','app'),Ly('RTE','RTE','rte'),Ly('COM','COM','svc'),Ly('PduR','PduR','svc')];
+const S=(c,l,u,api,t,d,m)=>({c,l,u,api,t,d,m});
+const conf=(api,t,m)=>S('A',m[m.length-1],'Confirm',api,t,'Tx confirmation reaches COM',m);
+const up=(name,sig,v,show)=>[
+ S('B',2,'Signal',`Rte_COMCbk_${sig}()`,'COM copies the I-PDU into its buffer, unpacks the signal (byte order, sign extension) and restarts deadline monitoring: if the message stops arriving, a timeout notification fires. Then it notifies the RTE.',[['Unpacked',v],['Deadline monitor','restarted']]),
+ S('B',1,'Signal',`Com_ReceiveSignal(ComSig_${sig}_Rx, &data)`,'The RTE fetches the value from COM, updates the receiver port and can start a runnable through a DataReceivedEvent.',v),
+ S('B',0,'Signal',`Rte_Read_Rp_${sig}(&value)`,`${name} reads the value — ${show}. Like the sender, it never saw a bus ID or a frame.`,show)];
+const down=(sig,v,t)=>[
+ S('A',0,'Signal',`Rte_Write_Pp_${sig}(${v.split(' ')[0]})`,t+' The SWC writes it to a sender port and has no idea which bus carries it — the same code would run over CAN, FlexRay or Ethernet.',v),
+ S('A',1,'Signal',`Com_SendSignal(ComSig_${sig}, &data)`,'The RTE was generated from the system description, so it knows this port maps to a COM signal handle. For inter-ECU data it simply hands the value to COM.','Signal handle + pointer to the value')];
+
+const C=[
+{id:'can',name:'CAN',bus:'CAN bus · CANH / CANL · 500 kbit/s',
+ A:{t:'Sender ECU',s:'Wheel-speed ECU'},B:{t:'Receiver ECU',s:'Instrument cluster'},
+ L:[...top,Ly('CanIf','CanIf','ecual'),Ly('CAN Driver','Can','mcal'),Ly('Controller + transceiver','HW','hw')],
+ steps:[...down('VehicleSpeed','7250 (0x1C52)','Vehicle speed 72.50 km/h, at 0.01 km/h per bit, is 7250.'),
+ S('A',2,'I-PDU','PduR_ComTransmit(PduR_Msg_Speed, &pduInfo)','COM packs the signal into the I-PDU Msg_VehicleSpeed (start bit 0, 16 bits, little-endian), next to any other signals of that message. The I-PDU\'s transmission mode — direct, periodic or mixed — decides when it goes; Com_MainFunctionTx handles the periodic part.',[['I-PDU','52 1C 00 00 00 00 00 00'],['Length','8 bytes']]),
+ S('A',3,'I-PDU','CanIf_Transmit(CanIf_Msg_Speed, &pduInfo)','PduR is a switchboard: it looks up its routing table and forwards the PDU to the right lower module without touching the data. The same I-PDU could fan out to two buses at once.','Same 8 bytes, new handle CanIf_Msg_Speed'),
+ S('A',4,'L-PDU','Can_Write(Hth_3, &canPdu)','CanIf turns the handle into a CAN L-PDU: it adds CAN ID 0x1A0 and the length, and picks the hardware transmit handle (HTH), the mailbox the frame leaves from. If that mailbox is busy, CanIf can hold the PDU in a Tx buffer.',[['CAN ID','0x1A0'],['DLC','8'],['HTH','3'],['SDU','52 1C 00 00 00 00 00 00']]),
+ S('A',5,'L-PDU','Can_Write() → message buffer registers','The MCAL driver copies ID, DLC and data into the controller\'s message buffer and sets the transmit request. It returns E_OK, or CAN_BUSY if no buffer is free.','Message buffer 3 ← ID 0x1A0, DLC 8, data'),
+ S('A',6,'Frame','(hardware)','The CAN controller builds the bit stream — SOF, CRC-15, stuff bits — and competes in arbitration; the lowest ID wins. The transceiver turns the bits into the differential CANH/CANL voltage.','Dominant / recessive bits on CANH–CANL'),
+ S('bus',0,'Frame','Classic CAN data frame, 11-bit ID','Every node sees the frame. Only nodes whose acceptance filter matches 0x1A0 keep it, and any correct receiver drives the ACK bit.',[['SOF','1 bit'],['ID','0x1A0'],['RTR','0'],['IDE','0'],['DLC','8'],['Data','52 1C 00 00 00 00 00 00'],['CRC','15 bit'],['ACK','1 bit'],['EOF','7 bit']]),
+ S('B',6,'Frame','(hardware)','The receiver\'s controller samples the bits, checks the CRC, sends ACK, and its acceptance filter matches 0x1A0, so the frame lands in an Rx mailbox.','Rx mailbox ← ID 0x1A0, DLC 8, data'),
+ S('B',5,'L-PDU','CanIf_RxIndication(&mailbox, &pduInfo)','From the Rx interrupt — or Can_MainFunction_Read in polling mode — the driver reports the frame to CanIf with its hardware receive handle (HRH), ID and data.',[['HRH','1'],['CAN ID','0x1A0'],['Data','52 1C 00 00 00 00 00 00']]),
+ S('B',4,'I-PDU','PduR_CanIfRxIndication(PduR_Rx_Speed, &pduInfo)','CanIf maps CAN ID 0x1A0 to an Rx PDU handle, can run a software filter and a DLC check, then passes the PDU up. The CAN ID is gone from here on.','Handle PduR_Rx_Speed, 8 bytes'),
+ S('B',3,'I-PDU','Com_RxIndication(Com_Rx_Speed, &pduInfo)','PduR routes the PDU to COM. In a gateway ECU it could instead send it straight out on another bus — that is PDU gatewaying.','Same 8 bytes'),
+ ...up('The cluster SWC','VehicleSpeed','7250 (0x1C52)','72.5 km/h on the display'),
+ conf('CanIf_TxConfirmation → PduR_CanIfTxConfirmation → Com_TxConfirmation','Back on the sender, the driver reports the successful transmission. The confirmation climbs the same path so COM can update its state, such as the Tx deadline monitor.',[5,4,3,2])]},
+
+{id:'can-diag',name:'UDS on CAN',bus:'CAN bus · ISO-TP (ISO 15765-2)',
+ A:{t:'Tester',s:'Off-board diagnostic tool'},B:{t:'ECU',s:'Engine ECU, physical address 0x7E0'},
+ LA:[Ly('Diagnostic tester','Tester','ext'),Ly('CAN interface hardware','HW','hw')],
+ L:[Ly('Application (SWC)','App','app'),Ly('RTE','RTE','rte'),Ly('Dcm','Dcm','svc'),Ly('PduR','PduR','svc'),Ly('CanTp','CanTp','svc'),Ly('CanIf','CanIf','ecual'),Ly('CAN Driver','Can','mcal'),Ly('Controller + transceiver','HW','hw')],
+ steps:[
+ S('A',0,'Request','UDS 0x22 ReadDataByIdentifier, DID 0xF190','The tester asks the ECU for its VIN. The request is three bytes: service 0x22 and DID 0xF190.','22 F1 90'),
+ S('A',1,'Frame','CAN ID 0x7E0, single frame','Three bytes fit in one frame, so the tester sends an ISO-TP single frame: PCI byte 0x03 (single frame, length 3), the request, and padding.',[['CAN ID','0x7E0'],['PCI','03'],['Data','22 F1 90'],['Padding','CC CC CC CC']]),
+ S('bus',0,'Frame','Single frame on 0x7E0','The physical request travels on the bus like any other CAN frame.',[['ID','0x7E0'],['DLC','8'],['Data','03 22 F1 90 CC CC CC CC']]),
+ S('B',7,'Frame','(hardware)','The ECU\'s controller accepts 0x7E0 into an Rx mailbox.','Rx mailbox ← 0x7E0'),
+ S('B',6,'L-PDU','CanIf_RxIndication(&mailbox, &pduInfo)','The driver reports the frame to CanIf, as for any CAN frame.','03 22 F1 90 CC CC CC CC'),
+ S('B',5,'N-PDU','CanTp_RxIndication(CanTp_Rx_Phys, &pduInfo)','CanIf sees that 0x7E0 is configured as a CanTp N-PDU, not a COM PDU, so its upper layer here is CanTp directly.','N-PDU: 03 22 F1 90 …'),
+ S('B',4,'N-SDU','PduR_CanTpStartOfReception → PduR_CanTpCopyRxData → PduR_CanTpRxIndication','PCI 0x03 means single frame, 3 bytes. A longer request would start with a first frame, and CanTp would reply with flow control and collect consecutive frames.',[['PCI','SF, length 3'],['Payload','22 F1 90']]),
+ S('B',3,'N-SDU','Dcm_StartOfReception → Dcm_CopyRxData → Dcm_TpRxIndication','PduR forwards the transport-protocol calls to Dcm. TP routing copies data in pieces, so a long message never needs one big buffer.','22 F1 90'),
+ S('B',2,'Request','Rte_Call_DataServices_DID_F190_ReadData(&buf)','DSL starts the P2 timer, DSD checks that service 0x22 is allowed in the current session and security level, and DSP looks up DID 0xF190 and calls its read function.',[['Service','0x22 ReadDataByIdentifier'],['DID','0xF190 (VIN)'],['P2 timer','started']]),
+ S('B',1,'Request','Client-server call routed to the SWC','The RTE maps Dcm\'s call to the runnable of the SWC that owns the VIN.','DataServices_DID_F190 → SWC runnable'),
+ S('B',0,'Data','returns 17 bytes, E_OK','The SWC copies the VIN, typically held in NvM, into Dcm\'s buffer.','MALA851CLKM123456'),
+ S('B',2,'Response','PduR_DcmTransmit(PduR_Dcm_Resp, &pduInfo)','Dcm builds the positive response: 0x62 (0x22 + 0x40), the DID, then the VIN, 20 bytes in all.',[['Response','62 F1 90 + 17 VIN bytes'],['Length','20 bytes']]),
+ S('B',3,'Response','CanTp_Transmit(CanTp_Tx_Resp, &pduInfo)','PduR routes the response to CanTp. Only the length is passed now; the data is pulled later.','Length 20'),
+ S('B',4,'N-PDU','CanIf_Transmit(CanIf_Diag_Resp, &pduInfo)','20 bytes don\'t fit in one classic CAN frame, so CanTp segments: a first frame with length 0x014, then it waits for the tester\'s flow control before the consecutive frames. Each chunk is pulled through PduR_CanTpCopyTxData → Dcm_CopyTxData.',[['First frame','10 14 62 F1 90 4D 41 4C'],['Then','wait for flow control']]),
+ S('B',5,'L-PDU','Can_Write(Hth_5, &canPdu)','CanIf adds the response ID 0x7E8 and picks the transmit mailbox.',[['CAN ID','0x7E8'],['DLC','8']]),
+ S('B',6,'L-PDU','→ message buffer registers','The driver loads the first frame into the controller.','10 14 62 F1 90 4D 41 4C'),
+ S('B',7,'Frame','(hardware)','The controller sends each frame as it is handed over.','0x7E8 frames'),
+ S('bus',0,'Frames','Multi-frame transfer','The first frame announces 20 bytes. The tester answers with flow control (continue, no block limit, no gap), and CanTp sends two consecutive frames with sequence numbers 1 and 2.',[['FF 0x7E8','10 14 62 F1 90 4D 41 4C'],['FC 0x7E0','30 00 00'],['CF 0x7E8','21 41 38 35 31 43 4C 4B'],['CF 0x7E8','22 4D 31 32 33 34 35 36']]),
+ S('A',1,'Frames','Receives FF, sends FC, receives CFs','The interface\'s ISO-TP layer handles flow control and reassembles 20 bytes.','62 F1 90 4D 41 4C 41 38 35 31 43 4C 4B 4D 31 32 33 34 35 36'),
+ S('A',0,'Response','Positive response 0x62','0x62 means service 0x22 succeeded; the tester decodes the 17 bytes after the DID as ASCII.','VIN: MALA851CLKM123456')]},
+
+{id:'lin',name:'LIN',bus:'LIN · single wire · 19.2 kbit/s',
+ A:{t:'LIN master',s:'Body controller'},B:{t:'LIN slave',s:'Wiper motor (AUTOSAR 4.4+ slave)'},
+ L:[...top,Ly('LinIf','LinIf','ecual'),Ly('LIN Driver','Lin','mcal'),Ly('LIN controller + transceiver','HW','hw')],
+ steps:[...down('WiperMode','2 (fast)','The body controller wants fast wiping: WiperMode = 2.'),
+ S('A',2,'I-PDU','(I-PDU buffer updated)','COM packs the signal into the I-PDU Msg_WiperCtrl. Unlike CAN, nothing is pushed down: on LIN the master\'s schedule table decides when each frame goes, so the data waits in COM\'s buffer.',[['I-PDU','02 00'],['Length','2 bytes']]),
+ S('A',4,'Slot','LinIf_MainFunction — schedule slot due','LinIf runs the schedule table. When the slot for frame ID 0x10 comes round, it needs the newest data, so it asks upward for it.','Slot: frame ID 0x10, every 10 ms'),
+ S('A',3,'I-PDU','PduR_LinIfTriggerTransmit → Com_TriggerTransmit','PduR passes the request on to COM, which copies the latest I-PDU into LinIf\'s buffer. On LIN, data is pulled by the schedule rather than pushed by the sender.','02 00'),
+ S('A',4,'L-PDU','Lin_SendFrame(LinCh_0, &linPdu)','LinIf builds the LIN PDU: protected ID 0x50 (ID 0x10 plus two parity bits), enhanced checksum, and the master itself sends the response.',[['PID','0x50'],['Checksum','enhanced'],['Drc','LIN_FRAMERESPONSE_TX'],['Dl','2']]),
+ S('A',5,'Frame','UART / LIN controller','The driver sends break, sync byte 0x55 and the PID, then the two data bytes and the checksum.','Break · 0x55 · 0x50 · 02 00 · 0xAD'),
+ S('A',6,'Frame','(hardware)','The transceiver drives the single LIN wire against battery voltage.','Single wire, ~12 V'),
+ S('bus',0,'Frame','LIN frame: header + response','The master always sends the header. Every slave hears it, but only the one configured for PID 0x50 takes the response. Checksum: ~(0x50 + 0x02 + 0x00) = 0xAD.',[['Break','≥13 bits'],['Sync','0x55'],['PID','0x50'],['Data','02 00'],['Checksum','0xAD']]),
+ S('B',6,'Frame','(hardware)','The slave\'s transceiver and UART receive the bytes.','Bytes received'),
+ S('B',5,'L-PDU','LinIf_HeaderIndication → LinIf_RxIndication','In an AUTOSAR 4.4+ slave, the driver first reports the header so LinIf can say "receive this PID", then reports the response once the checksum is good.',[['PID','0x50'],['Data','02 00']]),
+ S('B',4,'I-PDU','PduR_LinIfRxIndication(PduR_Rx_Wiper, &pduInfo)','LinIf maps PID 0x50 to an Rx PDU and passes it up.','02 00'),
+ S('B',3,'I-PDU','Com_RxIndication(Com_Rx_Wiper, &pduInfo)','PduR routes it to COM.','02 00'),
+ ...up('The wiper SWC','WiperMode','2','motor switches to fast'),
+ conf('Lin_GetStatus → PduR_LinIfTxConfirmation → Com_TxConfirmation','The master\'s LinIf polls Lin_GetStatus on its next schedule tick; on LIN_TX_OK it confirms upward.',[5,4,3,2])]},
+
+{id:'flexray',name:'FlexRay',bus:'FlexRay · channel A · 10 Mbit/s',
+ A:{t:'Sender ECU',s:'Steering-angle sensor'},B:{t:'Receiver ECU',s:'Chassis controller'},
+ L:[...top,Ly('FrIf','FrIf','ecual'),Ly('FlexRay Driver','Fr','mcal'),Ly('Controller + transceiver','HW','hw')],
+ steps:[...down('SteerAngle','-1530 (0xFA06)','Steering angle −15.30°, at 0.01° per bit, is −1530.'),
+ S('A',2,'I-PDU','PduR_ComTransmit(PduR_Msg_Steer, &pduInfo)','COM packs the signal into the I-PDU Msg_Steering.',[['I-PDU','06 FA 00 00 00 00 00 00'],['Length','8 bytes']]),
+ S('A',3,'I-PDU','FrIf_Transmit(FrIf_Msg_Steer, &pduInfo)','PduR forwards the PDU to FrIf.','Same 8 bytes'),
+ S('A',4,'L-PDU','Fr_TransmitTxLPdu(Fr_Ctrl0, LPdu_12, data, 8)','FrIf does not send at once. It keeps the PDU, and its job list — locked to FlexRay global time — writes it to the controller shortly before static slot 12. FrIf can pack several PDUs into one frame.',[['Slot','12, static'],['Channel','A'],['Cycle','every cycle'],['Payload','8 bytes']]),
+ S('A',5,'L-PDU','→ controller message buffer','The driver copies the payload into the message buffer assigned to slot 12.','Buffer slot 12 ← 06 FA 00 …'),
+ S('A',6,'Frame','(hardware)','The controller sends exactly in slot 12: time-triggered, no arbitration. The transceiver drives the BP/BM pair.','Slot 12, channel A'),
+ S('bus',0,'Frame','Static-segment frame','Every node knows in advance that slot 12 carries the steering angle, so latency is fixed.',[['Indicators','5 bit'],['Frame ID','12'],['Payload length','4 words'],['Header CRC','11 bit'],['Cycle','0–63'],['Payload','06 FA 00 00 00 00 00 00'],['Frame CRC','24 bit']]),
+ S('B',6,'Frame','(hardware)','The receiver\'s controller checks both CRCs and stores the payload in its slot-12 buffer.','Buffer slot 12'),
+ S('B',5,'L-PDU','Fr_ReceiveRxLPdu(Fr_Ctrl0, LPdu_12, buf, &status, &len)','Reception is usually polled: at a fixed point in the cycle the FrIf job list asks the driver for the data.','06 FA 00 00 00 00 00 00'),
+ S('B',4,'I-PDU','PduR_FrIfRxIndication(PduR_Rx_Steer, &pduInfo)','FrIf unpacks the PDU from the frame and passes it up.','Same 8 bytes'),
+ S('B',3,'I-PDU','Com_RxIndication(Com_Rx_Steer, &pduInfo)','PduR routes it to COM.','Same 8 bytes'),
+ ...up('The chassis SWC','SteerAngle','-1530 (0xFA06)','−15.30°'),
+ conf('Fr_CheckTxLPduStatus → PduR_FrIfTxConfirmation → Com_TxConfirmation','The sender\'s FrIf job list checks the transmit status after the slot and confirms upward.',[5,4,3,2])]},
+
+{id:'ethernet',name:'Ethernet',bus:'Automotive Ethernet · 100BASE-T1',
+ A:{t:'Sender ECU',s:'Front camera'},B:{t:'Receiver ECU',s:'ADAS domain controller'},
+ L:[...top,Ly('SoAd','SoAd','svc'),Ly('TcpIp','TcpIp','svc'),Ly('EthIf','EthIf','ecual'),Ly('Ethernet Driver','Eth','mcal'),Ly('MAC + PHY','HW','hw')],
+ steps:[...down('LeadDistance','3520 (0x0DC0)','Distance to the car ahead, 35.20 m at 0.01 m per bit, is 3520.'),
+ S('A',2,'I-PDU','PduR_ComTransmit(PduR_Msg_Lead, &pduInfo)','COM packs the signal into the I-PDU Msg_LeadObject.',[['I-PDU','C0 0D 00 00 00 00 00 00'],['Length','8 bytes']]),
+ S('A',3,'I-PDU','SoAd_IfTransmit(SoAd_Msg_Lead, &pduInfo)','PduR routes the PDU to the Socket Adaptor instead of a bus interface.','Same 8 bytes'),
+ S('A',4,'Datagram','TcpIp_UdpTransmit(Sock_3, data, &remoteAddr, 16)','SoAd maps the PDU to a socket connection (UDP to 192.168.1.20:30501) and adds an 8-byte PDU header — PDU ID and length — so one datagram can carry several PDUs. For SOME/IP, a SOME/IP header would sit in the payload instead.',[['Header ID','0x00000100'],['Length','0x00000008'],['PDU','C0 0D 00 00 00 00 00 00']]),
+ S('A',5,'IP packet','EthIf_ProvideTxBuffer → EthIf_Transmit(Ctrl0, 0x0800, …)','TcpIp adds the UDP header and the IPv4 header, resolves the destination MAC through ARP, and fills a frame buffer from EthIf.',[['UDP','30501 → 30501'],['IPv4','192.168.1.10 → .20'],['EtherType','0x0800']]),
+ S('A',6,'Frame','Eth_Transmit(Ctrl0, buf, 0x0800, TRUE, len, dstMac)','EthIf picks the controller for this VLAN (VID 10, tag added) and hands the buffer to the driver.',[['VLAN','VID 10'],['Dst MAC','02:00:00:00:00:14']]),
+ S('A',7,'Frame','→ DMA descriptor','The driver gives the buffer to the MAC\'s DMA engine. The MAC adds the preamble and the CRC-32 FCS.','Tx descriptor ready'),
+ S('A',8,'Frame','(hardware)','The PHY, managed by EthTrcv, sends the frame over one twisted pair, full duplex. A switch in between forwards it by MAC address.','100BASE-T1'),
+ S('bus',0,'Frame','Ethernet II frame with VLAN tag','Unlike CAN, Ethernet is point-to-point through switches, and the frame carries addresses for every layer.',[['Dst MAC','…:14'],['Src MAC','…:0A'],['VLAN','10'],['EtherType','0x0800'],['IPv4','.10 → .20'],['UDP','30501'],['PDU hdr','0x100, 8'],['Payload','C0 0D 00 00 00 00 00 00'],['FCS','CRC-32']]),
+ S('B',8,'Frame','(hardware)','The PHY receives, the MAC checks the FCS and destination address, and DMA writes the frame to RAM.','Rx descriptor filled'),
+ S('B',7,'Frame','EthIf_RxIndication(Ctrl0, 0x0800, FALSE, srcMac, data, len)','From the Rx interrupt or EthIf_MainFunctionRx polling, the driver reports the frame.','Frame in RAM'),
+ S('B',6,'IP packet','TcpIp_RxIndication(Ctrl0, 0x0800, …)','EthIf strips the VLAN tag and dispatches by EtherType: 0x0800 goes to TcpIp.','IPv4 packet'),
+ S('B',5,'Datagram','SoAd_RxIndication(Sock_7, &remoteAddr, data, 16)','TcpIp checks the IP and UDP headers and delivers the payload to the socket bound to port 30501.','16-byte UDP payload'),
+ S('B',4,'I-PDU','PduR_SoAdIfRxIndication(PduR_Rx_Lead, &pduInfo)','SoAd reads the PDU header, finds ID 0x100, strips it and passes 8 bytes to PduR.','C0 0D 00 00 00 00 00 00'),
+ S('B',3,'I-PDU','Com_RxIndication(Com_Rx_Lead, &pduInfo)','PduR routes it to COM.','Same 8 bytes'),
+ ...up('The ADAS SWC','LeadDistance','3520 (0x0DC0)','35.2 m to the car ahead'),
+ conf('SoAd → PduR_SoAdIfTxConfirmation → Com_TxConfirmation','UDP has no acknowledgement from the receiver; SoAd confirms once TcpIp accepts the datagram.',[4,3,2])]}
+];
+
+const g=id=>document.getElementById(id);
+if(!g('cp-fig'))return;
+let cfg,i=0,timer=null;
+const LA=()=>cfg.LA||cfg.L;
+const lay=s=>s.c==='bus'?null:(s.c==='A'?LA():cfg.L)[s.l];
+const ids=s=>s.c==='bus'?['cp-bus']:(s.m||[s.l]).map(l=>'cp-'+s.c+l);
+g('cp-buses').innerHTML=C.map(c=>`<button data-id="${c.id}">${c.name}</button>`).join('');
+function load(id){
+ cfg=C.find(c=>c.id===id)||C[0];i=0;stop();
+ for(const b of g('cp-buses').children)b.setAttribute('aria-pressed',b.dataset.id===cfg.id);
+ const col=(side,t,L)=>`<div class="cp-col"><h3>${t.t}<span>${t.s}</span></h3>${L.map((l,k)=>`<div class="cp-box ${l.c}" id="cp-${side}${k}"><b>${l.n}</b><small>${tag[l.c]}</small></div>`).join('')}</div>`;
+ g('cp-ecus').innerHTML=col('A',cfg.A,LA())+col('B',cfg.B,cfg.L);
+ g('cp-busname').textContent=cfg.bus;
+ g('cp-crumbs').innerHTML=cfg.steps.map((s,k)=>`<button data-k="${k}">${s.m?'Confirm':s.c==='bus'?'Bus':lay(s).s}</button>`).join('');
+ show();
+}
+function place(){
+ const t=ids(cfg.steps[i]),el=g(t[t.length-1]),st=g('cp-stage').getBoundingClientRect(),r=el.getBoundingClientRect(),ch=g('cp-chip');
+ if(!st.width)return;
+ const x=r.left-st.left+r.width-ch.offsetWidth-6,y=r.top-st.top+(r.height-ch.offsetHeight)/2;
+ ch.style.transform=`translate(${Math.max(4,x)}px,${y}px)`;
+}
+function show(){
+ const s=cfg.steps[i];
+ g('cp-fig').querySelectorAll('.cp-box,.cp-bus').forEach(e=>e.classList.remove('on','seen'));
+ cfg.steps.slice(0,i).forEach(p=>ids(p).forEach(id=>g(id).classList.add('seen')));
+ ids(s).forEach(id=>g(id).classList.add('on'));
+ [...g('cp-crumbs').children].forEach((b,k)=>{b.className=k<i?'seen':k===i?'on':'';if(k===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ g('cp-chip').textContent=s.u;
+ const l=lay(s);
+ g('cp-unit').textContent=s.u;
+ g('cp-count').textContent=`Step ${i+1} of ${cfg.steps.length}`;
+ g('cp-where').textContent=(s.c==='bus'?'On the bus':s.c==='A'?cfg.A.t:cfg.B.t)+(l?' · '+tag[l.c]:'');
+ g('cp-lname').textContent=s.m?'Transmit confirmation':l?l.n:cfg.bus.split(' · ')[0];
+ g('cp-api').textContent=s.api;
+ g('cp-txt').textContent=s.t;
+ g('cp-data').innerHTML=Array.isArray(s.d)?`<div class="cp-frame">${s.d.map(([a,b])=>`<div class="cp-fld"><small>${a}</small><code>${b}</code></div>`).join('')}</div>`:`<code class="cp-data">${s.d}</code>`;
+ g('cp-prev').disabled=i===0;g('cp-next').disabled=i===cfg.steps.length-1;
+ requestAnimationFrame(place);
+}
+const go=k=>{i=Math.max(0,Math.min(cfg.steps.length-1,k));show()};
+function stop(){clearInterval(timer);timer=null;g('cp-play').textContent='Play'}
+g('cp-play').onclick=()=>{
+ if(timer)return stop();
+ if(i===cfg.steps.length-1)go(0);
+ g('cp-play').textContent='Pause';
+ timer=setInterval(()=>{if(i>=cfg.steps.length-1)stop();else go(i+1)},2400);
+};
+g('cp-buses').onclick=e=>{const b=e.target.closest('button');if(b)load(b.dataset.id)};
+g('cp-crumbs').onclick=e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.k)}};
+g('cp-next').onclick=()=>{stop();go(i+1)};
+g('cp-prev').onclick=()=>{stop();go(i-1)};
+g('cp-reset').onclick=()=>{stop();go(0)};
+g('cp-fig').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stop();go(i+1)}else if(e.key==='ArrowLeft'){stop();go(i-1)}});
+addEventListener('hashchange',stop);
+const cpRo=new ResizeObserver(place);cpRo.observe(g('cp-stage'));
+load('can');
 })();
 </script>
 </body></html>
