@@ -2541,7 +2541,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
    val:['tbsCertificate','Validity',
     'The time window in which the certificate may be used. Outside it the certificate must be rejected, even if the signature is correct.',
     [['Here','24 hours: a short life limits the damage if the tester\'s key is stolen, and reduces the need for revocation'],['Vehicle problem','Many ECUs have no trusted real-time clock. They need a secure time source (e.g. from the gateway or backend) or must fall back to other checks'],['UDS','A certificate outside its window gives NRC 0x50 (invalid time period)']],
-    'A workshop tester connects at 10:00 the next morning, after Not After has passed. The ECU answers 7F 29 50, and the tester must request a fresh certificate from the backend.'],
+    'This certificate is valid until 18 Dec 2026, 06:00 GMT (11:30 IST). The workshop tries to use it again at 12:00 IST that day, 30 minutes after it expired. The signature is still correct, but the ECU sees that the time is outside the validity window and answers 7F 29 50 (invalid time period). The tester must get a new certificate from the backend before it can continue.'],
    sub:['tbsCertificate','Subject',
     'Who the certificate belongs to: here one tester at one workshop. For a CA certificate, the subject is the CA itself.',
     [['Purpose','Identity and traceability: the ECU can log exactly which tester changed what'],['For vehicles','An ECU or vehicle certificate (e.g. for TLS to the backend) might carry the VIN or an ECU serial number']],
