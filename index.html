@@ -2835,9 +2835,90 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p>AUTOSAR has standardised the in-vehicle part of an IDS since release R20-11, for both the Classic and the Adaptive Platform. Detection is spread over many ECUs, but events are handled the same way everywhere.</p>
   <figure class="fig">
     <div class="fig-h"><span class="cap"><b>Fig. 10.8</b> · Distributed onboard IDS (AUTOSAR)</span></div>
-    <div class="fig-b scroll"><div id="dg-ids"></div></div>
+    <div class="fig-b scroll"><p class="small muted as-hint">Click any block or arrow to see what it does.</p><div id="dg-ids"></div></div>
+    <div class="as-exp" id="ids-exp" aria-live="polite"></div>
     <div class="fig-f">SEv = security event, QSEv = qualified security event (one that passed the filter chain), Sem = security event memory, IdsR = IDS reporter.</div>
   </figure>
+  <style>
+  /* Fig. 10.8: clickable IDS blocks (explainer styles shared with the other figures) */
+  #dg-ids .hk{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #dg-ids .hk:focus{outline:none}
+  #dg-ids .hk:hover .blk,#dg-ids .hk:focus-visible .blk{stroke:var(--signal);stroke-width:2}
+  #dg-ids .hk.hk-on>.blk{fill:var(--signal-soft);stroke:var(--signal);stroke-width:2.4}
+  #dg-ids .hk.hk-nb>.blk{stroke:var(--signal);stroke-dasharray:4 3;stroke-width:1.6}
+  #dg-ids .hk:hover text,#dg-ids .hk:focus-visible text{fill:var(--signal)}
+  #dg-ids .hk.hk-on>text{fill:var(--signal);font-weight:700}
+  #dg-ids .hk .hit{fill:transparent;stroke:none}
+  </style>
+  <script>
+  (()=>{
+  /* key: [tag, title, what it does, rows, related blocks, example] */
+  const D={
+   sens:['Detection','Security sensors',
+    'Any software part that can notice something security-relevant: basic software modules, complex drivers and application components. A sensor only <b>detects and reports</b>; it does not decide whether the vehicle is under attack.',
+    [['Examples','SecOC MAC check fails; wrong 0x27 key or failed 0x29 authentication; firewall drops a frame; bus monitor sees an unknown CAN ID or a cyclic message arriving too early; secure boot or flash verification fails; debug-port access attempt'],['How it reports','Calls the IdsM with an event ID, and optionally a count and context data'],['Defined in','The Security Extract (SecXT), the AUTOSAR file listing every security event and its filters']],
+    ['sev','idsm'],
+    'A SecOC receiver rejects a brake-pressure PDU because its MAC is wrong. SecOC reports its "MAC verification failed" security event, with the PDU ID as context data.'],
+   sev:['Data flow','Security event (SEv)',
+    'The raw report from a sensor. Most are harmless on their own (a single bad MAC can be a bit error), so they are not stored or sent yet.',
+    [['Contents','Event ID, timestamp, sensor instance, count and optional context data (e.g. the CAN ID or PDU ID involved)'],['Volume','Can be very high during an attack, so it must be filtered before it reaches memory or the network']],
+    ['sens','idsm'],
+    'A flooding attack can produce thousands of "unknown CAN ID" events per second. Without filtering they would fill the event memory and overload the uplink.'],
+   idsm:['Per ECU','IdsM: Intrusion Detection System Manager',
+    'Runs in every ECU that has security sensors (AUTOSAR Classic and Adaptive). It buffers incoming events and passes each one through the filter chain configured for that event; only events that survive become qualified security events.',
+    [['Block state','Ignore an event in certain states, e.g. failed 0x27 attempts while the car is in a workshop session'],['Every Nth','Pass only every Nth occurrence'],['Aggregation','Combine occurrences within a time window into one event with a count'],['Threshold','Pass only when the count in a window exceeds a limit'],['Rate limitation','Cap events per time and total traffic, so the IDS itself cannot flood the bus']],
+    ['sev','qsev','sem','idsr'],
+    'One bad MAC is dropped by the threshold filter. Twenty bad MACs on the same PDU within one second pass, and are aggregated into one qualified event with count = 20.'],
+   qsev:['Data flow','Qualified security event (QSEv)',
+    'An event that passed the filter chain and is worth keeping. The IdsM sends it to the security event memory, to the IDS reporter, or to both, as configured per event.',
+    [['Contents','The original event data plus aggregation count and timestamps'],['Transport to the IdsR','Over the vehicle network, e.g. as a PDU on CAN or a SOME/IP message on Ethernet']],
+    ['idsm','sem','idsr'],
+    'The aggregated "20 bad MACs" event is written to the ECU\'s security event memory and sent to the gateway\'s IDS reporter.'],
+   sem:['Storage','Sem: security event memory',
+    'A dedicated event memory in the ECU for qualified security events, kept separate from normal fault codes (DTCs) so a workshop clear does not erase the evidence.',
+    [['Implementation','A user-defined memory in the Dem (diagnostic event manager)'],['Read-out','With UDS ReadDTCInformation (0x19), usually only after authentication'],['Use','Forensics after an incident, and evidence when a vehicle cannot reach the backend']],
+    ['qsev','idsm'],
+    'After a suspected theft, investigators read the security event memory of the gateway and find repeated failed 0x29 attempts on the OBD port the night before.'],
+   idsr:['Central ECU','IdsR: IDS reporter',
+    'Runs on one central ECU, usually the gateway or telematics unit. It collects qualified events from all IdsM instances in the car and reports them to the backend. Its exact design is left to the OEM.',
+    [['Adds','Vehicle context (VIN, software versions, location if allowed), trusted time'],['Protects','Signs and encrypts reports so they cannot be forged or read on the way'],['Offline','Buffers reports while the car has no network and sends them later']],
+    ['qsev','vsoc'],
+    'The gateway\'s IdsR bundles events from the brake, steering and body ECUs into one signed report and sends it over 4G when the car is next online.'],
+   vsoc:['Backend','VSOC: vehicle security operations centre',
+    'The manufacturer\'s team and tools that watch security events from the whole fleet. Correlating many vehicles turns isolated events into recognisable attacks.',
+    [['Does','Filters false positives, correlates by model, software version and region, investigates, decides on a response'],['Regulation','UN R155 requires manufacturers to monitor, detect and respond to cyber attacks across the vehicle life'],['Output','Software fixes, new firewall and IDS rules, reports to authorities']],
+    ['idsr','loop'],
+    'Within an hour the VSOC sees the same "unknown diagnostic request" pattern from 300 cars of one model in one city, and links it to a new OBD theft tool.'],
+   loop:['Response','Back to the vehicle: OTA fixes and updated IDS rules',
+    'Detection only helps if it leads to action. The VSOC\'s response is delivered to the fleet over the air, closing the loop.',
+    [['Updates','Patched software for the exploited ECU; new firewall rules in the gateway; new or tuned IdsM filters and sensor rules'],['Process','Delivered through the software update management system required by UN R156'],['Result','The same attack is blocked, or detected faster, on every car']],
+    ['vsoc','idsm'],
+    'For the OBD theft tool, an OTA update makes the gateway block the abused diagnostic request unless the tester is authenticated, and raises its IDS threshold to report every attempt.']
+  };
+  const ord=['sens','sev','idsm','qsev','sem','idsr','vsoc','loop'];
+  const ex=document.getElementById('ids-exp'),host=document.getElementById('dg-ids');if(!ex||!host)return;
+  let gs=[];const g=k=>gs.find(x=>x.dataset.k===k);
+  function show(k,focus){
+    const d=D[k];if(!d)return;
+    gs.forEach(x=>{x.classList.toggle('hk-on',x.dataset.k===k);x.classList.toggle('hk-nb',d[4].includes(x.dataset.k));x.setAttribute('aria-pressed',x.dataset.k===k?'true':'false')});
+    const i=ord.indexOf(k),pv=ord[i-1],nx=ord[i+1];
+    ex.innerHTML=`<span class="as-tag">${d[0]}</span><h4>${d[1]}</h4><p>${d[2]}</p><dl>${d[3].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}<dt>Connects to</dt><dd>${d[4].map(x=>D[x][1]).join(' · ')}</dd></dl><p class="as-ex"><b>Example.</b> ${d[5]}</p><div class="as-nav">${pv?`<button type="button" data-go="${pv}">← ${D[pv][1]}</button>`:'<span></span>'}${nx?`<button type="button" data-go="${nx}">${D[nx][1]} →</button>`:'<span></span>'}</div>`;
+    if(focus&&g(k))g(k).focus({preventScroll:true});
+  }
+  const reveal=()=>{const r=ex.getBoundingClientRect();if(r.top>innerHeight-120)ex.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})};
+  function init(){
+    const svg=host.querySelector('svg');if(!svg)return;
+    svg.setAttribute('role','group');
+    gs=[...svg.querySelectorAll('.hk')];
+    gs.forEach(x=>{x.setAttribute('role','button');x.setAttribute('tabindex','0');x.setAttribute('aria-label',D[x.dataset.k][1]);x.setAttribute('aria-controls','ids-exp')});
+    show('idsm');
+  }
+  host.addEventListener('click',e=>{const x=e.target.closest('.hk');if(x){show(x.dataset.k);reveal()}});
+  host.addEventListener('keydown',e=>{const x=e.target.closest('.hk');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(x.dataset.k);reveal()}});
+  ex.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  })();
+  </script>
   <ol class="flowlist">
     <li><span><b>Security sensors report events.</b> BSW modules (SecOC, the diagnostic module Dcm, the CAN and Ethernet interfaces, a firewall), complex device drivers and application components report a security event with context data, such as the offending ID or the failed service.</span></li>
     <li><span><b>The IdsM filters them.</b> Each ECU's Intrusion Detection System Manager buffers the events and passes them through a filter chain: block state (ignore some events in certain states, e.g. in the workshop), forward every Nth, aggregation (one event per time window), threshold (only after N occurrences) and rate limitation. A flood that triggers thousands of events becomes one qualified event instead of filling memory and the uplink.</span></li>
@@ -5009,15 +5090,16 @@ if($('#dg-boot')){
 if($('#dg-ids')){
   let s='';
   s+=T(20,22,'Every ECU runs its own IdsM; one central IdsR reports to the backend','lbl');
-  s+=B(20,40,170,170,'Security sensors','SecOC MAC failures|0x27 / 0x29 failures|firewall drops|bus monitor rules|secure-boot failures');
-  s+=P('M190 125 H228','flow','marker-end="url(#ahs)"')+T(209,116,'SEv','lbl','middle');
-  s+=B(230,40,170,170,'IdsM (each ECU)','buffer events|filter chain:|block state · every Nth|aggregation · threshold|rate limitation','acc');
-  s+=P('M400 100 H418 V71 H448','flow','marker-end="url(#ahs)"')+P('M400 150 H418 V179 H448','flow','marker-end="url(#ahs)"')+T(424,128,'QSEv','lbl','middle');
-  s+=B(450,40,130,62,'Sem','security event memory|read by diagnostics');
-  s+=B(450,148,130,62,'IdsR','central ECU|collect · sign','hv');
+  const G=(k,o)=>`<g class="hk" data-k="${k}">${o}</g>`,H=(x,y,w,h)=>`<rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  s+=G('sens',B(20,40,170,170,'Security sensors','SecOC MAC failures|0x27 / 0x29 failures|firewall drops|bus monitor rules|secure-boot failures'));
+  s+=G('sev',H(190,100,40,34)+P('M190 125 H228','flow','marker-end="url(#ahs)"')+T(209,116,'SEv','lbl','middle'));
+  s+=G('idsm',B(230,40,170,170,'IdsM (each ECU)','buffer events|filter chain:|block state · every Nth|aggregation · threshold|rate limitation','acc'));
+  s+=G('qsev',H(400,62,48,126)+P('M400 100 H418 V71 H448','flow','marker-end="url(#ahs)"')+P('M400 150 H418 V179 H448','flow','marker-end="url(#ahs)"')+T(424,128,'QSEv','lbl','middle'));
+  s+=G('sem',B(450,40,130,62,'Sem','security event memory|read by diagnostics'));
+  s+=G('idsr',B(450,148,130,62,'IdsR','central ECU|collect · sign','hv'));
   s+=P('M580 179 H608','flow','marker-end="url(#ahs)"')+T(594,170,'4G/5G','lbl','middle');
-  s+=B(610,148,105,62,'VSOC','backend|analyse · respond','acc');
-  s+=P('M662 212 V236 H315 V214','wire','marker-end="url(#ah)" stroke-dasharray="4 3"')+T(488,250,'back to the vehicle: OTA fixes, updated IDS rules','lbl','middle');
+  s+=G('vsoc',B(610,148,105,62,'VSOC','backend|analyse · respond','acc'));
+  s+=G('loop',H(300,212,370,44)+P('M662 212 V236 H315 V214','wire','marker-end="url(#ah)" stroke-dasharray="4 3"')+T(488,250,'back to the vehicle: OTA fixes, updated IDS rules','lbl','middle'));
   mount('dg-ids',730,258,s,'Distributed onboard IDS: sensors, IdsM, security event memory, IDS reporter and VSOC');
 }
 })();
