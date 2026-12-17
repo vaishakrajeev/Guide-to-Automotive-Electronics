@@ -7641,4 +7641,32 @@ details.nrc-all > .tbl{margin:0;border:0;border-top:1px solid var(--rule);border
 .nrc-look .nl-in{display:flex;flex-direction:column;gap:4px;min-width:0}
 .nrc-look .nl-in > span{font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
 </style>
+<style>
+tr.dx-grp td{padding:0}
+.dx-gbtn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;cursor:pointer;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ch-ink,var(--accent))}
+.dx-gbtn:hover{background:var(--ch-soft,var(--accent-soft))}
+.dx-gbtn:focus-visible{outline:2px solid var(--ch,var(--accent));outline-offset:-2px}
+.dx-gbtn::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.dx-gbtn[aria-expanded="true"]::before{transform:rotate(45deg)}
+.dx-gbtn small{margin-left:auto;font:400 11px var(--f-mono);text-transform:none;letter-spacing:0;color:var(--ink-2)}
+tr.dx-hide{display:none}
+.dx-all{margin:-4px 0 8px;display:flex;justify-content:flex-end}
+</style>
+<script>
+/* Chapter 08: collapsible service groups (collapsed by default) */
+(()=>{
+const grp=[...document.querySelectorAll('#diagnostics tr.dx-grp')];if(!grp.length)return;
+const table=grp[0].closest('table');
+const sets=grp.map(g=>{const rows=[];let r=g.nextElementSibling;while(r&&!r.classList.contains('dx-grp')){rows.push(r);r=r.nextElementSibling}
+  const td=g.cells[0],name=td.textContent.trim();
+  const b=document.createElement('button');b.type='button';b.className='dx-gbtn';b.setAttribute('aria-expanded','false');
+  b.innerHTML=`<span>${name}</span><small>${rows.length} service${rows.length>1?'s':''}</small>`;td.textContent='';td.appendChild(b);
+  const set=open=>{b.setAttribute('aria-expanded',open);rows.forEach(x=>x.classList.toggle('dx-hide',!open))};
+  b.addEventListener('click',()=>{set(b.getAttribute('aria-expanded')!=='true');sync()});set(false);return {set,b}});
+const wrap=table.closest('.tbl');const bar=document.createElement('div');bar.className='dx-all';
+const all=document.createElement('button');all.type='button';all.className='btn';bar.appendChild(all);wrap.before(bar);
+function sync(){const anyClosed=sets.some(x=>x.b.getAttribute('aria-expanded')!=='true');all.textContent=anyClosed?'Expand all':'Collapse all'}
+all.addEventListener('click',()=>{const open=all.textContent==='Expand all';sets.forEach(x=>x.set(open));sync()});sync();
+})();
+</script>
 </body></html>
