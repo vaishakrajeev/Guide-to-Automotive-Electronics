@@ -2110,18 +2110,38 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <figure class="fig">
     <div class="fig-h"><span class="cap"><b>Fig. 10.4</b> · SecOC on a vehicle-speed message (ID 0x0C1)</span></div>
     <div class="fig-b">
-      <div class="ctrls">
-        <label class="rng" for="so-v">Speed <input type="number" id="so-v" value="62" min="0" max="250" style="width:80px"> km/h</label>
-        <button class="btn pri" id="so-send">Send authentic frame</button>
-        <button class="btn warn" id="so-replay">Attacker: replay last frame</button>
-        <button class="btn warn" id="so-tamper">Attacker: modify payload</button>
-        <button class="btn" id="so-reset">Reset</button>
+      <div class="e2e-ctl">
+        <span class="e2e-lbl">Normal</span>
+        <div class="ctrls">
+          <label class="rng" for="so-v">Speed <input type="number" id="so-v" value="62" min="0" max="250" style="width:72px"> km/h</label>
+          <button class="btn pri" id="so-send">Send authentic frame</button>
+          <button class="btn" id="so-reset">Reset</button>
+        </div>
+        <span class="e2e-lbl">Attacks</span>
+        <div class="ctrls">
+          <button class="btn warn" id="so-replay">Replay old frame</button>
+          <button class="btn warn" id="so-tamper">Change speed to 200</button>
+          <button class="btn warn" id="so-forge">Forge frame, guess MAC</button>
+        </div>
       </div>
-      <div class="pdu" id="so-pdu"></div>
-      <div class="state" id="so-state"></div>
-      <div class="log" id="so-log" aria-live="polite"></div>
+      <div class="e2e-panels">
+        <div class="e2e-p">
+          <h4>Frame on the bus</h4>
+          <div class="e2e-bytes" id="so-bytes"></div>
+          <p class="e2e-note">The key is shared by sender and receiver and never sent. Only the low byte of the 32-bit freshness value goes on the bus.</p>
+        </div>
+        <div class="e2e-p">
+          <h4>Receiver</h4>
+          <div class="e2e-res" id="so-res"></div>
+          <div class="e2e-sub">Freshness counters</div>
+          <div class="e2e-win" id="so-fv"></div>
+          <div class="e2e-sm" id="so-use"></div>
+        </div>
+      </div>
+      <div class="e2e-sub">History</div>
+      <ol class="e2e-hist" id="so-hist" aria-live="polite"></ol>
     </div>
-    <div class="fig-f">For illustration the MAC is a 24-bit toy hash and only the low byte of the 32-bit freshness counter is transmitted, as in many real SecOC profiles. The receiver rebuilds the full counter from its own state. For the same flow with a real AES-128-CMAC, see the <a href="https://vaishakrajeev.github.io/Guide-to-Cryptography-and-Network-Security/#secoc" target="_blank" rel="noopener">SecOC MAC builder</a> in the cryptography guide.</div>
+    <div class="fig-f">The receiver rebuilds the full freshness value from its own counter and the transmitted low byte, then recomputes the MAC over ID, payload and freshness. For illustration the MAC is a 24-bit toy hash; real SecOC normally uses AES-128-CMAC truncated to 24–64 bits. See it with a real CMAC in the <a href="https://vaishakrajeev.github.io/Guide-to-Cryptography-and-Network-Security/#secoc" target="_blank" rel="noopener">SecOC MAC builder</a> in the cryptography guide.</div>
   </figure>
 
 
@@ -2931,21 +2951,31 @@ xcpReset();
 
 /* ---------- SecOC ---------- */
 const toyMac=str=>{let h=0x811c9dc5;for(let r=0;r<2;r++)for(const ch of 'K3y!'+str){h^=ch.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0}return (h>>>8)&0xFFFFFF};
-const so={tx:0,rx:0,last:null,log:[]};
 const macIn=(pl,fv)=>'0C1|'+pl+'|'+fv;
-function soVerify(fr,label,isAttack){const low=fr.fv&0xFF;let cand=(so.rx&~0xFF)|low;if(cand<=so.rx)cand+=256;
-  const ok=toyMac(macIn(fr.pl,cand))===fr.mac;let why;
-  if(ok){so.rx=cand;why=`MAC matches with freshness ${cand}. Frame accepted; speed = ${parseInt(fr.pl.replace(' ',''),16)} km/h.`}
-  else why=isAttack==='replay'?`Receiver expects freshness > ${so.rx}, rebuilds ${cand}, and the MAC computed with it does not match. Replay rejected.`:`Payload changed but the MAC was computed over the original payload. Without the key the attacker cannot recompute it. Rejected.`;
-  so.log.unshift([label,fr,ok,why]);soRender(fr)}
-function soRender(fr){
-  $('#so-pdu').innerHTML=fr?`<span class="id">ID 0x0C1</span><span class="pl">Payload ${fr.pl}</span><span class="fv">FV ${hx(fr.fv&255,1)}</span><span class="mac">MAC ${hx(fr.mac,3)}</span>`:'<span class="id">ID 0x0C1</span><span class="pl">Payload — —</span><span class="fv">FV —</span><span class="mac">MAC — — —</span>';
-  $('#so-state').innerHTML=`<span class="chip">Sender freshness ${so.tx}</span><span class="chip">Receiver last accepted ${so.rx}</span>`;
-  $('#so-log').innerHTML=so.log.length?so.log.map(([l,f,ok,w])=>`<div class="${ok?'pos':'neg'}"><span class="who">${ok?'Accept':'Reject'}</span><span><span class="bytes">${l}</span><br><span class="why">${w}</span></span></div>`).join(''):'<div class="empty">Send an authentic frame first, then try the two attacks.</div>'}
-$('#so-send').onclick=()=>{so.tx++;const v=Math.max(0,Math.min(65535,+$('#so-v').value||0));const pl=hx(v,2);const fr={pl,fv:so.tx,mac:toyMac(macIn(pl,so.tx))};so.last=fr;soVerify(fr,'Sender ECU: authentic frame')};
-$('#so-replay').onclick=()=>{if(!so.last)return soRender();soVerify({...so.last},'Attacker re-sends a recorded frame','replay')};
-$('#so-tamper').onclick=()=>{so.tx++;const pl0=hx(Math.max(0,Math.min(65535,+$('#so-v').value||0)),2);const fr={pl:pl0,fv:so.tx,mac:toyMac(macIn(pl0,so.tx))};so.last=fr;const bad={...fr,pl:hx(200,2)};soVerify(bad,'Attacker changes speed to 200 km/h in transit','tamper')};
-$('#so-reset').onclick=()=>{so.tx=0;so.rx=0;so.last=null;so.log=[];soRender()};
+const so={tx:0,rx:0,last:null,log:[],n:0,fr:null,hit:-1,res:null,speed:null};
+const soSpd=()=>Math.max(0,Math.min(250,Math.round(+$('#so-v').value||0)));
+const soMake=v=>{so.tx++;const pl=hx(v,2);return{pl,fv:so.tx,mac:toyMac(macIn(pl,so.tx))}};
+function soVerify(fr,label,kind,hit=-1){
+  const low=fr.fv&0xFF;let cand=(so.rx&~0xFF)|low;if(cand<=so.rx)cand+=256;
+  const ok=toyMac(macIn(fr.pl,cand))===fr.mac,spd=parseInt(fr.pl.replace(' ',''),16);let why;
+  if(ok){so.rx=cand;so.speed=spd;why=`MAC matches using freshness ${cand}. Speed ${spd} km/h accepted.`}
+  else if(kind==='replay')why=`This frame carries freshness ${low}, which the receiver has already used (last accepted ${so.rx}). Assuming a newer value makes the MAC fail.`;
+  else if(kind==='tamper')why=`The MAC was made over ${parseInt(fr.orig.replace(' ',''),16)} km/h. Without the key the attacker cannot make a new one for 200 km/h.`;
+  else why=`The attacker guessed the MAC. With a 24-bit MAC a guess is right about once in 16.7 million tries, and an IDS would notice the failures long before that.`;
+  so.n++;so.fr=fr;so.hit=hit;so.res=[ok,why];so.log.unshift([so.n,ok,label]);soRender()}
+function soRender(){
+  const f=so.fr,cells=[['Speed',f?f.pl:'— —','dat',2],['Freshness',f?hx(f.fv&255,1):'—','cnt',1],['MAC',f?hx(f.mac,3):'— — —','crc',3]];
+  $('#so-bytes').innerHTML=cells.map(([l,v,c,w],i)=>`<div class="e2e-b ${c}${so.hit===i?' hit':''}" style="flex:${w}"><b>${v}</b><small>${l}</small></div>`).join('');
+  $('#so-res').className='e2e-res'+(so.res?(so.res[0]?' ok':' err'):'');
+  $('#so-res').innerHTML=so.res?`<b>${so.res[0]?'ACCEPTED':'REJECTED'}</b>${so.res[1]}`:'<b>Waiting</b>Send an authentic frame, then try the attacks.';
+  $('#so-fv').innerHTML=`<span>Sender at ${so.tx}</span><span>Receiver accepted ${so.rx}</span>`;
+  $('#so-use').innerHTML=so.speed===null?'<span>No speed accepted yet.</span>':`<b style="background:var(--good)">${so.speed} km/h</b><span>Speed the instrument cluster shows (last accepted value).</span>`;
+  $('#so-hist').innerHTML=so.log.length?so.log.map(([n,ok,l])=>`<li><span class="n">${n}</span><span class="st" style="color:var(--${ok?'good':'bad'})">${ok?'ACCEPTED':'REJECTED'}</span><span>${l}</span></li>`).join(''):'<li class="empty">No frames yet.</li>'}
+$('#so-send').onclick=()=>{const fr=soMake(soSpd());so.last=fr;soVerify(fr,`Authentic frame, ${soSpd()} km/h`)};
+$('#so-replay').onclick=()=>{if(!so.last)return;soVerify({...so.last},`Attacker replays recorded frame (freshness ${so.last.fv&255})`,'replay',1)};
+$('#so-tamper').onclick=()=>{const fr=soMake(soSpd());so.last=fr;soVerify({...fr,orig:fr.pl,pl:hx(200,2)},'Attacker changes speed to 200 km/h in transit','tamper',0)};
+$('#so-forge').onclick=()=>{const fv=so.rx+1;soVerify({pl:hx(200,2),fv,mac:(Math.random()*0xFFFFFF)>>>0},'Attacker sends own frame with a guessed MAC','forge',2)};
+$('#so-reset').onclick=()=>{Object.assign(so,{tx:0,rx:0,last:null,log:[],n:0,fr:null,hit:-1,res:null,speed:null});soRender()};
 soRender();
 
 /* ---------- Fig 10.5 E2E protection ---------- */
