@@ -349,6 +349,19 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
 .e2e-hist .st{font:600 11.5px var(--f-mono)}
 .e2e-hist .empty{display:block;color:var(--ink-2)}
 @media (max-width:560px){.e2e-ctl{grid-template-columns:1fr}.e2e-hist li{grid-template-columns:22px 84px minmax(0,1fr)}}
+.ids-t{font-size:12.5px} .ids-t td,.ids-t th{padding:5px 8px} .ids-t td.num{font-family:var(--f-mono);text-align:right}
+.ids-t .bad{color:var(--bad);font-weight:600}
+.ids-rules{list-style:none;margin:0;padding:0;font-size:13px}
+.ids-rules li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px dotted var(--rule);align-items:baseline}
+.ids-rules li:last-child{border-bottom:0}
+.ids-rules .tag{font:600 11px var(--f-mono);text-align:center;padding:3px 0;border-radius:4px;background:var(--good-soft);color:var(--good)}
+.ids-rules .al .tag{background:var(--bad-soft);color:var(--bad)}
+.ids-rules small{display:block;color:var(--bad);font-size:12px}
+.ids-pipe{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.ids-pipe div{flex:1;min-width:84px;border:1px solid var(--rule-2);border-radius:8px;padding:8px 10px;background:var(--paper);text-align:center}
+.ids-pipe b{display:block;font:600 18px var(--f-mono)}
+.ids-pipe small{font-size:11.5px;color:var(--ink-2)}
+.ids-pipe i{align-self:center;font-style:normal;color:var(--ink-2)}
 .pdu .ar{border:0;padding:6px 2px;color:var(--ink-2)}
 .pdu{display:flex;flex-wrap:wrap;gap:4px;font:500 12.5px var(--f-mono);margin:10px 0}
 .pdu span{padding:6px 9px;border-radius:5px;border:1px solid var(--rule-2)}
@@ -442,7 +455,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <a href="#networks"><span class="n">CHAPTER 07</span><span class="tt">Networks &amp; diagnostics</span><span class="d">CAN, CAN FD, J1939, LIN, FlexRay, Ethernet, error confinement, bit timing, EMC, UDS, DoIP and XCP.</span><span class="tags"><span>CAN arbitration sim</span><span>XCP session sim</span></span></a>
     <a href="#sdv"><span class="n">CHAPTER 08</span><span class="tt">Software-defined vehicle</span><span class="d">Zonal E/E architecture, signals vs services, SOME/IP and service discovery, DDS, vehicle APIs, Adaptive AUTOSAR stack, ara::com, execution and state management, UCM.</span><span class="tags"><span>SOME/IP header builder</span><span>SD sequence</span><span>Adaptive stack</span><span>ara::com steps</span></span></a>
     <a href="#process"><span class="n">CHAPTER 09</span><span class="tt">Development process</span><span class="d">V-model for system and software, Automotive SPICE, ISO 26262 and XiL testing.</span><span class="tags"><span>interactive V-model</span><span>ASIL tool</span></span></a>
-    <a href="#security"><span class="n">CHAPTER 10</span><span class="tt">Cybersecurity</span><span class="d">ISO/SAE 21434, UN R155, attack surface, TARA, UDS 0x27 and 0x29, SecOC, E2E protection, secure boot, IDS.</span><span class="tags"><span>0x27 sim</span><span>0x29 sim</span><span>SecOC sim</span><span>E2E sim</span><span>TARA tool</span></span></a>
+    <a href="#security"><span class="n">CHAPTER 10</span><span class="tt">Cybersecurity</span><span class="d">ISO/SAE 21434, UN R155, attack surface, TARA, UDS 0x27 and 0x29, SecOC, E2E protection, secure boot, IDS and VSOC.</span><span class="tags"><span>0x27 sim</span><span>0x29 sim</span><span>SecOC sim</span><span>E2E sim</span><span>IDS sim</span><span>TARA tool</span></span></a>
     <a href="https://vaishakrajeev.github.io/Guide-to-Cryptography-and-Network-Security/" target="_blank" rel="noopener" style="--c:#4263eb"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.4"/></svg></span><span class="n">COMPANION GUIDE ↗</span><span class="tt">Cryptography &amp; network security</span><span class="d">The algorithms behind Chapter 10: AES, CMAC, SHA-256, RSA, ECC, signatures, TLS 1.3 and post-quantum, each with a step-by-step simulator.</span><span class="tags"><span>AES stepper</span><span>RSA lab</span><span>SecOC MAC builder</span></span></a>
     <a href="#tools"><span class="n">CHAPTER 11</span><span class="tt">Engineering calculators</span><span class="d">Battery packs, range, charging, motors and gearing, engine geometry, fuel and precharge, plus a cruise-control simulation.</span><span class="tags"><span>9 calculators</span></span></a>
     <a href="#adas"><span class="n">CHAPTER 12</span><span class="tt">ADAS &amp; automated driving</span><span class="d">SAE levels, the sense-to-actuate pipeline, sensor coverage, FMCW radar, fusion, AEB time to collision, SOTIF and the 2026 rules.</span><span class="tags"><span>AEB simulator</span><span>Radar chirp</span><span>Sensor coverage</span></span></a>
@@ -2234,11 +2247,102 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <li><span><b>Activate</b> only after success; with A/B memory banks the old image stays available until the new one has started correctly.</span></li>
   </ol>
 
-  <h2>Detection and response</h2>
-  <p>Prevention is never complete, and UN R155 requires manufacturers to monitor their fleet and respond to attacks for the whole time vehicles are in use.</p>
+  <h2 id="ids">Intrusion detection and response</h2>
+  <p>No protection is perfect, so a vehicle also has to notice when it is under attack. UN R155 asks the manufacturer to monitor, detect and respond to attacks on vehicles already on the road, and to be able to analyse what happened. In the vehicle this job falls to the <b>intrusion detection system (IDS)</b>. It watches traffic and ECU behaviour, records anything suspicious, and reports it to the backend. Unlike a firewall it normally does not block anything: it raises the alarm.</p>
+
+  <h3>What attacks look like on the bus</h3>
+  <p>Every message on a vehicle network is defined in the communication matrix (DBC or ARXML): its ID, length, cycle time and value ranges. An attack almost always breaks one of these.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Attack</th><th>What changes on the bus</th><th>Rule that catches it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Injection</b>: extra frames with a real ID</td><td>The ID arrives more often than its cycle time allows</td><td>Frequency / cycle-time check</td></tr>
+      <tr><td><b>Flooding</b> (denial of service)</td><td>A stream of high-priority frames, often ID 0x000; bus load jumps and low-priority messages are delayed</td><td>Unknown-ID check, bus-load check, missing-message check</td></tr>
+      <tr><td><b>Fuzzing</b></td><td>Random IDs, lengths and payloads</td><td>Unknown-ID and DLC checks</td></tr>
+      <tr><td><b>Suspension</b> (ECU silenced, e.g. bus-off attack)</td><td>A message stops arriving</td><td>Timeout check</td></tr>
+      <tr><td><b>Masquerade</b> (ECU silenced and replaced by the attacker)</td><td>Same ID and rate, but timing jitter and electrical signature change</td><td>Timing analysis, sender fingerprinting</td></tr>
+      <tr><td><b>Signal manipulation</b></td><td>Values out of range, impossible jumps, or disagreement with other sensors</td><td>Range and plausibility checks; failed SecOC MAC</td></tr>
+      <tr><td><b>Diagnostic abuse</b></td><td>UDS requests in the wrong context (programming session at speed), repeated failed 0x27 / 0x29</td><td>Context check on diagnostic requests</td></tr>
+    </tbody></table></div>
+
+  <h3>Detection approaches</h3>
   <div class="cols">
-    <div><h3>Intrusion detection (IDS)</h3><p>Usually runs in the gateway or zone controllers. It knows the expected traffic and flags deviations: unknown CAN IDs, messages arriving faster than their cycle time, values out of range, unexpected diagnostic requests, or failed SecOC and 0x29 checks. Events go to a security event manager in the vehicle.</p></div>
-    <div><h3>Vehicle security operations centre (VSOC)</h3><p>The backend collects security events from the fleet, correlates them, and triggers a response: analysing the incident, revoking certificates, pushing a fix over the air under the R156 update process, and feeding lessons back into TARA.</p></div>
+    <div><h3>Rule-based (specification-based)</h3><p>Rules come straight from the communication matrix and the system design: allowed IDs, lengths, cycle times, value ranges, which diagnostic services are allowed in which vehicle state. Each alert can be explained, false alarms are rare, and the checks are cheap enough for a gateway microcontroller. Almost all production IDS start here. The limit: they only catch what someone thought of.</p></div>
+    <div><h3>Anomaly-based</h3><p>A model learns normal behaviour: message rates, the order of IDs, how payload bytes change, the entropy of the traffic. Anything far from normal is flagged, so new attacks can be caught too. The price is more false alarms, more compute and harder validation. Physical-layer methods belong here as well: each ECU's clock drifts slightly differently and each transceiver has its own voltage profile, which can reveal a masquerading sender.</p></div>
+  </div>
+  <div class="cols">
+    <div><h3>Host-based sensors</h3><p>Run inside an ECU and report what only that ECU can see: failed secure boot or signature checks, SecOC MAC failures, failed 0x27 / 0x29 authentication, unexpected processes or memory-protection faults on a high-performance computer.</p></div>
+    <div><h3>Network-based sensors</h3><p>Run where traffic meets: the central gateway and zone controllers see every bus and every message crossing between domains. On Ethernet the switch and firewall add their own view: unknown MAC or IP addresses, wrong VLANs, port scans, unexpected SOME/IP service offers.</p></div>
+  </div>
+
+  <h3>From sensor to backend: the AUTOSAR IDS</h3>
+  <p>AUTOSAR has standardised the in-vehicle part of an IDS since release R20-11, for both the Classic and the Adaptive Platform. Detection is spread over many ECUs, but events are handled the same way everywhere.</p>
+  <figure class="fig">
+    <div class="fig-h"><span class="cap"><b>Fig. 10.7</b> · Distributed onboard IDS (AUTOSAR)</span></div>
+    <div class="fig-b scroll"><div id="dg-ids"></div></div>
+    <div class="fig-f">SEv = security event, QSEv = qualified security event (one that passed the filter chain), Sem = security event memory, IdsR = IDS reporter.</div>
+  </figure>
+  <ol class="flowlist">
+    <li><span><b>Security sensors report events.</b> BSW modules (SecOC, the diagnostic module Dcm, the CAN and Ethernet interfaces, a firewall), complex device drivers and application components report a security event with context data, such as the offending ID or the failed service.</span></li>
+    <li><span><b>The IdsM filters them.</b> Each ECU's Intrusion Detection System Manager buffers the events and passes them through a filter chain: block state (ignore some events in certain states, e.g. in the workshop), forward every Nth, aggregation (one event per time window), threshold (only after N occurrences) and rate limitation. A flood that triggers thousands of events becomes one qualified event instead of filling memory and the uplink.</span></li>
+    <li><span><b>Qualified events are stored and forwarded.</b> They go to the security event memory, kept apart from normal fault codes and read out by diagnostics, and to the IDS reporter.</span></li>
+    <li><span><b>The IdsR sends them to the backend.</b> A central ECU (gateway or telematics unit) collects events from all IdsM instances, adds timestamps and signatures, and sends them over the telematics link to the VSOC.</span></li>
+  </ol>
+
+  <figure class="fig">
+    <div class="fig-h"><span class="cap"><b>Fig. 10.8</b> · Rule-based IDS on a CAN bus</span></div>
+    <div class="fig-b">
+      <div class="e2e-ctl">
+        <span class="e2e-lbl">Normal</span>
+        <div class="ctrls">
+          <button class="btn pri" id="ids-normal">Next second of traffic</button>
+          <button class="btn" id="ids-reset">Reset</button>
+        </div>
+        <span class="e2e-lbl">Attacks</span>
+        <div class="ctrls">
+          <button class="btn warn" id="ids-inject">Inject speed frames</button>
+          <button class="btn warn" id="ids-flood">Flood the bus</button>
+          <button class="btn warn" id="ids-fuzz">Fuzz</button>
+          <button class="btn warn" id="ids-suspend">Silence brake ECU</button>
+          <button class="btn warn" id="ids-value">Fake speed value</button>
+          <button class="btn warn" id="ids-diag">Diagnostics while driving</button>
+        </div>
+      </div>
+      <div class="e2e-panels">
+        <div class="e2e-p">
+          <h4>Bus traffic in the last second</h4>
+          <div class="tbl"><table class="ids-t" id="ids-traffic"></table></div>
+          <p class="e2e-note" id="ids-load"></p>
+        </div>
+        <div class="e2e-p">
+          <h4>IDS rules</h4>
+          <ul class="ids-rules" id="ids-rules"></ul>
+        </div>
+      </div>
+      <div class="e2e-sub">Event pipeline (total so far)</div>
+      <div class="ids-pipe" id="ids-pipe"></div>
+      <div class="e2e-sub">History</div>
+      <ol class="e2e-hist" id="ids-hist" aria-live="polite"></ol>
+    </div>
+    <div class="fig-f">Each click is one second of traffic on a 500 kbit/s CAN bus with three messages from the communication matrix. Every rule violation is one raw security event. The IdsM aggregation filter forwards at most one qualified event per rule every 5 seconds. The IDS only detects: injected or faked frames still reach their receivers, which is why critical messages also need SecOC.</div>
+  </figure>
+
+  <h3>Responding without causing harm</h3>
+  <p>An IDS that wrongly drops a brake message causes the accident it was meant to prevent, so reactions inside the vehicle are cautious and graded:</p>
+  <ol class="flowlist">
+    <li><span><b>Log and report</b>: the default for almost every event.</span></li>
+    <li><span><b>Block what is clearly illegal</b>: the gateway drops IDs that may never cross a domain, diagnostic requests from the OBD port while driving, or traffic above a rate limit.</span></li>
+    <li><span><b>Isolate or degrade</b>: cut off a compromised domain (for example infotainment from the vehicle buses) or switch a function to a limited mode.</span></li>
+    <li><span><b>Inform the driver</b>: only when the vehicle's behaviour changes.</span></li>
+  </ol>
+  <div class="cols">
+    <div><h3>Vehicle security operations centre (VSOC)</h3><p>The backend collects qualified events from the whole fleet and adds context: vehicle variant, software version, location, time. One event from one car is usually noise; the same event from 500 cars in a week is a campaign. Analysts triage incidents and respond: revoking certificates, blocking backend accounts, pushing a fix over the air under the R156 update process, updating IDS rules, and feeding what they learned back into TARA. R155 also requires the manufacturer to report what its monitoring found to the approval authority at least once a year.</p></div>
+    <div><h3>Practical challenges</h3><ul>
+      <li>False alarms: tolerances differ between ECU suppliers, variants and operating states, and every alarm costs analyst time.</li>
+      <li>Resources: rules must fit in a gateway's CPU and RAM budget alongside routing.</li>
+      <li>Upkeep: rules follow the communication matrix, so every network change means new rules.</li>
+      <li>Trust: events must be signed and logs protected, or an attacker simply deletes the evidence.</li>
+      <li>Privacy: uploaded events can include location and usage data, which data-protection law also covers.</li>
+    </ul></div>
   </div>
 
   <div class="revise"><h2>Revise in 60 seconds</h2><ol>
@@ -2250,6 +2354,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <li>0x29 failures: 0x50 expired, 0x51 signature, 0x52 chain of trust, 0x57 revoked, 0x58 ownership; 29 00 de-authenticates.</li>
     <li>Secure boot: ROM → bootloader → application, each verified with the OEM public key in the HSM; flashing ends with a signature check.</li>
     <li>R155 needs monitoring too: IDS in the vehicle, VSOC in the backend.</li>
+    <li>IDS rules come from the communication matrix: known IDs, DLC, cycle time, value range, diagnostic context. Sensors → SEv → IdsM filter chain → QSEv → Sem and IdsR → VSOC. Detect and report first; block only what is clearly illegal.</li>
     <li>SecOC: MAC for integrity and authenticity, freshness for replay protection; no confidentiality.</li>
     <li>E2E (safety, not security): CRC for corruption, Data ID for masquerade, counter for repetition and loss, timeout for delay; status feeds a VALID / INVALID state machine. Use both on critical signals: E2E inside, SecOC outside.</li>
     <li>Root of trust in the HSM: secure boot, key storage, crypto acceleration.</li>
@@ -3023,6 +3128,48 @@ $('#e2e-lose3').onclick=()=>{e2Next();e2Next();e2Next();e2Check(e2Next(),'3 fram
 $('#e2e-idle').onclick=()=>e2Check(null,'Nothing received this cycle');
 $('#e2e-reset').onclick=()=>{Object.assign(e2,{tx:0,lastOk:null,rxCnt:null,hist:[],sm:'INIT',log:[],n:0,fr:null,hit:-1,res:null});e2Render()};
 e2Render();
+
+/* ---------- Fig 10.8 IDS simulator ---------- */
+const IDSM=[{id:0x0C1,n:'Vehicle speed',per:50,dlc:4},{id:0x1A0,n:'Brake torque',per:100,dlc:4},{id:0x3B0,n:'Door status',per:10,dlc:2}];
+const IDSR=[['unk','Known ID','Only IDs from the communication matrix'],['freq','Frequency','No ID faster than 1.5 × its rate'],['miss','Timeout','No ID slower than 0.5 × its rate'],['dlc','Length','DLC matches the matrix'],['rng','Value range','Speed 0–250 km/h'],['diag','Diagnostic context','UDS requests only at standstill'],['load','Bus load','Below 50 %']];
+const ids={t:0,raw:0,q:0,lastQ:{},log:[],win:null};
+const IDS_SC={
+ normal:['Normal traffic',()=>({})],
+ inject:['Injection: extra speed frames',()=>({extra:{0x0C1:50}})],
+ flood:['Flooding with ID 0x000',()=>({unknown:[[0x000,4000,8]],starve:{0x3B0:3,0x0C1:38}})],
+ fuzz:['Fuzzing: random IDs and lengths',()=>({unknown:Array.from({length:24},()=>[0x400+Math.floor(Math.random()*0x300),1,1+Math.floor(Math.random()*8)]),badDlc:{0x1A0:6}})],
+ suspend:['Brake ECU silenced',()=>({starve:{0x1A0:0}})],
+ value:['Fake speed of 300 km/h inserted',()=>({extra:{0x0C1:1},badVal:1})],
+ diag:['Diagnostic session request at 62 km/h',()=>({diag:1})]
+};
+function idsRun(key){
+  const [label,mk]=IDS_SC[key],o=mk();ids.t++;
+  const rows=IDSM.map(m=>{const seen=(o.starve&&m.id in o.starve?o.starve[m.id]:m.per)+((o.extra||{})[m.id]||0);return{...m,seen,badDlc:(o.badDlc||{})[m.id]||0}});
+  const unk=(o.unknown||[]).reduce((a,[,c])=>a+c,0),diagN=o.diag?1:0;
+  let bits=rows.reduce((a,r)=>a+r.seen*(47+8*r.dlc),0)+(o.unknown||[]).reduce((a,[,c,d])=>a+c*(47+8*d),0)+diagN*111;
+  const load=bits/500000*100;
+  const hit={unk:[unk,unk?`${unk.toLocaleString('en-IN')} frame(s) with unknown IDs`:''],
+    freq:[0,''],miss:[0,''],dlc:[0,''],rng:[o.badVal||0,o.badVal?'0x0C1 carried 300 km/h':''],diag:[diagN,diagN?'0x7DF 02 10 03 (extended session) while moving':''],load:[load>50?1:0,load>50?`${load.toFixed(0)} % load`:'']};
+  rows.forEach(r=>{const h=r.id.toString(16).toUpperCase().padStart(3,'0');
+    if(r.seen>1.5*r.per){hit.freq[0]+=r.seen-r.per;hit.freq[1]+=`0x${h}: ${r.seen}/s, expected ${r.per}. `}
+    if(r.seen<0.5*r.per){hit.miss[0]+=1;hit.miss[1]+=`0x${h}: ${r.seen}/s, expected ${r.per}. `}
+    if(r.badDlc){hit.dlc[0]+=r.badDlc;hit.dlc[1]+=`0x${h}: ${r.badDlc} frame(s) with DLC 8, expected ${r.dlc}. `}});
+  let raw=0,q=0;const fired=[];
+  IDSR.forEach(([k])=>{const n=hit[k][0];if(!n)return;raw+=n;fired.push(k);if(ids.lastQ[k]===undefined||ids.t-ids.lastQ[k]>=5){ids.lastQ[k]=ids.t;q++}});
+  ids.raw+=raw;ids.q+=q;ids.win={rows,unk,load,hit,diagN};
+  ids.log.unshift([ids.t,label,fired.length,raw,q]);idsRender()}
+function idsRender(){
+  const w=ids.win;
+  $('#ids-traffic').innerHTML='<thead><tr><th>ID</th><th>Message</th><th class="num">Expected</th><th class="num">Seen</th></tr></thead><tbody>'+
+    (w?w.rows:IDSM.map(m=>({...m,seen:null}))).map(r=>{const bad=r.seen!==null&&(r.seen>1.5*r.per||r.seen<0.5*r.per);return`<tr><td class="num">0x${r.id.toString(16).toUpperCase().padStart(3,'0')}</td><td>${r.n}</td><td class="num">${r.per}</td><td class="num${bad?' bad':''}">${r.seen===null?'—':r.seen}</td></tr>`}).join('')+
+    `<tr><td class="num">other</td><td>Unknown IDs${w&&w.diagN?' · 0x7DF diag':''}</td><td class="num">0</td><td class="num${w&&w.unk?' bad':''}">${w?w.unk.toLocaleString('en-IN')+(w.diagN?' + 1':''):'—'}</td></tr></tbody>`;
+  $('#ids-load').innerHTML=w?`Bus load: <b>${w.load.toFixed(1)} %</b> of 500 kbit/s.`:'Click a button to simulate one second of bus traffic.';
+  $('#ids-rules').innerHTML=IDSR.map(([k,t,d])=>{const h=w&&w.hit[k][0];return`<li class="${h?'al':''}"><span class="tag">${h?'ALERT':'OK'}</span><span><b>${t}</b>: ${d}${h?`<small>${w.hit[k][1]}</small>`:''}</span></li>`}).join('');
+  $('#ids-pipe').innerHTML=`<div><b>${ids.raw.toLocaleString('en-IN')}</b><small>raw security events</small></div><i>→</i><div><b>${ids.q}</b><small>qualified events after IdsM filters</small></div><i>→</i><div><b>${ids.q}</b><small>reported to VSOC via IdsR</small></div>`;
+  $('#ids-hist').innerHTML=ids.log.length?ids.log.map(([t,l,f,r,q])=>`<li><span class="n">${t}s</span><span class="st" style="color:var(--${f?'bad':'good'})">${f?f+' ALERT'+(f>1?'S':''):'CLEAN'}</span><span>${l}${r?` · ${r.toLocaleString('en-IN')} event${r>1?'s':''} → ${q} reported${q?'':' (already reported in the last 5 s)'}`:''}</span></li>`).join(''):'<li class="empty">No traffic yet.</li>'}
+['normal','inject','flood','fuzz','suspend','value','diag'].forEach(k=>$('#ids-'+k).onclick=()=>idsRun(k));
+$('#ids-reset').onclick=()=>{Object.assign(ids,{t:0,raw:0,q:0,lastQ:{},log:[],win:null});idsRender()};
+idsRender();
 
 /* ---------- Calculators ---------- */
 const f=(x,d=1)=>isFinite(x)?x.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
@@ -4007,7 +4154,8 @@ const G=[
 ['ACR','Authentication with challenge-response','Security','security','UDS 0x29 method without certificates: the tester answers an ECU challenge using a symmetric or asymmetric key.'],
 ['Authentication (0x29)','UDS service, ISO 14229-1:2020','Security','security','Diagnostic service that authenticates the tester by certificate or challenge-response and grants rights based on its role; replaces the shared-secret 0x27 on newer ECUs.'],
 ['Chain of trust','','Security','security','Sequence in which each boot stage verifies the signature of the next, starting from immutable code.'],
-['IDS','Intrusion detection system','Security','security','Monitors in-vehicle traffic for anomalies such as unknown IDs, wrong timing or failed authentication, and reports security events.'],
+['IDS','Intrusion detection system','Security','security','Monitors in-vehicle traffic and ECU behaviour for signs of attack, such as unknown IDs, wrong timing, implausible values or failed authentication, and reports security events.'],
+['IdsM','Intrusion Detection System Manager, AUTOSAR','Security','security','Module in each ECU that collects security events from sensors, filters them (sampling, aggregation, threshold, rate limit) and forwards the qualified events to the security event memory and the IDS reporter.'],
 ['PKI','Public key infrastructure','Security','security','Certificate authorities, certificates and revocation that let devices trust each other\'s public keys; used for 0x29, V2G charging and backend connections.'],
 ['VSOC','Vehicle security operations centre','Security','security','Backend team and tooling that collect security events from the fleet, analyse incidents and coordinate the response.'],
 ['E2E protection','End-to-end protection, AUTOSAR','Security','security','Safety mechanism (ISO 26262) that adds a CRC, a counter and an implicit Data ID to safety-relevant data, so the receiver can detect corruption, masquerade, repetition, loss and delay.'],
@@ -4203,6 +4351,22 @@ if($('#dg-boot')){
   s+=P('M95 104 V148','wire','marker-end="url(#ah)"');
   s+=T(20,24,'Each stage verifies the next before starting it; the root of trust cannot be modified','lbl');
   mount('dg-boot',730,222,s,'Secure boot chain of trust');
+}
+
+/* ---------- Fig 10.7 distributed IDS ---------- */
+if($('#dg-ids')){
+  let s='';
+  s+=T(20,22,'Every ECU runs its own IdsM; one central IdsR reports to the backend','lbl');
+  s+=B(20,40,170,170,'Security sensors','SecOC MAC failures|0x27 / 0x29 failures|firewall drops|bus monitor rules|secure-boot failures');
+  s+=P('M190 125 H228','flow','marker-end="url(#ahs)"')+T(209,116,'SEv','lbl','middle');
+  s+=B(230,40,170,170,'IdsM (each ECU)','buffer events|filter chain:|block state · every Nth|aggregation · threshold|rate limitation','acc');
+  s+=P('M400 100 H418 V71 H448','flow','marker-end="url(#ahs)"')+P('M400 150 H418 V179 H448','flow','marker-end="url(#ahs)"')+T(424,128,'QSEv','lbl','middle');
+  s+=B(450,40,130,62,'Sem','security event memory|read by diagnostics');
+  s+=B(450,148,130,62,'IdsR','central ECU|collect · sign','hv');
+  s+=P('M580 179 H608','flow','marker-end="url(#ahs)"')+T(594,170,'4G/5G','lbl','middle');
+  s+=B(610,148,105,62,'VSOC','backend|analyse · respond','acc');
+  s+=P('M662 212 V236 H315 V214','wire','marker-end="url(#ah)" stroke-dasharray="4 3"')+T(488,250,'back to the vehicle: OTA fixes, updated IDS rules','lbl','middle');
+  mount('dg-ids',730,258,s,'Distributed onboard IDS: sensors, IdsM, security event memory, IDS reporter and VSOC');
 }
 })();
 </script>
