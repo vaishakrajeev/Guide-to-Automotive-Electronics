@@ -64,3 +64,17 @@ Confirmed correct (sample): ABS build/hold/release valve logic; ESC brakes outer
 - **Ch 03 ECUs:** microcontroller peripherals table (from the STM32/ARM and AURIX material).
 - **Ch 07 Networks:** OBD-II services, DTC decoder and PID calculator.
 - **Ch 11 Calculators:** nonlinear cruise-control simulation with PI controller (model from the control-systems assignment, corrected).
+
+## 5. Diagnostics chapter (18 Dec 2026)
+
+Diagnostics moved out of *Networks* into its own **Chapter 08 Diagnostics**; later chapters were renumbered (SDV 09, Process 10, Cybersecurity 11, Calculators 12, ADAS 13, Glossary 14, About 15, News 16, References 17) and their figures with them.
+
+Sources: the author's *UDS & DoIP* slides (Drive, built from nvdungx's UDS overview), nvdungx's *Unified Diagnostic Services overview* and *Diagnostics over IP* articles, CSS Electronics *UDS Explained* (Drive, `9. UDS Explained (OBD).pdf`), cross-checked against the py-uds knowledge base, Linux kernel ISO-TP docs, ISO/SAE catalogue pages and CARB's SAE J1979-2 guidance.
+
+| # | Source | Claim in source | Statement used on the site | Checked against |
+|---|---|---|---|---|
+| 23 | nvdungx UDS overview | Normal fixed addressing format 0x03FFttss; mixed bases 0x0CEA / 0x0CDA | ISO 15765-2 normal fixed: **0x18DAttss** (physical) / **0x18DBttss** (functional); mixed 29-bit: **0x18CEttss** / **0x18CDttss** + address extension byte. The page's values look like a project-specific example | ISO 15765-2 / ISO 15765-4 (OBD tester 0x18DB33F1) |
+| 24 | nvdungx UDS overview | Conformance testing with "Vector CANdiva" | Kept generic ("conformance tests generated from the ODX/CDD file"); Vector's product is CANoe.DiVa | Vector product naming |
+| 25 | Older UDS material | AccessTimingParameter 0x83 listed as a current service | Withdrawn in ISO 14229-1:2020; a 4th edition of 14229-1 followed in June 2026 | ISO catalogue, py-uds service list |
+
+Not used from Drive: `BPC.cdd` and the KeyGen DLL sources in the *Diagnostics/SecurityAccess* folder were not opened. The simulators' DIDs, DTCs, routine numbers and seed–key function are invented for the site.
