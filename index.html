@@ -2036,12 +2036,13 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   </figure>
 
   <h3>Negative response codes</h3>
-  <p>Click the NRC box to pick from the full list, or type an NRC (<code>33</code>, <code>0x7E</code>) or a whole negative response (<code>7F 27 35</code>). Clicking a row of the table below fills it in too.</p>
+  <p>Click the NRC box to pick from the full list, or type an NRC (<code>33</code>, <code>0x7E</code>) or a whole negative response (<code>7F 27 35</code>). Clicking a row of the full table (expand it below) fills it in too.</p>
   <div class="nrc-look" id="nrc-look">
     <label class="nl-in"><span>NRC</span><input type="text" id="nrc-q" list="nrc-list" value="0x31" spellcheck="false" autocomplete="off" placeholder="e.g. 33 or 7F 22 31" aria-describedby="nrc-name nrc-cause"><datalist id="nrc-list"></datalist></label>
     <div class="nl-out"><span>Name</span><div id="nrc-name" class="nl-box" aria-live="polite"></div></div>
     <div class="nl-out nl-wide"><span>Typical cause</span><div id="nrc-cause" class="nl-box" aria-live="polite"></div></div>
   </div>
+  <details class="nrc-all"><summary>All negative response codes <span>(table)</span></summary>
   <div class="tbl"><table>
     <thead><tr><th class="num">NRC</th><th>Name</th><th>Typical cause</th></tr></thead>
     <tbody>
@@ -2071,6 +2072,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
       <tr><td class="num">0x7F</td><td>serviceNotSupportedInActiveSession</td><td>Service exists but not in this session</td></tr>
       <tr><td class="num">0x81–0x93</td><td>Specific conditions not correct</td><td>e.g. 0x81 rpm too high, 0x88 vehicle speed too high, 0x92/0x93 voltage too high / low</td></tr>
     </tbody></table></div>
+  </details>
 
   <h2>Diagnostic sessions</h2>
   <p>An ECU is always in exactly one session, and starts in the <b>default session</b> after every power-up or reset. The session decides which services, sub-functions and DIDs are available. Apart from the programming session, every non-default session offers everything the default session offers and more.</p>
@@ -7592,4 +7594,14 @@ q.addEventListener('blur',()=>{if(!q.value.trim()){q.value=keep;q.placeholder='e
 q.addEventListener('input',()=>{if(q.value.trim())run()});q.addEventListener('change',()=>{if(q.value.trim())run()});run();
 })();
 </script>
+<style>
+details.nrc-all{margin:10px 0 22px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet)}
+details.nrc-all > summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:10px 14px;font:600 13px var(--f-mono);color:var(--ch-ink,var(--ink));user-select:none}
+details.nrc-all > summary::-webkit-details-marker{display:none}
+details.nrc-all > summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.nrc-all[open] > summary::before{transform:rotate(45deg)}
+details.nrc-all > summary span{font-weight:400;color:var(--ink-2)}
+details.nrc-all > summary:hover{color:var(--ch,var(--accent))}
+details.nrc-all > .tbl{margin:0;border:0;border-top:1px solid var(--rule);border-radius:0 0 10px 10px}
+</style>
 </body></html>
