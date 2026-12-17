@@ -2085,7 +2085,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p>Changing session has side effects. Entering a non-default session relocks security and stops functions that relied on the unlocked level; ResponseOnEvent (0x86) events stop. Returning to the default session ends everything the default session does not support, re-enables normal communication and DTC setting, and restarts ResponseOnEvent. If the tester goes quiet for longer than <b>S3<sub>Server</sub></b> (5 s), the ECU falls back to the default session on its own, which is why testers send TesterPresent (<code>3E 80</code>) every 2 s or so.</p>
   <figure class="fig">
     <div class="fig-h"><span class="cap"><b>Fig. 8.4</b> · Session transitions (left) and response timing with response pending (right)</span></div>
-    <div class="fig-b scroll"><div id="dg-sess"></div></div>
+    <div class="fig-b"><div class="scroll"><div id="dg-sess"></div></div><div class="ss-info" id="ss-info" aria-live="polite"></div></div>
     <div class="fig-f">The positive response to 0x10 tells the tester the timing this session uses: <code>50 03 00 32 01 F4</code> means P2<sub>Server_max</sub> = 0x0032 × 1 ms = 50 ms and P2*<sub>Server_max</sub> = 0x01F4 × 10 ms = 5000 ms.</div>
   </figure>
 
@@ -7062,9 +7062,11 @@ function flowHi(path,bad,usesSub){FLOW.forEach(([id,,,,sub])=>{const g=document.
 
 /* ---------- Fig 8.4 sessions and timing ---------- */
 (function(){let s='';
-  s+=B(20,40,150,50,'Default session','0x01 · power-up state','acc');
-  s+=B(300,40,150,50,'Extended session','0x03');
-  s+=B(160,200,150,50,'Programming session','0x02 · often bootloader','hv');
+  const G=(k,inner,l)=>`<g class="ss-n" data-s="${k}" tabindex="0" role="button" aria-label="${l}: show details">${inner}</g>`;
+  s+=G('def',B(20,40,150,50,'Default session','0x01 · power-up state','acc'),'Default session');
+  s+=G('ext',B(300,40,150,50,'Extended session','0x03'),'Extended session');
+  s+=G('prog',B(160,200,150,50,'Programming session','0x02 · often bootloader','hv'),'Programming session');
+  s+=T(235,22,'Click a session for details','lbl','middle');
   s+=P('M170 56 H300','wire',AR)+T(235,50,'10 03','lbl','middle');
   s+=P('M300 76 H170','wire',AR)+T(235,98,'10 01 · S3 · reset','lbl','middle');
   s+=P('M380 90 L280 200','wire',AR)+T(340,150,'10 02','lbl','start');
@@ -7667,6 +7669,42 @@ const wrap=table.closest('.tbl');const bar=document.createElement('div');bar.cla
 const all=document.createElement('button');all.type='button';all.className='btn';bar.appendChild(all);wrap.before(bar);
 function sync(){const anyClosed=sets.some(x=>x.b.getAttribute('aria-expanded')!=='true');all.textContent=anyClosed?'Expand all':'Collapse all'}
 all.addEventListener('click',()=>{const open=all.textContent==='Expand all';sets.forEach(x=>x.set(open));sync()});sync();
+})();
+</script>
+<style>
+#dg-sess .ss-n{cursor:pointer}
+#dg-sess .ss-n:focus{outline:none}
+#dg-sess .ss-n:hover .blk,#dg-sess .ss-n:focus-visible .blk{stroke:var(--signal);stroke-width:2}
+#dg-sess .ss-n.ss-on .blk{stroke:var(--signal);stroke-width:3}
+.ss-info{margin-top:14px;padding:14px 16px;border:1px solid var(--rule);border-left:4px solid var(--ch,var(--accent));border-radius:8px;background:var(--paper);font-size:14.5px}
+.ss-info:empty{display:none}
+.ss-info h4{margin:0 0 4px;font:600 16px var(--f-body);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.ss-info h4 code{font-size:12.5px}
+.ss-info .ss-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 24px;margin-top:8px}
+.ss-info .ss-g div b{display:block;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ch-ink,var(--ink-2));margin:6px 0 2px}
+.ss-info p{margin:0}
+</style>
+<script>
+/* Fig 8.4: click a session for details */
+(()=>{
+const host=document.getElementById('dg-sess'),box=document.getElementById('ss-info');if(!host||!box)return;
+const I={
+ def:['Default session','10 01','50 01 00 32 01 F4','The state every ECU is in after power-up or any reset, and the only session every ECU must support. It is meant for reading, not changing, the ECU.',
+  'Read identification and live data (0x22), read and clear DTCs (0x19, 0x14), TesterPresent, ECUReset, and switching to another session. Many OEMs also allow OBD services here.',
+  'Security is always locked; protected services answer 0x7F or 0x33. Normal communication and DTC setting are on.',
+  'No S3 timeout: the ECU stays here until told otherwise. Returning here from any other session relocks security, ends I/O control, and re-enables communication and DTC storage.'],
+ ext:['Extended diagnostic session','10 03','50 03 00 32 01 F4','The workshop and end-of-line session: everything in the default session plus services that change the ECU or the network.',
+  'WriteDataByIdentifier (0x2E), InputOutputControl (0x2F), RoutineControl (0x31), CommunicationControl (0x28), ControlDTCSetting (0x85) and SecurityAccess (0x27) to unlock protected DIDs and routines.',
+  'Entered from the default session. Security is locked again on entry, so the tester must run 0x27 (or 0x29) after switching.',
+  'S3 timeout: after 5 s without a request the ECU falls back to the default session, so testers send 3E 80 every 2 s or so. Leave with 10 01, an ECU reset or the timeout. It is also the usual stepping stone to the programming session.'],
+ prog:['Programming session','10 02','50 02 00 32 01 F4','Used only to reprogram the ECU. On many ECUs entering it resets the controller into the flash bootloader, so the normal application stops running.',
+  'SecurityAccess at the programming level, RoutineControl (erase memory FF00, check dependencies FF01), RequestDownload (0x34), TransferData (0x36), RequestTransferExit (0x37), ECUReset. Most application DIDs and services are unavailable.',
+  'OEMs usually allow it only from the extended session and only at standstill with the engine off; otherwise 0x22 conditionsNotCorrect or 0x7E. Security is locked on entry.',
+  'S3 timeout applies here too. The session normally ends with 11 01: the ECU restarts, and the bootloader starts the new application if it was marked valid.']};
+const nodes=[...host.querySelectorAll('.ss-n')];
+function show(k){const d=I[k];nodes.forEach(n=>n.classList.toggle('ss-on',n.dataset.s===k));
+  box.innerHTML=`<h4>${d[0]}<code>${d[1]}</code><span class="small muted">→ <code>${d[2]}</code></span></h4><p>${d[3]}</p><div class="ss-g"><div><b>Services available</b>${d[4]}</div><div><b>Entry and security</b>${d[5]}</div><div><b>Leaving and timeout</b>${d[6]}</div></div>`}
+nodes.forEach(n=>{n.addEventListener('click',()=>show(n.dataset.s));n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(n.dataset.s)}})});
 })();
 </script>
 </body></html>
