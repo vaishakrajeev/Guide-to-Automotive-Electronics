@@ -2533,7 +2533,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
    alg:['tbsCertificate','Signature algorithm (inside)',
     'Names the algorithm the CA used to sign this certificate: here ECDSA on the P-256 curve with a SHA-256 hash. It must match the algorithm stated again outside the signed part.',
     [['OID','1.2.840.10045.4.3.2 (ecdsa-with-SHA256)'],['Why ECC in vehicles','Much shorter keys and signatures than RSA at the same strength (256-bit ECC ≈ 3072-bit RSA), and faster to verify in an HSM'],['Alternatives','RSA-PSS, Ed25519; post-quantum schemes are being prepared']],
-    'Repeating the algorithm inside the signed part stops an attacker from swapping the outer algorithm field to a weaker one.'],
+    'The outer algorithm field is not covered by the signature, so an attacker could change it to a weaker algorithm. The copy inside the signed part cannot be changed without breaking the signature. The verifier compares the two, and if they differ it rejects the certificate.'],
    iss:['tbsCertificate','Issuer',
     'The distinguished name (DN) of the CA that signed the certificate. The verifier uses it, together with the Authority Key Identifier, to find the next certificate up the chain.',
     [['Made of','Attributes such as C (country), O (organisation), OU (unit), CN (common name)'],['Rule','The issuer here must exactly match the subject of the Sub-CA certificate']],
