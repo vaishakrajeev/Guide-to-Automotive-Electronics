@@ -2036,6 +2036,12 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   </figure>
 
   <h3>Negative response codes</h3>
+  <p>Click the NRC box to pick from the full list, or type an NRC (<code>33</code>, <code>0x7E</code>) or a whole negative response (<code>7F 27 35</code>). Clicking a row of the table below fills it in too.</p>
+  <div class="nrc-look" id="nrc-look">
+    <label class="nl-in"><span>NRC</span><input type="text" id="nrc-q" list="nrc-list" value="0x31" spellcheck="false" autocomplete="off" placeholder="e.g. 33 or 7F 22 31" aria-describedby="nrc-name nrc-cause"><datalist id="nrc-list"></datalist></label>
+    <div class="nl-out"><span>Name</span><div id="nrc-name" class="nl-box" aria-live="polite"></div></div>
+    <div class="nl-out nl-wide"><span>Typical cause</span><div id="nrc-cause" class="nl-box" aria-live="polite"></div></div>
+  </div>
   <div class="tbl"><table>
     <thead><tr><th class="num">NRC</th><th>Name</th><th>Typical cause</th></tr></thead>
     <tbody>
@@ -7477,6 +7483,113 @@ figs.forEach(f=>{
   f.addEventListener('click',e=>{if(cur===f)return;if(e.target.closest('a,button,input,select,textarea,label'))return;
     if(f.classList.contains('photo')?e.target.tagName==='IMG':(check()&&e.target.closest('.fig-b')))open(f)});
 });
+})();
+</script>
+<style>
+.nrc-look{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr) minmax(0,1.6fr);gap:10px 12px;align-items:stretch;margin:12px 0 6px;padding:14px 16px;background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--ch,var(--accent));border-radius:10px}
+.nrc-look label,.nrc-look .nl-out{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nrc-look label > span,.nrc-look .nl-out > span{font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+.nrc-look input{font:600 15px var(--f-mono);height:100%;min-height:40px}
+.nl-box{flex:1;min-height:40px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:8px 10px;border:1px solid var(--rule-2);border-radius:6px;background:var(--paper);font-size:14px;line-height:1.4}
+#nrc-name{font:600 14px var(--f-mono);color:var(--ch-ink,var(--accent));word-break:break-word}
+.nl-box.bad{color:var(--bad)!important}
+.nl-box small{display:block;width:100%;font:12px var(--f-body);color:var(--ink-2)}
+#diagnostics tr.nrc-hit td{background:var(--ch-soft)}
+#diagnostics tr.nrc-row{cursor:pointer}
+@media (max-width:760px){.nrc-look{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>
+/* NRC lookup (Chapter 08) */
+(()=>{
+const q=document.getElementById('nrc-q');if(!q)return;
+const N=[
+[0x10,'generalReject','The request was rejected and no more specific NRC applies. Use sparingly; testers cannot act on it.'],
+[0x11,'serviceNotSupported','The ECU does not implement this SID in any session. Not sent for functionally addressed requests.'],
+[0x12,'subFunctionNotSupported','The SID is supported but this sub-function value is not. Not sent for functionally addressed requests.'],
+[0x13,'incorrectMessageLengthOrInvalidFormat','Too few or too many bytes, or a format byte (e.g. addressAndLengthFormatIdentifier) is invalid.'],
+[0x14,'responseTooLong','The positive response would exceed the maximum the transport can carry (e.g. 4095 bytes on classical ISO-TP).'],
+[0x21,'busyRepeatRequest','The ECU is temporarily busy (e.g. another job running); the tester should repeat the request later.'],
+[0x22,'conditionsNotCorrect','The vehicle or ECU state forbids the action: e.g. reset or programming while driving, or the wrong preconditions for a routine.'],
+[0x24,'requestSequenceError','Requests arrived in the wrong order: sendKey without requestSeed, TransferData without RequestDownload, results before start.'],
+[0x25,'noResponseFromSubnetComponent','A gateway forwarded the request but the target ECU on the sub-network did not answer.'],
+[0x26,'failurePreventsExecutionOfRequestedAction','A stored fault (DTC with testFailed, pending or confirmed) blocks the requested action.'],
+[0x31,'requestOutOfRange','Unknown DID or RID, a parameter value out of range, or a DID/RID not available in the active session. Not sent for functional requests.'],
+[0x33,'securityAccessDenied','The service, sub-function, DID or routine needs a security level that is not unlocked (SecurityAccess 0x27 first).'],
+[0x34,'authenticationRequired','The service needs an authenticated tester role (Authentication 0x29 first). Added in ISO 14229-1:2020.'],
+[0x35,'invalidKey','The key sent with SecurityAccess does not match the seed. The attempt counter is increased.'],
+[0x36,'exceedNumberOfAttempts','Too many invalid keys. The ECU starts its delay timer before it will issue another seed.'],
+[0x37,'requiredTimeDelayNotExpired','A seed was requested while the delay timer (after failed attempts or power-up) is still running.'],
+[0x50,'certificateVerificationFailed – InvalidTimePeriod','Authentication (0x29): the certificate is not yet valid or has expired.'],
+[0x51,'certificateVerificationFailed – InvalidSignature','Authentication: the certificate signature does not verify.'],
+[0x52,'certificateVerificationFailed – InvalidChainOfTrust','Authentication: the certificate does not chain to a trusted root in the ECU.'],
+[0x53,'certificateVerificationFailed – InvalidType','Authentication: wrong certificate type for this use.'],
+[0x54,'certificateVerificationFailed – InvalidFormat','Authentication: the certificate cannot be parsed.'],
+[0x55,'certificateVerificationFailed – InvalidContent','Authentication: a certificate field has an unexpected value.'],
+[0x56,'certificateVerificationFailed – InvalidScope','Authentication: the certificate is not valid for this ECU or vehicle.'],
+[0x57,'certificateVerificationFailed – InvalidCertificate','Authentication: the certificate is invalid, e.g. revoked.'],
+[0x58,'ownershipVerificationFailed','Authentication: the tester failed to prove it holds the private key (wrong proof of ownership).'],
+[0x59,'challengeCalculationFailed','Authentication: the ECU could not compute the challenge.'],
+[0x5A,'settingAccessRightsFailed','Authentication: the role or access rights from the certificate could not be applied.'],
+[0x5B,'sessionKeyCreationDerivationFailed','Authentication: a session key could not be created or derived.'],
+[0x5C,'configurationDataUsageFailed','Authentication: configuration data could not be used.'],
+[0x5D,'deAuthenticationFailed','Authentication: de-authentication failed.'],
+[0x70,'uploadDownloadNotAccepted','RequestDownload/Upload refused: wrong address or size, memory not erased, or unsupported compression/encryption format.'],
+[0x71,'transferDataSuspended','The data transfer was stopped because of an error, e.g. a wrong data length.'],
+[0x72,'generalProgrammingFailure','Erasing or programming the non-volatile memory failed.'],
+[0x73,'wrongBlockSequenceCounter','TransferData block sequence counter is not the expected one (and not a repeat of the previous block).'],
+[0x78,'requestCorrectlyReceived-ResponsePending','Accepted, but the ECU needs longer than P2. The final response follows within P2* (repeated 0x78 extends it again). Not a failure.'],
+[0x7E,'subFunctionNotSupportedInActiveSession','The sub-function exists but not in the current session (e.g. 10 02 from the default session on some ECUs). Not sent for functional requests.'],
+[0x7F,'serviceNotSupportedInActiveSession','The service exists but not in the current session (e.g. 2E in the default session). Not sent for functional requests.'],
+[0x81,'rpmTooHigh','Engine speed above the limit for this request.'],
+[0x82,'rpmTooLow','Engine speed below the required value.'],
+[0x83,'engineIsRunning','The request needs the engine off.'],
+[0x84,'engineIsNotRunning','The request needs the engine running.'],
+[0x85,'engineRunTimeTooLow','The engine has not been running long enough.'],
+[0x86,'temperatureTooHigh','A temperature is above the allowed limit.'],
+[0x87,'temperatureTooLow','A temperature is below the required value.'],
+[0x88,'vehicleSpeedTooHigh','Vehicle speed above the limit, e.g. a reset or flashing request while driving.'],
+[0x89,'vehicleSpeedTooLow','Vehicle speed below the required value.'],
+[0x8A,'throttle/PedalTooHigh','Throttle or accelerator pedal position above the limit.'],
+[0x8B,'throttle/PedalTooLow','Throttle or accelerator pedal position below the required value.'],
+[0x8C,'transmissionRangeNotInNeutral','The gearbox must be in neutral.'],
+[0x8D,'transmissionRangeNotInGear','The gearbox must be in gear.'],
+[0x8F,'brakeSwitch(es)NotClosed','The brake pedal must be pressed.'],
+[0x90,'shifterLeverNotInPark','The selector lever must be in P.'],
+[0x91,'torqueConverterClutchLocked','The torque-converter clutch is locked.'],
+[0x92,'voltageTooHigh','Supply voltage above the allowed range.'],
+[0x93,'voltageTooLow','Supply voltage below the allowed range, a common reason to refuse programming.'],
+[0x94,'resourceTemporarilyNotAvailable','A resource the request needs is temporarily not available. Added in ISO 14229-1:2020.']];
+const M=new Map(N.map(r=>[r[0],r]));
+const SID={0x10:'DiagnosticSessionControl',0x11:'ECUReset',0x14:'ClearDiagnosticInformation',0x19:'ReadDTCInformation',0x22:'ReadDataByIdentifier',0x23:'ReadMemoryByAddress',0x24:'ReadScalingDataByIdentifier',0x27:'SecurityAccess',0x28:'CommunicationControl',0x29:'Authentication',0x2A:'ReadDataByPeriodicIdentifier',0x2C:'DynamicallyDefineDataIdentifier',0x2E:'WriteDataByIdentifier',0x2F:'InputOutputControlByIdentifier',0x31:'RoutineControl',0x34:'RequestDownload',0x35:'RequestUpload',0x36:'TransferData',0x37:'RequestTransferExit',0x38:'RequestFileTransfer',0x3D:'WriteMemoryByAddress',0x3E:'TesterPresent',0x84:'SecuredDataTransmission',0x85:'ControlDTCSetting',0x86:'ResponseOnEvent',0x87:'LinkControl'};
+const h2=n=>n.toString(16).toUpperCase().padStart(2,'0');
+document.getElementById('nrc-list').innerHTML=N.map(r=>`<option value="0x${h2(r[0])}">${r[1]}</option>`).join('');
+const nameB=document.getElementById('nrc-name'),causeB=document.getElementById('nrc-cause');
+const rows=[...document.querySelectorAll('#diagnostics .tbl table')].find(t=>/NRC/.test(t.tHead&&t.tHead.textContent)&&/Typical cause/.test(t.tHead.textContent));
+const trs=rows?[...rows.tBodies[0].rows]:[];
+trs.forEach(tr=>{tr.classList.add('nrc-row');tr.title='Look up this NRC';tr.addEventListener('click',()=>{const v=tr.cells[0].textContent.trim().split(/[–-]/)[0];q.value=v;keep=v;run();document.getElementById('nrc-look').scrollIntoView({behavior:'smooth',block:'nearest'})})});
+function show(name,cause,bad){nameB.innerHTML=name;causeB.innerHTML=cause;nameB.classList.toggle('bad',!!bad)}
+function run(){const raw=q.value.trim();
+  trs.forEach(t=>t.classList.remove('nrc-hit'));
+  if(!raw){show('—','Type or pick an NRC.');return}
+  const t=raw.replace(/0x/gi,' ').replace(/[^0-9a-fA-F]+/g,' ').trim().split(' ').filter(Boolean);
+  let bytes=[];
+  if(t.length===1&&t[0].length>2&&t[0].length%2===0){for(let i=0;i<t[0].length;i+=2)bytes.push(parseInt(t[0].substr(i,2),16))}
+  else bytes=t.map(x=>parseInt(x,16));
+  if(!bytes.length||bytes.some(x=>isNaN(x)||x>255)){show('Not a byte','Enter one hex byte, e.g. 33, or a negative response, e.g. 7F 22 33.',true);return}
+  let n=bytes[bytes.length-1],extra='';
+  if(bytes.length===3&&bytes[0]===0x7F){extra=`<small>Negative response to 0x${h2(bytes[1])} ${SID[bytes[1]]||'(unknown service)'}.</small>`}
+  else if(bytes.length>1){show('Not an NRC','A negative response is exactly three bytes: 7F, the rejected SID, then the NRC.',true);return}
+  const r=M.get(n);
+  if(r){show(`0x${h2(n)} ${r[1]}`,r[2]+extra);
+    trs.forEach(tr=>{const c=tr.cells[0].textContent.trim(),m=c.match(/0x([0-9A-F]{2})(?:[–-]0x([0-9A-F]{2}))?/i);if(m){const a=parseInt(m[1],16),b=m[2]?parseInt(m[2],16):a;if(n>=a&&n<=b)tr.classList.add('nrc-hit')}});return}
+  if(n===0x00)show('0x00 positiveResponse','Reserved for server-internal use; never sent in a negative response.'+extra,true);
+  else if(n>=0x38&&n<=0x4F)show(`0x${h2(n)} reservedByExtendedDataLinkSecurityDocument`,'Reserved for ISO 15764 (extended data link security); not used by UDS itself.'+extra);
+  else if(n>=0xF0&&n<=0xFE)show(`0x${h2(n)} vehicleManufacturerSpecificConditionsNotCorrect`,'An OEM-defined condition is not met. The meaning comes from the OEM diagnostic specification (ODX/CDD).'+extra);
+  else show(`0x${h2(n)} ISOSAEReserved`,'Not assigned in ISO 14229-1. Check the ECU\'s own specification, or whether the byte was read correctly.'+extra,true)}
+let keep='';
+q.addEventListener('focus',()=>{keep=q.value;q.placeholder=keep||'e.g. 33 or 7F 22 31';q.value=''});
+q.addEventListener('blur',()=>{if(!q.value.trim()){q.value=keep;q.placeholder='e.g. 33 or 7F 22 31'}});
+q.addEventListener('input',()=>{if(q.value.trim())run()});q.addEventListener('change',()=>{if(q.value.trim())run()});run();
 })();
 </script>
 </body></html>
