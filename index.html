@@ -7411,4 +7411,72 @@ function flCalc(){if(!$('#fl-out'))return;const S=Math.max(1,+$('#fl-kb').value|
 ['fl-kb','fl-tr','fl-blk','fl-st','fl-wr'].forEach(id=>{const e=document.getElementById(id);if(e){e.oninput=flCalc;e.onchange=flCalc}});flCalc();
 })();
 </script>
+<style>
+/* ---------- Click any figure to enlarge ---------- */
+.fx-btn{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--rule-2);border-radius:7px;background:var(--paper);color:var(--ink-2);cursor:pointer;flex:none}
+.fx-btn:hover,.fx-btn:focus-visible{color:var(--ch,var(--accent));border-color:var(--ch,var(--accent))}
+.fx-btn svg{width:16px;height:16px}
+.fig-h .fx-btn{margin-left:auto}
+.fig-h .ctrls + .fx-btn{margin-left:0}
+figure.photo{position:relative}
+figure.photo .fx-btn{position:absolute;top:8px;left:8px;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(4px)}
+figure.fx-static .fig-b,figure.photo img{cursor:zoom-in}
+.fx-ph{border:1px dashed var(--rule-2);border-radius:10px;margin:22px 0 26px;display:grid;place-items:center;color:var(--ink-2);font:500 12.5px var(--f-mono)}
+dialog.fx-dlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:max(14px,3vh) max(10px,2.5vw);border:0;background:transparent;overflow:auto;color:var(--ink)}
+dialog.fx-dlg[open]{display:grid;place-items:center}
+dialog.fx-dlg::backdrop{background:color-mix(in srgb,#05080a 72%,transparent);backdrop-filter:blur(3px)}
+.fx-x{position:fixed;top:12px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule-2);background:var(--paper);color:var(--ink);font:600 20px/1 var(--f-body);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.fx-x:hover{color:var(--ch,var(--accent));border-color:var(--ch,var(--accent))}
+.fx-dlg figure.fx-open{margin:0;width:min(1500px,100%);max-height:none;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.fx-dlg figure.fx-open .fx-btn{display:none}
+.fx-dlg figure.fx-open .fig-b{cursor:auto}
+.fx-dlg figure.fx-open svg.dg{max-height:calc(100dvh - 230px)}
+.fx-dlg figure.fx-open .log{max-height:min(520px,45dvh)}
+.fx-dlg figure.photo.fx-open{display:block;width:auto;max-width:min(1400px,100%)}
+.fx-dlg figure.photo.fx-open img{max-height:calc(100dvh - 240px);min-height:0;height:auto;width:auto;max-width:100%;margin:0 auto;object-fit:contain;cursor:auto}
+.fx-hint{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);font:500 11.5px var(--f-mono);color:#e9ecef;opacity:.8;pointer-events:none}
+@media (max-width:760px){
+  .fx-dlg figure.fx-open svg.dg{max-height:none}
+  .fx-dlg figure.fx-open .fig-b{overflow-x:auto}
+  .fx-dlg figure.fx-open svg.dg{min-width:860px}
+  .fx-hint{display:none}
+}
+</style>
+<dialog class="fx-dlg" id="fx-dlg" aria-label="Enlarged figure"><button class="fx-x" type="button" aria-label="Close enlarged figure">×</button><span class="fx-hint">Esc or click outside to close</span></dialog>
+<script>
+/* Every figure: an enlarge button; static diagrams and photos also open on click.
+   The live figure is moved into the dialog, so simulators keep working while enlarged. */
+(()=>{
+const dlg=document.getElementById('fx-dlg');if(!dlg||!dlg.showModal)return;
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+const figs=[...document.querySelectorAll('figure.fig, figure.photo')];
+let cur=null,ph=null,srcOld=null;
+const isInteractive=f=>{const b=f.querySelector('.fig-b')||f;if(b.querySelector('button,input,select,textarea,a[href],[tabindex],[role="button"]'))return true;
+  for(const el of b.querySelectorAll('svg *,div,span')){if(getComputedStyle(el).cursor==='pointer')return true}return false};
+const label=f=>{const c=f.querySelector('.cap b, figcaption b');return c?c.textContent.trim():'figure'};
+function open(f){if(cur)close();cur=f;
+  ph=document.createElement('div');ph.className='fx-ph';ph.style.height=f.offsetHeight+'px';ph.textContent=label(f)+' is open in the enlarged view';f.before(ph);
+  (f.closest('section.view')||document.body).appendChild(dlg);dlg.insertBefore(f,dlg.querySelector('.fx-hint'));f.classList.add('fx-open');
+  const img=f.querySelector('img');if(img&&/[?&]width=\d+/.test(img.src)){srcOld=img.src;img.src=img.src.replace(/([?&]width=)\d+/,'$11600')}
+  dlg.showModal();dlg.scrollTop=0;dlg.querySelector('.fx-x').focus({preventScroll:true});window.dispatchEvent(new Event('resize'))}
+function close(){if(!cur)return;const f=cur;cur=null;f.classList.remove('fx-open');
+  const img=f.querySelector('img');if(img&&srcOld){img.src=srcOld;srcOld=null}
+  ph.replaceWith(f);ph=null;if(dlg.open)dlg.close();window.dispatchEvent(new Event('resize'));
+  const b=f.querySelector('.fx-btn');if(b)b.focus({preventScroll:true})}
+dlg.addEventListener('close',()=>{if(cur)close()});
+dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
+dlg.querySelector('.fx-x').addEventListener('click',close);
+figs.forEach(f=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='fx-btn';btn.innerHTML=ICON;
+  btn.setAttribute('aria-label','Enlarge '+label(f));btn.title='Enlarge';
+  btn.addEventListener('click',e=>{e.stopPropagation();open(f)});
+  const h=f.querySelector(':scope > .fig-h');if(h)h.appendChild(btn);else f.prepend(btn);
+  let known=null;
+  const check=()=>{if(known===null){known=!isInteractive(f);f.classList.toggle('fx-static',known)}return known};
+  f.addEventListener('pointerenter',check,{once:true});
+  f.addEventListener('click',e=>{if(cur===f)return;if(e.target.closest('a,button,input,select,textarea,label'))return;
+    if(f.classList.contains('photo')?e.target.tagName==='IMG':(check()&&e.target.closest('.fig-b')))open(f)});
+});
+})();
+</script>
 </body></html>
