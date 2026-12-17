@@ -2440,6 +2440,179 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <div><h3>APCE: PKI certificate exchange</h3><p>The tester sends an X.509-style certificate signed by the OEM's certificate authority. The ECU verifies the signature chain up to a root public key it stores, checks validity period, scope and revocation, and sends back a random <b>challenge</b>. The tester signs the challenge with its private key (<b>proof of ownership</b>). Only someone holding the private key matching the certificate can do this. No secret is stored in the ECU: only the public root key.</p></div>
     <div><h3>ACR: challenge–response</h3><p>A lighter variant without certificates. The ECU sends a challenge and the tester answers with a value computed from a key: either a symmetric key shared with the ECU (similar to 0x27 but with standardised, stronger cryptography) or an asymmetric key pair. Useful where certificate handling is too heavy, but symmetric keys still need careful per-vehicle or per-ECU diversification.</p></div>
   </div>
+  <h3 id="x509-example">What is inside an X.509 certificate?</h3>
+  <p>A certificate is a small signed document (typically 400–900 bytes, DER-encoded) that binds a <b>public key</b> to an <b>identity</b> and a set of <b>permissions</b>. A certificate authority (CA) signs it, so anyone who trusts the CA's public key can check it. Below is a typical workshop-tester certificate for 0x29, printed the way <code>openssl x509 -text</code> shows it. The company names, VIN and key values are made up.</p>
+  <figure class="fig">
+    <div class="fig-h"><span class="cap"><b>Fig. 10.3</b> · Anatomy of an X.509 v3 certificate (diagnostic tester example)</span></div>
+    <div class="fig-b">
+      <p class="small muted as-hint">Click any line of the certificate or any box in the chain to see what it means.</p>
+      <div class="x5-wrap">
+        <div class="x5-cert" id="x5-cert" role="group" aria-label="Example certificate">
+<div class="x5-grp x5-tbs"><span class="x5-lbl">tbsCertificate · the signed part</span>
+<div class="x5-l" data-k="ver"><i>Version:</i> 3 (0x2)</div>
+<div class="x5-l" data-k="ser"><i>Serial Number:</i> 4f:1a:9c:02:7e:b3:58:d1</div>
+<div class="x5-l" data-k="alg"><i>Signature Algorithm:</i> ecdsa-with-SHA256</div>
+<div class="x5-l" data-k="iss"><i>Issuer:</i> C=DE, O=Example Motors AG, CN=Example Motors Diagnostic Sub-CA 2</div>
+<div class="x5-l" data-k="val"><i>Validity</i>
+    <i>Not Before:</i> Dec 17 06:00:00 2026 GMT
+    <i>Not After :</i> Dec 18 06:00:00 2026 GMT</div>
+<div class="x5-l" data-k="sub"><i>Subject:</i> C=IN, O=Sample Autohaus Pvt Ltd, OU=Authorised Service, CN=Tester WS-0421</div>
+<div class="x5-l" data-k="spki"><i>Subject Public Key Info:</i>
+    <i>Public Key Algorithm:</i> id-ecPublicKey
+    <i>Public-Key:</i> (256 bit)  <i>ASN1 OID:</i> prime256v1
+    <i>pub:</i> 04:8a:31:c7:5e:09:f2 … 3d:b4:11:6c  (65 bytes)</div>
+<div class="x5-sub"><span class="x5-lbl">X509v3 extensions</span>
+<div class="x5-l" data-k="bc"><i>Basic Constraints:</i> critical
+    CA:FALSE</div>
+<div class="x5-l" data-k="ku"><i>Key Usage:</i> critical
+    Digital Signature</div>
+<div class="x5-l" data-k="eku"><i>Extended Key Usage:</i>
+    TLS Web Client Authentication</div>
+<div class="x5-l" data-k="kid"><i>Subject Key Identifier:</i> 7C:2E:…:A1:05
+<i>Authority Key Identifier:</i> 19:D4:…:6B:E0</div>
+<div class="x5-l" data-k="crl"><i>CRL Distribution Points:</i>
+    URI:http://pki.example-motors.test/diag-subca2.crl</div>
+<div class="x5-l" data-k="role"><i>1.3.6.1.4.1.&lt;OEM&gt;.10.1</i> (OEM diagnostic role extension): critical
+    role=WORKSHOP; services=0x10,0x22,0x2E,0x31,0x34,0x36,0x37
+    targetVIN=MA1EXAMPLE0012345</div>
+</div></div>
+<div class="x5-grp x5-sig">
+<div class="x5-l" data-k="salg"><i>Signature Algorithm:</i> ecdsa-with-SHA256</div>
+<div class="x5-l" data-k="sval"><i>Signature Value:</i>
+    30:45:02:21:00:c1:7e:… :02:20:5b:9a:…:e4  (≈ 71 bytes, DER)</div>
+</div>
+        </div>
+        <div class="x5-chain" id="x5-chain" aria-label="Chain of trust">
+          <span class="io-h">Chain of trust</span>
+          <div class="x5-ca" data-k="root"><b>Example Motors Root CA</b><span>self-signed · offline · ~25 years</span><span class="x5-tag">public key stored in every ECU</span></div>
+          <div class="x5-ar">signs ↓</div>
+          <div class="x5-ca" data-k="subca"><b>Diagnostic Sub-CA 2</b><span>online in the OEM backend · ~5 years</span></div>
+          <div class="x5-ar">signs ↓</div>
+          <div class="x5-ca x5-leaf" data-k="leaf"><b>Tester WS-0421</b><span>this certificate · 24 hours</span><span class="x5-tag">private key in the tester's secure element</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="as-exp" id="x5-exp" aria-live="polite"></div>
+    <div class="fig-f">Field names follow RFC 5280. The role extension is an illustration: ISO 14229-1 leaves the certificate profile to the OEM, so each manufacturer defines its own OID and fields, and some use more compact formats.</div>
+  </figure>
+  <style>
+  .x5-wrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+  .x5-cert{font:12.5px/1.55 var(--f-mono);background:var(--paper);border:1px solid var(--rule-2);border-radius:10px;padding:10px;white-space:normal;overflow-wrap:anywhere;min-width:0}
+  .x5-grp{border-left:3px solid var(--accent);padding:4px 0 4px 8px;margin-bottom:8px}
+  .x5-sig{border-left-color:var(--signal);margin-bottom:0}
+  .x5-sub{border-left:3px solid var(--violet);padding:2px 0 2px 8px;margin:6px 0 0 4px}
+  .x5-lbl{display:block;font:600 10.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-bottom:2px;white-space:normal}
+  .x5-l{white-space:pre-wrap;padding:3px 6px;border-radius:5px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .x5-l i{font-style:normal;color:var(--ink-2)}
+  .x5-l:hover{background:var(--accent-soft)}
+  .x5-l[aria-pressed="true"]{background:var(--signal-soft);box-shadow:inset 3px 0 0 var(--signal)}
+  .x5-l:focus-visible,.x5-ca:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+  .x5-chain{display:flex;flex-direction:column;gap:6px}
+  .x5-ca{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--sheet);cursor:pointer;font-size:13px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .x5-ca b{font-weight:600}
+  .x5-ca span{color:var(--ink-2);font-size:12px}
+  .x5-ca .x5-tag{color:var(--accent);font:500 11px var(--f-mono)}
+  .x5-leaf{border-color:var(--accent)}
+  .x5-ca:hover{border-color:var(--accent)}
+  .x5-ca[aria-pressed="true"]{border-color:var(--signal);box-shadow:0 0 0 2px var(--signal)}
+  .x5-ar{text-align:center;font:500 11.5px var(--f-mono);color:var(--ink-2)}
+  .fig > #x5-exp{margin:0 16px 16px}
+  @media (max-width:860px){.x5-wrap{grid-template-columns:minmax(0,1fr)}.x5-cert{font-size:11.5px}}
+  </style>
+  <script>
+  (()=>{
+  const D={
+   ver:['tbsCertificate','Version',
+    'Which edition of the X.509 format this is. Version 3 is the only one used today, because only v3 can carry <b>extensions</b>, and extensions are where roles, key usage and CA limits live.',
+    [['Encoded as','0x2 (counting starts at 0, so 2 means v3)'],['Check','An ECU should reject anything that is not v3']],
+    'A v1 certificate cannot say "this is not a CA", so an attacker could use a stolen end-entity key to sign further certificates. v3 with Basic Constraints closes that gap.'],
+   ser:['tbsCertificate','Serial number',
+    'A number unique among all certificates this CA issues. It identifies the certificate in revocation lists and logs.',
+    [['Size','Up to 20 bytes; should be random (at least 64 bits of randomness)'],['Used by','CRLs and OCSP list revoked certificates by serial number; the ECU\'s security log can record which tester connected']],
+    'If tester WS-0421 is stolen, the OEM adds serial 4f:1a:9c:02:7e:b3:58:d1 to its revocation list, and ECUs that get the list refuse it with NRC 0x57.'],
+   alg:['tbsCertificate','Signature algorithm (inside)',
+    'Names the algorithm the CA used to sign this certificate: here ECDSA on the P-256 curve with a SHA-256 hash. It must match the algorithm stated again outside the signed part.',
+    [['OID','1.2.840.10045.4.3.2 (ecdsa-with-SHA256)'],['Why ECC in vehicles','Much shorter keys and signatures than RSA at the same strength (256-bit ECC ≈ 3072-bit RSA), and faster to verify in an HSM'],['Alternatives','RSA-PSS, Ed25519; post-quantum schemes are being prepared']],
+    'Repeating the algorithm inside the signed part stops an attacker from swapping the outer algorithm field to a weaker one.'],
+   iss:['tbsCertificate','Issuer',
+    'The distinguished name (DN) of the CA that signed the certificate. The verifier uses it, together with the Authority Key Identifier, to find the next certificate up the chain.',
+    [['Made of','Attributes such as C (country), O (organisation), OU (unit), CN (common name)'],['Rule','The issuer here must exactly match the subject of the Sub-CA certificate']],
+    'The ECU reads "Example Motors Diagnostic Sub-CA 2", finds that CA\'s certificate (sent by the tester or stored in the ECU) and uses its public key to check the signature.'],
+   val:['tbsCertificate','Validity',
+    'The time window in which the certificate may be used. Outside it the certificate must be rejected, even if the signature is correct.',
+    [['Here','24 hours: a short life limits the damage if the tester\'s key is stolen, and reduces the need for revocation'],['Vehicle problem','Many ECUs have no trusted real-time clock. They need a secure time source (e.g. from the gateway or backend) or must fall back to other checks'],['UDS','A certificate outside its window gives NRC 0x50 (invalid time period)']],
+    'A workshop tester connects at 10:00 the next morning, after Not After has passed. The ECU answers 7F 29 50, and the tester must request a fresh certificate from the backend.'],
+   sub:['tbsCertificate','Subject',
+    'Who the certificate belongs to: here one tester at one workshop. For a CA certificate, the subject is the CA itself.',
+    [['Purpose','Identity and traceability: the ECU can log exactly which tester changed what'],['For vehicles','An ECU or vehicle certificate (e.g. for TLS to the backend) might carry the VIN or an ECU serial number']],
+    'After a disputed repair, the OEM\'s logs show that tester WS-0421 at Sample Autohaus wrote a new variant code at 11:42.'],
+   spki:['tbsCertificate','Subject public key info',
+    'The public key this certificate vouches for, and its algorithm. The matching private key stays with the subject and never leaves its secure storage.',
+    [['Format','id-ecPublicKey on curve prime256v1 (P-256); 65 bytes uncompressed (0x04 + X + Y)'],['In 0x29','After checking the certificate, the ECU sends a random challenge. The tester signs it with the private key, and the ECU verifies that signature with this public key (proof of ownership)'],['Why it matters','A copied certificate alone is useless: without the private key the proof fails']],
+    'An attacker records a valid certificate from the bus and replays it. The ECU accepts the certificate but then sends a new challenge, which the attacker cannot sign, so authentication fails.'],
+   bc:['Extension','Basic Constraints',
+    'Says whether the certificate may be used to sign other certificates. Marked <b>critical</b>, so any verifier that does not understand it must reject the certificate.',
+    [['Here','CA:FALSE: this is an end-entity certificate'],['On CA certificates','CA:TRUE, often with pathLenConstraint limiting how many CA levels may follow']],
+    'Without this check, someone holding a tester key could issue a certificate with an engineering role to themselves and the ECU might accept the chain.'],
+   ku:['Extension','Key Usage',
+    'Limits what the key may be used for. Here only digital signatures, which is exactly what the proof-of-ownership step needs.',
+    [['Other values','keyCertSign and cRLSign (CAs), keyAgreement, keyEncipherment'],['Principle','One key, one purpose: a key for signing challenges should not also encrypt data']],
+    'A Sub-CA certificate would carry keyCertSign; an ECU should refuse to accept a tester certificate that claims it.'],
+   eku:['Extension','Extended Key Usage',
+    'Narrows the purpose further, to a specific application. Here the key may authenticate a TLS client, for example the tester connecting to an ECU or gateway over DoIP with TLS.',
+    [['Common values','serverAuth, clientAuth, codeSigning'],['OEM practice','Many OEMs add their own purpose OIDs, e.g. "diagnostic tester" or "OTA signing"']],
+    'A code-signing certificate for software updates would carry codeSigning, so it could not be misused to log in as a tester.'],
+   kid:['Extension','Key identifiers',
+    'Short fingerprints (usually SHA-1 of the public key) that link certificates together.',
+    [['Subject Key Identifier','Identifies the key in this certificate'],['Authority Key Identifier','Equals the Subject Key Identifier of the CA that signed it'],['Why','Lets a verifier pick the right CA certificate quickly, even when a CA has several keys during a key rollover']],
+    'The ECU stores two Sub-CA certificates during a changeover. The Authority Key Identifier 19:D4:…:6B:E0 tells it which one to use.'],
+   crl:['Extension','CRL distribution points',
+    'Where to download the certificate revocation list (CRL) that says which certificates were withdrawn before they expired.',
+    [['Alternatives','OCSP (online status check), or very short validity instead of revocation'],['In vehicles','ECUs are often offline, so OEMs push revocation lists to vehicles, or rely on short-lived certificates like this 24-hour one'],['UDS','A revoked certificate gives NRC 0x57']],
+    'The .test domain in the example URL is reserved for documentation and does not exist.'],
+   role:['Extension','OEM diagnostic role (private extension)',
+    'The part that turns identity into permissions. Under ISO 14229-1 the rights an ECU grants after 0x29 depend on the role and scope in the certificate, but the exact format is defined by each OEM.',
+    [['Role','WORKSHOP; others could be PRODUCTION_LINE, ENGINEERING, SUPPLIER'],['Services','Which UDS services (and often which DIDs or routines) are unlocked'],['Target','Bound to one VIN, so the certificate cannot be used on another car'],['Critical','An ECU that does not understand the extension must reject the certificate instead of ignoring the limits']],
+    'This tester may flash software (0x34/0x36/0x37) on VIN MA1EXAMPLE0012345 only. Plugged into a different car, the ECU rejects it with NRC 0x56 (invalid scope).'],
+   salg:['Signature','Signature algorithm (outside)',
+    'The algorithm used to create the signature value below. It is repeated here, outside the signed part, so a parser knows how to check the signature before trusting anything else.',
+    [['Rule','Must be identical to the algorithm inside tbsCertificate; otherwise reject']],
+    'A mismatch between the two fields is a classic sign of a tampered certificate.'],
+   sval:['Signature','Signature value',
+    'The CA\'s ECDSA signature over the SHA-256 hash of the DER-encoded tbsCertificate. Changing even one bit anywhere above makes it invalid.',
+    [['How to verify','Hash the tbsCertificate bytes, then check the signature with the issuer\'s (Sub-CA) public key'],['Format','DER SEQUENCE of two integers r and s, about 70–72 bytes for P-256'],['Where','Ideally inside the HSM, using a root key the application cannot change']],
+    'Someone edits role=WORKSHOP to role=ENGINEERING. The hash changes, the signature no longer verifies, and the ECU replies NRC 0x51 (invalid signature).'],
+   root:['Chain of trust','Root CA',
+    'The trust anchor. Its certificate is self-signed, so it cannot be verified by anyone else; instead its public key is built into every ECU at production.',
+    [['Protection','Private key kept offline in a hardware security module in a secured room; used only to sign Sub-CAs'],['Lifetime','Long (often 20–30 years), close to the life of the vehicle'],['In the ECU','Stored in protected memory or the HSM so the application cannot replace it']],
+    'Because the ECU holds only the root public key, extracting it from a scrapped ECU gives an attacker nothing they can sign with.'],
+   subca:['Chain of trust','Intermediate (Sub-) CA',
+    'An online CA in the OEM backend that issues tester certificates every day. The root signs it, so it can be replaced without touching the root key in the vehicles.',
+    [['Why separate','If the Sub-CA is compromised, the OEM revokes it and creates a new one; the root key in every car stays valid'],['Delivery','The tester sends the Sub-CA certificate along with its own (0x29 sub-function 0x04 transmitCertificate), or the ECU stores it']],
+    'Separate Sub-CAs for production, workshop and engineering keep each role\'s certificates apart.'],
+   leaf:['Chain of trust','End-entity (tester) certificate',
+    'The certificate shown on the left. The ECU checks it in this order before granting any rights.',
+    [['1. Signature','Verify with the Sub-CA key; verify the Sub-CA with the root key'],['2. Fields','Version, validity time, Basic Constraints, Key Usage, critical extensions'],['3. Revocation','Serial number not on the revocation list'],['4. Scope','Role and VIN match this ECU'],['5. Proof','Tester signs a fresh challenge with its private key']],
+    'Only after all five checks does the ECU answer 69 03 12 (ownership verified, authentication complete) and unlock the services listed for the WORKSHOP role.']
+  };
+  const host=document.getElementById('x5-cert'),chain=document.getElementById('x5-chain'),ex=document.getElementById('x5-exp');if(!host||!ex)return;
+  const els=[...document.querySelectorAll('#x5-cert [data-k],#x5-chain [data-k]')],ord=els.map(e=>e.dataset.k);
+  els.forEach(e=>{e.setAttribute('role','button');e.tabIndex=0;e.setAttribute('aria-pressed','false');e.setAttribute('aria-controls','x5-exp')});
+  function show(k,focus){const d=D[k];if(!d)return;
+    els.forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===k?'true':'false'));
+    const i=ord.indexOf(k),pv=ord[i-1],nx=ord[i+1];
+    ex.innerHTML=`<span class="as-tag">${d[0]}</span><h4>${d[1]}</h4><p>${d[2]}</p><dl>${d[3].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><p class="as-ex"><b>Example.</b> ${d[4]}</p><div class="as-nav">${pv?`<button type="button" data-go="${pv}">← ${D[pv][1]}</button>`:'<span></span>'}${nx?`<button type="button" data-go="${nx}">${D[nx][1]} →</button>`:'<span></span>'}</div>`;
+    if(focus)document.querySelector(`#x5-cert [data-k="${k}"],#x5-chain [data-k="${k}"]`).focus({preventScroll:true});
+  }
+  const reveal=()=>{const r=ex.getBoundingClientRect();if(r.top>innerHeight-120)ex.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})};
+  [host,chain].forEach(h=>{
+    h.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(t){show(t.dataset.k);reveal()}});
+    h.addEventListener('keydown',e=>{const t=e.target.closest('[data-k]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(t.dataset.k);reveal()}});
+  });
+  ex.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  show('leaf');
+  })();
+  </script>
   <div class="tbl"><table>
     <thead><tr><th class="num">Sub-function</th><th>Name</th><th>Purpose</th></tr></thead>
     <tbody>
@@ -2454,7 +2627,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     </tbody></table></div>
 
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 10.3</b> · Tester ↔ ECU Authentication (APCE, unidirectional) simulator</span>
+    <div class="fig-h"><span class="cap"><b>Fig. 10.4</b> · Tester ↔ ECU Authentication (APCE, unidirectional) simulator</span>
       <label class="rng" for="au-sc">Scenario <select id="au-sc" style="width:auto"><option value="ok">Valid workshop tester</option><option value="eng">Valid engineering tester</option><option value="exp">Certificate expired</option><option value="ca">Certificate from unknown CA</option><option value="key">Stolen certificate, wrong private key</option></select></label></div>
     <div class="fig-b">
       <div class="ctrls">
@@ -2501,7 +2674,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <h2>Secure onboard communication (SecOC)</h2>
   <p>CAN has no sender authentication: any node can send any ID. AUTOSAR SecOC appends a <b>freshness value</b> and a truncated <b>MAC</b> (normally AES-128-CMAC) to each protected PDU. The receiver recomputes the MAC with the shared key and rejects frames that are altered or replayed.</p>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 10.4</b> · SecOC on a vehicle-speed message (ID 0x0C1)</span></div>
+    <div class="fig-h"><span class="cap"><b>Fig. 10.5</b> · SecOC on a vehicle-speed message (ID 0x0C1)</span></div>
     <div class="fig-b">
       <div class="e2e-ctl">
         <span class="e2e-lbl">Normal</span>
@@ -2550,7 +2723,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
       <tr><td>Delay, blocking (no data at all)</td><td><b>Timeout</b> in the receiver: no new data in the expected cycle</td></tr>
     </tbody></table></div>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 10.5</b> · E2E check on a brake-torque request (CAN ID 0x1A0)</span></div>
+    <div class="fig-h"><span class="cap"><b>Fig. 10.6</b> · E2E check on a brake-torque request (CAN ID 0x1A0)</span></div>
     <div class="fig-b">
       <div class="e2e-ctl">
         <span class="e2e-lbl">Normal</span>
@@ -2616,7 +2789,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <h2>Secure boot and secure flashing</h2>
   <p>Authentication decides <i>who</i> may reprogram an ECU; signatures decide <i>what</i> it may run. Each boot stage checks the next one before handing over control, starting from code that cannot be changed.</p>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 10.6</b> · Chain of trust at start-up</span></div>
+    <div class="fig-h"><span class="cap"><b>Fig. 10.7</b> · Chain of trust at start-up</span></div>
     <div class="fig-b scroll"><div id="dg-boot"></div></div>
     <div class="fig-f">Variants: the HSM can verify the application in parallel while the CPU already starts ("authenticated boot"), and the result can unlock keys only if the software is genuine. Version counters stored in the HSM block rollback to older, vulnerable software.</div>
   </figure>
@@ -2657,7 +2830,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <h3>From sensor to backend: the AUTOSAR IDS</h3>
   <p>AUTOSAR has standardised the in-vehicle part of an IDS since release R20-11, for both the Classic and the Adaptive Platform. Detection is spread over many ECUs, but events are handled the same way everywhere.</p>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 10.7</b> · Distributed onboard IDS (AUTOSAR)</span></div>
+    <div class="fig-h"><span class="cap"><b>Fig. 10.8</b> · Distributed onboard IDS (AUTOSAR)</span></div>
     <div class="fig-b scroll"><div id="dg-ids"></div></div>
     <div class="fig-f">SEv = security event, QSEv = qualified security event (one that passed the filter chain), Sem = security event memory, IdsR = IDS reporter.</div>
   </figure>
@@ -2669,7 +2842,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   </ol>
 
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 10.8</b> · Rule-based IDS on a CAN bus</span></div>
+    <div class="fig-h"><span class="cap"><b>Fig. 10.9</b> · Rule-based IDS on a CAN bus</span></div>
     <div class="fig-b">
       <div class="e2e-ctl">
         <span class="e2e-lbl">Normal</span>
