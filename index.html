@@ -2038,7 +2038,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <h3>Negative response codes</h3>
   <p>Click the NRC box to pick from the full list, or type an NRC (<code>33</code>, <code>0x7E</code>) or a whole negative response (<code>7F 27 35</code>). Clicking a row of the full table (expand it below) fills it in too.</p>
   <div class="nrc-look" id="nrc-look">
-    <label class="nl-in"><span>NRC</span><input type="text" id="nrc-q" list="nrc-list" value="0x31" spellcheck="false" autocomplete="off" placeholder="e.g. 33 or 7F 22 31" aria-describedby="nrc-name nrc-cause"><datalist id="nrc-list"></datalist></label>
+    <div class="nl-in"><span id="nrc-lab">NRC</span><div class="nl-combo"><input type="text" id="nrc-q" value="0x31" spellcheck="false" autocomplete="off" placeholder="e.g. 33 or 7F 22 31" role="combobox" aria-labelledby="nrc-lab" aria-autocomplete="list" aria-expanded="false" aria-controls="nrc-pop" aria-describedby="nrc-name nrc-cause"><button type="button" class="nl-tg" id="nrc-tg" tabindex="-1" aria-label="Show all NRCs"><span class="nl-car" aria-hidden="true">▾</span></button><ul class="nl-pop" id="nrc-pop" role="listbox" aria-label="Negative response codes" hidden></ul></div></div>
     <div class="nl-out"><span>Name</span><div id="nrc-name" class="nl-box" aria-live="polite"></div></div>
     <div class="nl-out nl-wide"><span>Typical cause</span><div id="nrc-cause" class="nl-box" aria-live="polite"></div></div>
   </div>
@@ -7564,11 +7564,10 @@ const N=[
 const M=new Map(N.map(r=>[r[0],r]));
 const SID={0x10:'DiagnosticSessionControl',0x11:'ECUReset',0x14:'ClearDiagnosticInformation',0x19:'ReadDTCInformation',0x22:'ReadDataByIdentifier',0x23:'ReadMemoryByAddress',0x24:'ReadScalingDataByIdentifier',0x27:'SecurityAccess',0x28:'CommunicationControl',0x29:'Authentication',0x2A:'ReadDataByPeriodicIdentifier',0x2C:'DynamicallyDefineDataIdentifier',0x2E:'WriteDataByIdentifier',0x2F:'InputOutputControlByIdentifier',0x31:'RoutineControl',0x34:'RequestDownload',0x35:'RequestUpload',0x36:'TransferData',0x37:'RequestTransferExit',0x38:'RequestFileTransfer',0x3D:'WriteMemoryByAddress',0x3E:'TesterPresent',0x84:'SecuredDataTransmission',0x85:'ControlDTCSetting',0x86:'ResponseOnEvent',0x87:'LinkControl'};
 const h2=n=>n.toString(16).toUpperCase().padStart(2,'0');
-document.getElementById('nrc-list').innerHTML=N.map(r=>`<option value="0x${h2(r[0])}">${r[1]}</option>`).join('');
 const nameB=document.getElementById('nrc-name'),causeB=document.getElementById('nrc-cause');
 const rows=[...document.querySelectorAll('#diagnostics .tbl table')].find(t=>/NRC/.test(t.tHead&&t.tHead.textContent)&&/Typical cause/.test(t.tHead.textContent));
 const trs=rows?[...rows.tBodies[0].rows]:[];
-trs.forEach(tr=>{tr.classList.add('nrc-row');tr.title='Look up this NRC';tr.addEventListener('click',()=>{const v=tr.cells[0].textContent.trim().split(/[–-]/)[0];q.value=v;keep=v;run();document.getElementById('nrc-look').scrollIntoView({behavior:'smooth',block:'nearest'})})});
+trs.forEach(tr=>{tr.classList.add('nrc-row');tr.title='Look up this NRC';tr.addEventListener('click',()=>{const v=tr.cells[0].textContent.trim().split(/[–-]/)[0];q.value=v;run();document.getElementById('nrc-look').scrollIntoView({behavior:'smooth',block:'nearest'})})});
 function show(name,cause,bad){nameB.innerHTML=name;causeB.innerHTML=cause;nameB.classList.toggle('bad',!!bad)}
 function run(){const raw=q.value.trim();
   trs.forEach(t=>t.classList.remove('nrc-hit'));
@@ -7588,10 +7587,32 @@ function run(){const raw=q.value.trim();
   else if(n>=0x38&&n<=0x4F)show(`0x${h2(n)} reservedByExtendedDataLinkSecurityDocument`,'Reserved for ISO 15764 (extended data link security); not used by UDS itself.'+extra);
   else if(n>=0xF0&&n<=0xFE)show(`0x${h2(n)} vehicleManufacturerSpecificConditionsNotCorrect`,'An OEM-defined condition is not met. The meaning comes from the OEM diagnostic specification (ODX/CDD).'+extra);
   else show(`0x${h2(n)} ISOSAEReserved`,'Not assigned in ISO 14229-1. Check the ECU\'s own specification, or whether the byte was read correctly.'+extra,true)}
-let keep='';
-q.addEventListener('focus',()=>{keep=q.value;q.placeholder=keep||'e.g. 33 or 7F 22 31';q.value=''});
-q.addEventListener('blur',()=>{if(!q.value.trim()){q.value=keep;q.placeholder='e.g. 33 or 7F 22 31'}});
-q.addEventListener('input',()=>{if(q.value.trim())run()});q.addEventListener('change',()=>{if(q.value.trim())run()});run();
+const pop=document.getElementById('nrc-pop'),tg=document.getElementById('nrc-tg');let act=-1,list=[];
+const cur=()=>{const m=q.value.match(/([0-9a-f]{2})\s*$/i);return m?parseInt(m[1],16):-1};
+function render(filter){const f=(filter||'').trim().toLowerCase().replace(/^0x/,'');
+  list=N.filter(r=>!f||h2(r[0]).toLowerCase().startsWith(f)||r[1].toLowerCase().includes(f));
+  if(!list.length)list=N.slice();
+  const c=cur();act=Math.max(0,list.findIndex(r=>r[0]===c));
+  pop.innerHTML=list.map((r,i)=>`<li role="option" id="nrc-o${i}" data-i="${i}" aria-selected="${i===act}" class="${r[0]===c?'sel':''}"><b>0x${h2(r[0])}</b><span>${r[1]}</span></li>`).join('');
+  hi()}
+function hi(){[...pop.children].forEach((li,i)=>{li.classList.toggle('act',i===act);li.setAttribute('aria-selected',i===act)});const li=pop.children[act];if(li){q.setAttribute('aria-activedescendant',li.id);const t=li.offsetTop,b=t+li.offsetHeight;if(t<pop.scrollTop)pop.scrollTop=t;else if(b>pop.scrollTop+pop.clientHeight)pop.scrollTop=b-pop.clientHeight}}
+function openP(filter){render(filter);pop.hidden=false;q.setAttribute('aria-expanded','true');if(!filter){const li=pop.children[act];if(li)pop.scrollTop=li.offsetTop-pop.clientHeight/2+li.offsetHeight/2}}
+function closeP(){pop.hidden=true;q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant')}
+function pick(i){const r=list[i];if(!r)return;q.value='0x'+h2(r[0]);run();closeP()}
+q.addEventListener('focus',()=>{q.select();openP('')});
+q.addEventListener('click',()=>{if(pop.hidden)openP('')});
+q.addEventListener('input',()=>{run();const v=q.value.trim();openP(/^(0x)?[0-9a-f]{0,2}$/i.test(v)||/[g-z]/i.test(v)?v:'')});
+q.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(pop.hidden){openP('');return}act=(act+(e.key==='ArrowDown'?1:-1)+list.length)%list.length;hi();const r=list[act];q.value='0x'+h2(r[0]);run();q.select()}
+  else if(e.key==='Enter'){if(!pop.hidden){e.preventDefault();pick(act)}}
+  else if(e.key==='Escape'){if(!pop.hidden){e.preventDefault();e.stopPropagation();closeP()}}
+  else if(e.key==='Tab')closeP()});
+pop.addEventListener('mousedown',e=>e.preventDefault());
+pop.addEventListener('click',e=>{const li=e.target.closest('li');if(li)pick(+li.dataset.i)});
+tg.addEventListener('mousedown',e=>e.preventDefault());
+tg.addEventListener('click',()=>{if(pop.hidden){q.focus({preventScroll:true});openP('')}else closeP()});
+document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!e.target.closest('.nl-combo'))closeP()});
+run();
 })();
 </script>
 <style>
@@ -7603,5 +7624,21 @@ details.nrc-all[open] > summary::before{transform:rotate(45deg)}
 details.nrc-all > summary span{font-weight:400;color:var(--ink-2)}
 details.nrc-all > summary:hover{color:var(--ch,var(--accent))}
 details.nrc-all > .tbl{margin:0;border:0;border-top:1px solid var(--rule);border-radius:0 0 10px 10px}
+</style>
+<style>
+.nl-combo{position:relative;flex:1;display:flex}
+.nl-combo input{padding-right:36px;flex:1}
+.nl-tg{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:5px;background:transparent;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;padding:0}
+.nl-tg:hover{background:var(--ch-soft,var(--accent-soft));color:var(--ink)}
+.nl-tg .nl-car{display:block;font-size:16px;line-height:1;transition:transform .15s}
+.nl-combo input[aria-expanded="true"] + .nl-tg .nl-car{transform:rotate(180deg)}
+.nl-pop{position:absolute;z-index:30;top:calc(100% + 4px);left:0;width:min(420px,calc(100vw - 48px));max-height:320px;overflow:auto;margin:0;padding:4px;list-style:none;background:var(--sheet);border:1px solid var(--rule-2);border-radius:8px;box-shadow:0 14px 34px -10px rgba(0,0,0,.35)}
+.nl-pop li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 8px;border-radius:5px;cursor:pointer;font-size:13px;line-height:1.3}
+.nl-pop li b{font:600 12.5px var(--f-mono);color:var(--ch-ink,var(--accent))}
+.nl-pop li span{font-family:var(--f-mono);font-size:12px;word-break:break-word}
+.nl-pop li.sel{background:var(--paper)}
+.nl-pop li.act,.nl-pop li:hover{background:var(--ch-soft,var(--accent-soft))}
+.nrc-look .nl-in{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nrc-look .nl-in > span{font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
 </style>
 </body></html>
