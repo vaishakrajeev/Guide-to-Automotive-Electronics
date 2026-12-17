@@ -944,9 +944,118 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <figure class="photo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bosch_0_281_003_039_-_case_opened_-_IC_30428_0829_V6817857-7102.jpg?width=640" alt="A Bosch engine ECU with its case opened" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption><b>A Bosch engine ECU with its case opened</b><span class="look">the large connector (I/O to the harness), the microcontroller, and the power stages near the edge that drive injectors and relays. This is the same block structure as the diagram below.</span><span class="credit">Photo: Raimond Spekking · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Bosch_0_281_003_039_-_case_opened_-_IC_30428_0829_V6817857-7102.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></span></figcaption></figure>
   <figure class="fig">
     <div class="fig-h"><span class="cap"><b>Fig. 3.2</b> · Generic ECU hardware architecture</span></div>
-    <div class="fig-b scroll"><div id="dg-ecu"></div></div>
+    <div class="fig-b scroll"><p class="small muted as-hint">Click any block to see what it does.</p><div id="dg-ecu"></div></div>
+    <div class="as-exp" id="hw-exp" aria-live="polite"></div>
     <div class="fig-f">Safety-relevant ECUs add lockstep CPU cores, ECC memory, an external watchdog or monitoring IC, and an HSM for cryptographic keys. The Infineon AURIX TC3xx family is a typical example.</div>
   </figure>
+  <style>
+  /* Fig. 3.2: clickable ECU hardware blocks (explainer styles shared with Fig. 3.3) */
+  #dg-ecu .hk{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #dg-ecu .hk:focus{outline:none}
+  #dg-ecu .hk:hover .blk,#dg-ecu .hk:focus-visible .blk{stroke:var(--signal);stroke-width:2}
+  #dg-ecu .hk.hk-on>.blk{fill:var(--signal-soft);stroke:var(--signal);stroke-width:2.4}
+  #dg-ecu .hk.hk-nb>.blk{stroke:var(--signal);stroke-dasharray:4 3;stroke-width:1.6}
+  .fig > .as-exp{margin:0 16px 16px}
+  </style>
+  <script>
+  (()=>{
+  /* tag, title, what it does, rows, talks to, example */
+  const D={
+   pwr:['Supply','Power supply',
+    'Turns the noisy vehicle battery line into clean, stable rails for the electronics, and survives everything the 12 V net can throw at it.',
+    [['Input','Terminal 30 (permanent battery) and terminal 15 (ignition) for wake-up'],['Rails','5 V for sensors and transceivers, 3.3 V for I/O, about 1.3 V for the MCU core'],['Protection','Reverse-polarity MOSFET or diode, TVS diode for load dump, LC filter against conducted noise'],['Disturbances','Cranking dips to about 6 V or lower, load dump spikes after a battery disconnect (ISO 16750-2), jump starts at 24 V'],['Often in one chip','A system basis chip (SBC) combines regulators, a CAN transceiver and a watchdog']],
+    ['mcu','sens','trx'],
+    'During engine cranking the battery can sag to 6 V. A buck-boost or low-dropout regulator keeps the 5 V rail up so the ECU does not reset mid-start.'],
+   sens:['Inputs','Sensors',
+    'Everything the ECU measures: switches, temperatures, positions, speeds, pressures. Many sensors are powered from the ECU\'s own protected 5 V reference.',
+    [['Switches','Door contacts, brake-light switch; read as on/off'],['Analogue','NTC temperature, ratiometric pedal or MAP sensors on a 0.5–4.5 V scale'],['Frequency','Hall or inductive wheel-speed and crank sensors'],['Digital','SENT or PSI5 smart sensors that send ready-made values']],
+    ['inp','pwr'],
+    'An accelerator pedal has two potentiometer tracks fed from 5 V. The ECU compares both readings: if they disagree, it limits torque and stores a DTC.'],
+   inp:['Signal conditioning','Input stage',
+    'Protects the microcontroller pins and shapes raw signals into something its ADC and timers can read reliably.',
+    [['Filter','RC low-pass removes ignition noise and EMC interference'],['Clamp','Series resistor and clamp diodes survive a short to 12 V or ESD'],['Scale','Voltage divider brings a 0–16 V battery-level signal into the 0–5 V ADC range'],['Switch inputs','Pull-up or pull-down plus a wetting current that keeps contacts clean'],['Frequency inputs','Schmitt trigger turns a sine from an inductive sensor into clean edges']],
+    ['sens','adc','tim'],
+    'A 0–16 V input through a 3:1 divider reaches the 5 V ADC at no more than 5.3 V, so a small clamp keeps it safe and 1 LSB of a 12-bit ADC equals about 3.7 mV on the input.'],
+   mcu:['The brain','Microcontroller',
+    'One chip holding the CPU, memory and every peripheral the ECU needs. Automotive parts are qualified to AEC-Q100 for -40 °C to +125 °C and carry safety and security features that consumer chips lack.',
+    [['Inside','CPU cores, flash and RAM, ADC, timers, bus controllers, watchdog and HSM'],['Families','Infineon AURIX, NXP S32K and S32, Renesas RH850, ST Stellar'],['Software view','MCAL drivers are the only code that touches its registers']],
+    ['inp','out','pwr','trx'],
+    'A body module may use a single-core Cortex-M at 80 MHz; a brake controller uses a multicore AURIX with lockstep cores at 300 MHz.'],
+   cpu:['Inside the MCU','CPU cores (lockstep)',
+    'Run the software. Large ECUs have several cores so safety tasks, communication and application software can run side by side.',
+    [['Multicore','AURIX TC3xx has up to six TriCore cores'],['Lockstep','A checker core runs the same instructions a couple of cycles behind; a comparator flags any difference'],['Why','Detects random hardware faults (radiation, ageing) needed for ASIL C/D'],['Reaction','A mismatch raises an alarm to the safety management unit, which can reset or move to a safe state']],
+    ['mcu','mem','wdg'],
+    'A brake ECU runs its ABS control loop on a lockstep core: if one bit flips in a register, the cores disagree and the fault is caught within a few clock cycles.'],
+   mem:['Inside the MCU','Flash · RAM (ECC)',
+    'Program flash holds the code, data flash stores values that must survive power-off, and SRAM holds variables while running.',
+    [['Program flash','Several MB, reprogrammed by the bootloader over UDS (0x34, 0x36, 0x37)'],['Data flash','Used by Fee as emulated EEPROM for NvM blocks'],['ECC','Extra check bits per word: corrects single-bit errors, detects double-bit errors (SEC-DED)']],
+    ['cpu','mcu'],
+    'A cosmic-ray strike flips one bit in RAM. ECC corrects it on the next read and logs the event; a double-bit error raises an alarm instead of feeding bad data to the CPU.'],
+   adc:['Inside the MCU','ADC',
+    'Turns analogue voltages into numbers. Automotive MCUs have several successive-approximation (SAR) converters with many channels.',
+    [['Resolution','Typically 12 bits: about 1.2 mV per step on a 5 V range'],['Speed','About 1 µs per conversion'],['Triggering','Started by a timer, e.g. to sample motor current exactly at the centre of a PWM period'],['Ratiometric','Sensor and ADC share the 5 V reference, so supply drift cancels out']],
+    ['inp','tim'],
+    'A coolant NTC reads 1.65 V. The ADC returns about 1351 counts, and software converts that to temperature with a look-up table.'],
+   tim:['Inside the MCU','Timers · PWM',
+    'Measure and generate precise timing, independent of software jitter.',
+    [['PWM output','Duty cycle controls motor speed, lamp brightness, valve current'],['Input capture','Timestamps edges to measure wheel speed or the crank-tooth period'],['Dead time','Inserted between high- and low-side switching in an H-bridge so both never conduct at once'],['Examples','AURIX GTM, CCU6; FlexTimer on NXP parts']],
+    ['inp','out','adc'],
+    'Crank-sensor edges are captured with microsecond timestamps. From them the timer unit predicts the next tooth, so injection and ignition fire at the exact crank angle.'],
+   com:['Inside the MCU','CAN · LIN · Ethernet controllers',
+    'The digital part of the network interface: they build and check frames, filter messages and buffer them for software.',
+    [['CAN / CAN FD','Arbitration, bit stuffing, CRC, error counters and acceptance filters handled in hardware'],['LIN','Usually a UART with LIN break and sync support'],['Ethernet','MAC with DMA; connects to an external PHY over (R)MII or RGMII'],['Not the wire','The controller only outputs logic levels; the transceiver drives the bus']],
+    ['trx','cpu'],
+    'The CAN controller keeps only the 20 IDs this ECU needs. Every other frame on the bus is dropped in hardware without interrupting the CPU.'],
+   wdg:['Inside the MCU','Watchdog · HSM',
+    'Two guardians. The watchdog resets the ECU if software stops behaving; the hardware security module keeps keys secret and does the cryptography.',
+    [['Window watchdog','Must be serviced neither too early nor too late, so it catches both a hung and a runaway program'],['External watchdog','In an SBC with its own clock, so it still works if the MCU clock fails'],['HSM','Separate core with private memory, AES and true random number generator; keys never leave it'],['HSM uses','Secure boot, SecOC MACs, UDS 0x27/0x29 authentication']],
+    ['cpu','mem','pwr'],
+    'At power-up the HSM checks the signature of the application before the main cores start it. A tampered image fails the check and the ECU stays in the bootloader.'],
+   out:['Power electronics','Output stage',
+    'Switches the currents that move things, far more than a microcontroller pin can supply, and reports when something is wrong.',
+    [['Low-side switch','Connects the load to ground: injectors, relay coils, solenoids'],['High-side switch','Connects the load to battery: lamps, heaters; smart switches add current sensing'],['H-bridge','Four switches drive a DC motor both ways: windows, throttle, mirrors'],['Inductive loads','Flyback or clamp path for the energy stored in the coil'],['Diagnostics','Open load, short to battery, short to ground, over-temperature become DTCs']],
+    ['tim','load','mcu'],
+    'A power window uses an H-bridge: closing the left-high and right-low switches drives the motor up, the opposite pair drives it down, and current sensing detects a trapped hand.'],
+   load:['Outputs','Loads',
+    'What the ECU drives in the vehicle: actuators that turn decisions into physical action.',
+    [['Examples','Injectors, ignition coils, valves, relays, lamps and LEDs, DC and brushless motors, heaters'],['Watch for','Inrush current in lamps and motors; voltage spikes from coils when switched off']],
+    ['out'],
+    'A cold halogen lamp draws about ten times its normal current for a few milliseconds, so the high-side switch must not treat that inrush as a short circuit.'],
+   trx:['Physical layer','Transceivers',
+    'Convert the controller\'s logic signals into the voltages on the wire and back, and protect the ECU from the harness.',
+    [['CAN FD','Drives the differential CANH/CANL pair; SIC transceivers allow higher data rates on longer stubs'],['LIN','Single wire at battery level, up to 20 kbit/s'],['100BASE-T1 PHY','Full-duplex Ethernet over one unshielded twisted pair'],['Wake-up','Can wake a sleeping ECU on bus activity; partial networking wakes only on selected frames']],
+    ['com','net','pwr'],
+    'While the car is parked the ECU is off, but its CAN transceiver still listens. A specific wake-up frame from the gateway turns the power supply back on.'],
+   net:['Outside the ECU','Vehicle network',
+    'The buses that connect this ECU to every other ECU, the central gateway and the OBD diagnostic port.',
+    [['Buses','CAN FD for control, LIN for low-cost sub-nodes, automotive Ethernet for high bandwidth'],['Gateway','Routes and filters messages between domains, and isolates the OBD port'],['More','Chapter 07 covers the protocols in detail']],
+    ['trx'],
+    'A workshop tester on the OBD port reaches this ECU through the gateway, which forwards diagnostic requests onto the right bus.']
+  };
+  const ord=['pwr','sens','inp','mcu','cpu','mem','adc','tim','com','wdg','out','load','trx','net'];
+  const ex=document.getElementById('hw-exp'),host=document.getElementById('dg-ecu');if(!ex||!host)return;
+  let gs=[];const g=k=>gs.find(x=>x.dataset.k===k);
+  function show(k,focus){
+    const d=D[k];if(!d)return;
+    gs.forEach(x=>{x.classList.toggle('hk-on',x.dataset.k===k);x.classList.toggle('hk-nb',d[4].includes(x.dataset.k));x.setAttribute('aria-pressed',x.dataset.k===k?'true':'false')});
+    const i=ord.indexOf(k),pv=ord[i-1],nx=ord[i+1];
+    ex.innerHTML=`<span class="as-tag">${d[0]}</span><h4>${d[1]}</h4><p>${d[2]}</p><dl>${d[3].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}<dt>Connects to</dt><dd>${d[4].map(x=>D[x][1]).join(' · ')} <span class="small muted">(dashed in the diagram)</span></dd></dl><p class="as-ex"><b>Example.</b> ${d[5]}</p><div class="as-nav">${pv?`<button type="button" data-go="${pv}">← ${D[pv][1]}</button>`:'<span></span>'}${nx?`<button type="button" data-go="${nx}">${D[nx][1]} →</button>`:'<span></span>'}</div>`;
+    if(focus&&g(k))g(k).focus({preventScroll:true});
+  }
+  const reveal=()=>{const r=ex.getBoundingClientRect();if(r.top>innerHeight-120)ex.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})};
+  function init(){
+    const svg=host.querySelector('svg');if(!svg)return;
+    svg.setAttribute('role','group');
+    gs=[...svg.querySelectorAll('.hk')];
+    gs.forEach(x=>{x.setAttribute('role','button');x.setAttribute('tabindex','0');x.setAttribute('aria-label',D[x.dataset.k][1]);x.setAttribute('aria-controls','hw-exp')});
+    show('mcu');
+  }
+  host.addEventListener('click',e=>{const x=e.target.closest('.hk');if(x){show(x.dataset.k);reveal()}});
+  host.addEventListener('keydown',e=>{const x=e.target.closest('.hk');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(x.dataset.k);reveal()}});
+  ex.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  })();
+  </script>
 
   <h2>Inside the microcontroller</h2>
   <p>The microcontroller is where the ECU's software meets the physical world through on-chip peripherals. The same handful appears in every automotive MCU, from a small Arm Cortex-M in a seat module to a multicore AURIX in a brake controller.</p>
@@ -2907,15 +3016,16 @@ $$('#ev-mode button').forEach(b=>b.onclick=()=>evSet(b.dataset.m)); evSet('drive
   let s='';
   const w=[['M130 150 H158',1],['M290 150 H318',1],['M550 150 H578',1],['M710 150 H738',1],['M435 46 V58',1],['M435 250 V268',0],['M550 294 H598',0]];
   w.forEach(([d,a])=>s+=P(d,'wire',a?'marker-end="url(#ah)"':''));
-  s+=B(10,120,120,60,'Sensors','switches · inputs');
-  s+=B(160,120,130,60,'Input stage','filter · clamp|ADC scaling');
-  s+=`<rect class="blk acc" x="320" y="60" width="230" height="190" rx="8"/>`+T(435,80,'Microcontroller','t','middle');
-  [['CPU cores','lockstep'],['Flash · RAM','ECC'],['ADC',''],['Timers · PWM',''],['CAN · LIN · Eth',''],['Watchdog · HSM','']].forEach((b,i)=>s+=B(332+(i%2)*106,92+Math.floor(i/2)*50,100,40,b[0],b[1]));
-  s+=B(580,120,130,60,'Output stage','high/low-side|H-bridge');
-  s+=B(740,120,72,60,'Loads','');
-  s+=B(250,6,370,40,'Power supply','12 V → 5 V / 3.3 V · reverse-polarity and load-dump protection');
-  s+=B(320,270,230,48,'Transceivers','CAN FD · LIN · 100BASE-T1 PHY');
-  s+=B(600,270,140,48,'Vehicle network','');
+  const G=(k,o)=>`<g class="hk" data-k="${k}">${o}</g>`;
+  s+=G('sens',B(10,120,120,60,'Sensors','switches · inputs'));
+  s+=G('inp',B(160,120,130,60,'Input stage','filter · clamp|ADC scaling'));
+  s+=G('mcu',`<rect class="blk acc" x="320" y="60" width="230" height="190" rx="8"/>`+T(435,80,'Microcontroller','t','middle'));
+  [['cpu','CPU cores','lockstep'],['mem','Flash · RAM','ECC'],['adc','ADC',''],['tim','Timers · PWM',''],['com','CAN · LIN · Eth',''],['wdg','Watchdog · HSM','']].forEach((b,i)=>s+=G(b[0],B(332+(i%2)*106,92+Math.floor(i/2)*50,100,40,b[1],b[2])));
+  s+=G('out',B(580,120,130,60,'Output stage','high/low-side|H-bridge'));
+  s+=G('load',B(740,120,72,60,'Loads',''));
+  s+=G('pwr',B(250,6,370,40,'Power supply','12 V → 5 V / 3.3 V · reverse-polarity and load-dump protection'));
+  s+=G('trx',B(320,270,230,48,'Transceivers','CAN FD · LIN · 100BASE-T1 PHY'));
+  s+=G('net',B(600,270,140,48,'Vehicle network',''));
   mount('dg-ecu',820,326,s,'Generic ECU hardware architecture');
 })();
 
