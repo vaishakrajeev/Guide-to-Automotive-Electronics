@@ -2241,13 +2241,151 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
 
   <h2>Defence in depth</h2>
   <p>No single control is enough. Each layer assumes the one outside it may already be breached.</p>
-  <div class="layers">
-    <div><b>External interfaces</b><div class="ms"><span>Telematics with TLS and mutual auth</span><span>Signed OTA packages</span><span>Bluetooth/Wi-Fi hardening</span><span>Charging (ISO 15118 PKI)</span></div></div>
-    <div><b>Gateway</b><div class="ms"><span>Message filtering / firewall</span><span>Domain separation</span><span>Diagnostic access control</span><span>Intrusion detection (IDS)</span></div></div>
-    <div><b>In-vehicle network</b><div class="ms"><span>SecOC message authentication</span><span>MACsec on Ethernet</span><span>Freshness values against replay</span></div></div>
-    <div><b>ECU</b><div class="ms"><span>Secure boot</span><span>Secure flashing</span><span>SecurityAccess / Authentication</span><span>Debug port locking (JTAG/DAP)</span><span>Memory protection</span></div></div>
-    <div><b>HSM / root of trust</b><div class="ms"><span>Key storage</span><span>AES-CMAC, RNG</span><span>Signature verification</span><span>Secure counters</span></div></div>
+  <p class="small muted as-hint">Click a layer or any control to see how it works.</p>
+  <div class="layers" id="dd-layers">
+    <div><b data-k="ext">External interfaces</b><div class="ms"><span data-k="tls">Telematics with TLS and mutual auth</span><span data-k="ota">Signed OTA packages</span><span data-k="bt">Bluetooth/Wi-Fi hardening</span><span data-k="v2g">Charging (ISO 15118 PKI)</span></div></div>
+    <div><b data-k="gw">Gateway</b><div class="ms"><span data-k="fw">Message filtering / firewall</span><span data-k="dom">Domain separation</span><span data-k="diag">Diagnostic access control</span><span data-k="ids">Intrusion detection (IDS)</span></div></div>
+    <div><b data-k="net">In-vehicle network</b><div class="ms"><span data-k="secoc">SecOC message authentication</span><span data-k="macsec">MACsec on Ethernet</span><span data-k="fresh">Freshness values against replay</span></div></div>
+    <div><b data-k="ecu">ECU</b><div class="ms"><span data-k="sboot">Secure boot</span><span data-k="sflash">Secure flashing</span><span data-k="sa">SecurityAccess / Authentication</span><span data-k="dbg">Debug port locking (JTAG/DAP)</span><span data-k="mem">Memory protection</span></div></div>
+    <div><b data-k="hsm">HSM / root of trust</b><div class="ms"><span data-k="keys">Key storage</span><span data-k="aes">AES-CMAC, RNG</span><span data-k="sig">Signature verification</span><span data-k="ctr">Secure counters</span></div></div>
   </div>
+  <div class="as-exp" id="dd-exp" aria-live="polite"></div>
+  <style>
+  /* Defence in depth: clickable layers and controls with an explainer */
+  #dd-layers [data-k]{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  #dd-layers > div > b[data-k]{border-radius:4px;padding:2px 4px;margin:-2px -4px}
+  #dd-layers > div > b[data-k]:hover{color:var(--accent)}
+  #dd-layers .ms span[data-k]:hover{border-color:var(--accent);color:var(--accent)}
+  #dd-layers [data-k]:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  #dd-layers .ms span[data-k][aria-pressed="true"],#dd-layers .ms span[data-k][aria-pressed="true"]:hover{border-color:var(--signal);background:var(--signal);color:#fff}
+  #dd-layers > div > b[data-k][aria-pressed="true"]{color:var(--signal)}
+  #dd-layers > div.dd-on{box-shadow:0 0 0 2px var(--signal)}
+  #dd-exp{margin-top:14px}
+  </style>
+  <script>
+  (()=>{
+  /* key: [layer, title, what it is, rows [label, text], example] */
+  const D={
+   ext:['Layer 1 · outermost','External interfaces',
+    'Everything an attacker can reach without touching the car: the cellular link, Bluetooth and Wi-Fi, the charging cable and the update backend. Controls here try to keep attackers out and make sure both ends of every connection are who they claim to be.',
+    [['Assumes','Nothing. This is the first line, facing the whole internet'],['Typical attacks','Remote exploits in the telematics or infotainment software, a fake backend or charger, a tampered update'],['Regulation','UN R155 requires a certified cybersecurity management system; UN R156 does the same for software updates']],
+    'In the well-known 2015 Jeep Cherokee hack, researchers came in over the cellular network through an exposed infotainment service, then moved inwards. Hardened external interfaces would have stopped the first step.'],
+   tls:['External interfaces','Telematics with TLS and mutual authentication',
+    'The telematics unit and the manufacturer\'s backend talk over TLS, and <b>both</b> sides present X.509 certificates. The car proves it is a genuine vehicle, and the backend proves it is the real server.',
+    [['How','TLS 1.2/1.3 handshake with client and server certificates; the car\'s private key stays in the HSM or a secure element'],['Stops','Eavesdropping, man-in-the-middle, a fake server sending commands, a cloned car identity'],['Also needed','Certificate revocation, and checking each remote command (unlock, climate) is authorised']],
+    'A remote-unlock request is accepted only inside a mutually authenticated session with the backend, so a fake cell tower cannot inject one.'],
+   ota:['External interfaces','Signed OTA packages',
+    'Every software update is digitally signed by the manufacturer. The vehicle checks the signature with a trusted public key before installing anything.',
+    [['How','ECDSA or RSA signature over the package and its metadata; verified in the gateway or target ECU, with the root key anchored in the HSM'],['Stops','Installing modified firmware, and rollback to an older version with known bugs (version counters)'],['Framework','Uptane separates a director repository from an image repository so one compromised server is not enough'],['Regulation','UN R156 software update management system']],
+    'An attacker who copies a firmware file and patches the speed limiter cannot install it: the signature no longer matches and the ECU rejects the package.'],
+   bt:['External interfaces','Bluetooth / Wi-Fi hardening',
+    'Short-range radios are reachable by anyone nearby, so the head unit must expose as little as possible and survive malformed traffic.',
+    [['How','Only needed profiles enabled; LE Secure Connections pairing; WPA3 for the hotspot; patched protocol stacks; radio software sandboxed from vehicle functions'],['Stops','Drive-by exploits of the Bluetooth or Wi-Fi stack, unauthorised pairing'],['Key idea','Even if the infotainment is compromised, the gateway keeps it away from chassis buses']],
+    'A Bluetooth stack bug lets an attacker run code on the head unit. Because the stack runs in a sandbox and the gateway firewall blocks infotainment-to-chassis traffic, the attack stops there.'],
+   v2g:['External interfaces','Charging (ISO 15118 PKI)',
+    'With Plug & Charge, the car and the charging station identify each other with certificates so charging and billing start just by plugging in.',
+    [['How','TLS between the car (EVCC) and the charger (SECC); certificates chain to a V2G root; a contract certificate in the car identifies the billing account'],['Stops','A spoofed charger, stolen contract credentials, manipulation of charging parameters'],['Standard','ISO 15118-2 and -20; -20 makes TLS 1.3 mandatory']],
+    'At a public charger the station checks the car\'s contract certificate and bills the right account; a fake certificate fails the chain check.'],
+   gw:['Layer 2','Gateway',
+    'The central gateway sits between the outside-facing ECUs, the OBD port and the vehicle\'s safety domains. It only passes traffic that the design says is allowed.',
+    [['Assumes','An external interface (telematics, infotainment) may already be compromised'],['Goal','Stop a compromised ECU in one domain from reaching powertrain, chassis or ADAS'],['Also','Often hosts the intrusion detection system and coordinates OTA updates']],
+    'After a head-unit compromise, the attacker can send any CAN frame on the infotainment bus, but the gateway forwards none of them to the brake ECU.'],
+   fw:['Gateway','Message filtering / firewall',
+    'The gateway forwards a frame only if its routing table says that ID may go from that source bus to that destination. Everything else is dropped.',
+    [['CAN / CAN FD','Allow-list per CAN ID, direction, length and rate'],['Ethernet','Stateful filtering per IP address, port and SOME/IP service'],['Stops','Forged control frames crossing domains, flooding attacks']],
+    'Frames with the steering-request ID are allowed only from the ADAS domain. The same ID arriving from the infotainment bus is discarded and logged.'],
+   dom:['Gateway','Domain separation',
+    'Functions are grouped into domains (powertrain, chassis, body, ADAS, infotainment), each with its own bus or VLAN, and the only path between them is the gateway.',
+    [['How','Separate physical buses or Ethernet VLANs; least-privilege routing between them'],['Stops','Lateral movement: a breach in one domain does not give access to all ECUs'],['Trend','Zonal architectures keep the separation logically, in central computers and switches']],
+    'The OBD port and infotainment sit on their own buses. Exposed CAN wiring in a headlamp reaches only body ECUs, not the engine or brakes.'],
+   diag:['Gateway','Diagnostic access control',
+    'Diagnostics can reprogram ECUs, so the gateway decides which diagnostic requests from the OBD port or DoIP are forwarded, and when.',
+    [['How','Read-only services allowed; writing, routines and flashing only after tester authentication (0x29) and in safe conditions such as standstill'],['Stops','Unauthorised reprogramming, immobiliser or odometer manipulation through the OBD port'],['In practice','Some manufacturers require the workshop tester to log in online before write services are allowed']],
+    'A cheap OBD dongle can read fault codes, but its request to start a programming session while driving is blocked by the gateway.'],
+   ids:['Gateway','Intrusion detection (IDS)',
+    'Monitors network traffic for signs of attack and reports them. It detects rather than prevents, so the manufacturer can spot an attack across the fleet and respond.',
+    [['Checks','Cyclic messages arriving too early or too often, unknown IDs, wrong lengths, diagnostic sessions while driving, failed SecOC checks'],['AUTOSAR','IdsM collects security events in ECUs; the IdsR reports them to the backend'],['Regulation','UN R155 requires detecting and responding to attacks on the fleet']],
+    'An injected frame arrives between two genuine ones of a 10 ms message. The timing anomaly raises a security event that is sent to the manufacturer\'s security operations centre.'],
+   net:['Layer 3','In-vehicle network',
+    'Protects the messages themselves, so a receiver can tell a genuine message from a forged or replayed one even if an attacker has access to the bus.',
+    [['Assumes','An attacker can put frames on the bus (wire tap, compromised ECU, bypassed gateway)'],['Goal','Integrity and authenticity of safety-relevant messages; confidentiality where needed'],['Cost','Extra bytes per message, key management and CPU or HSM time']],
+    'An attacker splices into the CAN wiring behind the bumper and sends an unlock frame. Without a valid MAC the door module ignores it.'],
+   secoc:['In-vehicle network','SecOC message authentication',
+    'AUTOSAR Secure Onboard Communication adds a message authentication code (MAC) to each protected PDU. The receiver recomputes it with the shared key and rejects the message if it does not match.',
+    [['How','AES-128-CMAC over data ID, payload and freshness value; MAC truncated (often 24–64 bits) to fit the frame'],['Protects','Integrity and authenticity, not confidentiality: the data is still readable'],['Keys','Symmetric keys shared by the sender and receivers of a message group, held in the HSM']],
+    'A CAN FD torque request carries 8 data bytes, 1 byte of truncated freshness and a 3-byte truncated MAC. A forged frame without the key cannot produce the right MAC.'],
+   macsec:['In-vehicle network','MACsec on Ethernet',
+    'IEEE 802.1AE secures Ethernet at the link layer: every frame gets a security tag and an integrity check value, and can be encrypted.',
+    [['How','AES-GCM (128 or 256 bit) per frame; keys agreed with MKA (IEEE 802.1X)'],['Scope','Hop by hop, between a switch port and an ECU; covers every protocol above it (IP, SOME/IP, AVB)'],['Stops','Injection, tampering and eavesdropping on the Ethernet links']],
+    'Camera streams to the ADAS controller are integrity-protected frame by frame, so a device tapped into the cable cannot inject fake images.'],
+   fresh:['In-vehicle network','Freshness values against replay',
+    'A MAC alone does not stop an attacker from recording a genuine message and sending it again later. A freshness value (counter or timestamp) inside the MAC makes every message unique.',
+    [['How','Sender increments a counter; the receiver accepts only values newer than the last one it saw'],['Truncation','Only the low bits travel in the frame; both sides keep the full counter'],['AUTOSAR','The Freshness Value Manager keeps counters in sync across resets']],
+    'A recorded valid "unlock" frame is replayed a day later. Its counter is older than the door module\'s last value, so it is rejected.'],
+   ecu:['Layer 4','ECU',
+    'Protects the ECU\'s own software and data, so that even an attacker who can talk to it, or holds the hardware, cannot change its behaviour or steal its secrets.',
+    [['Assumes','An attacker can reach the ECU over the network or has it on a workbench'],['Goal','Only genuine software runs; protected services only for authorised testers; secrets cannot be read out'],['Depends on','The HSM for keys and cryptography']],
+    'A stolen engine ECU on a bench: secure boot, locked debug ports and HSM key storage stop the attacker from installing a tuned map or extracting keys.'],
+   sboot:['ECU','Secure boot',
+    'At every start-up the code that runs first checks that the next stage is genuine before handing over control, forming a chain of trust back to code that cannot be changed.',
+    [['How','Boot ROM or HSM verifies a signature or CMAC of the bootloader, which verifies the application'],['On failure','Stay in the bootloader or run a safe fallback; never start the unverified code'],['Variant','Some HSMs check the application in parallel with start-up and block keys if it fails (authenticated boot)']],
+    'Malware written into flash through a bug survives a power cycle on an unprotected ECU. With secure boot the modified image fails verification and does not start.'],
+   sflash:['ECU','Secure flashing',
+    'Reprogramming over UDS only accepts software that is authentic and newer, and the tester must be authorised to start it.',
+    [['Sequence','0x10 02 programming session → 0x27/0x29 → 0x34 RequestDownload → 0x36 TransferData → 0x37 → 0x31 check routine'],['Check','Signature over the whole image is verified before the new software is marked valid'],['Rollback','Version counter in the HSM refuses older software']],
+    'A downloaded image with one byte changed transfers fine, but the 0x31 check-memory routine fails the signature and the ECU stays in the bootloader.'],
+   sa:['ECU','SecurityAccess (0x27) / Authentication (0x29)',
+    'Diagnostic services that change the ECU are locked until the tester proves it is allowed to use them.',
+    [['0x27','Seed and key: the ECU sends a random seed, the tester returns a key computed with a secret algorithm. Weak if the algorithm leaks, because it is shared by every ECU of that type'],['0x29','Certificate-based (ISO 14229-1:2020): the tester presents a certificate and proves it holds the private key; roles decide what it may do'],['Brute force','Failed attempts are counted and trigger a delay']],
+    'In a typical setup the workshop tester signs in to the manufacturer\'s backend, gets a short-lived certificate, and uses 0x29 to unlock flashing on that one car.'],
+   dbg:['ECU','Debug port locking (JTAG/DAP)',
+    'The debug interface gives full access to memory and the CPU. Left open on a production ECU, it lets an attacker read firmware and keys or change code.',
+    [['How','Disabled by fuses or locked with a password or challenge-response that only the manufacturer can answer'],['Stops','Firmware extraction, key theft, live memory patching on the bench'],['Care','Field-return analysis still needs a controlled, per-device unlock']],
+    'An attacker solders onto the JTAG pads of a gateway board. The debug port answers only with a locked status, and no firmware can be read.'],
+   mem:['ECU','Memory protection',
+    'Hardware separates software parts from each other and limits what each may read, write or execute.',
+    [['MPU','AUTOSAR OS-Applications get their own memory regions; a fault in one cannot corrupt another'],['Execute rules','Data and stack regions are not executable, which blocks simple code injection'],['Flash','Read-out protection stops the firmware being dumped through the bootloader or debug port']],
+    'A buffer overflow in a diagnostic handler tries to write into the brake-control task\'s data. The MPU raises an exception instead.'],
+   hsm:['Layer 5 · innermost','HSM / root of trust',
+    'A separate, protected processor inside the microcontroller with its own memory. It holds the keys and does the cryptography, so a compromise of the main application cannot extract secrets.',
+    [['Assumes','Even the main CPU\'s software may be compromised'],['Contains','Private core and RAM, key store, AES and hash accelerators, true random number generator, secure counters'],['Specifications','SHE (Secure Hardware Extension) and EVITA light/medium/full']],
+    'Malware running on the main core can ask the HSM to compute a MAC, but it can never read the SecOC key itself, and the HSM can refuse keys after a failed secure boot.'],
+   keys:['HSM / root of trust','Key storage',
+    'Keys live in HSM-private memory that the main CPU cannot read. Software refers to a key only by its slot number.',
+    [['How','Key slots with usage flags (MAC only, encrypt only, boot only); keys never leave in plain text'],['Updating','Protected key-update protocol, e.g. SHE M1–M5 messages proving knowledge of an authorising key'],['Stops','Key theft by malware or memory dumps']],
+    'At the end of the production line each ECU receives unique keys through the update protocol; even the line tester never sees them in plain text.'],
+   aes:['HSM / root of trust','AES-CMAC, RNG',
+    'Hardware accelerators make cryptography fast enough for real-time buses, and a true random number generator supplies unpredictable numbers.',
+    [['AES-CMAC','Computes and checks SecOC MACs for hundreds of messages per second'],['RNG','True RNG seeds a deterministic generator for nonces, 0x27 seeds and session keys'],['Why it matters','A predictable seed lets an attacker pre-compute the 0x27 key']],
+    'If an ECU took its 0x27 seed from a timer, an attacker could restart it at the right moment, get a seed seen before and replay the known key. A TRNG seed is never repeated in a useful way.'],
+   sig:['HSM / root of trust','Signature verification',
+    'Checks asymmetric signatures (RSA or ECDSA with SHA-256) on software, certificates and OTA packages.',
+    [['Why asymmetric','The ECU stores only the public key, so nothing secret is lost if it is extracted'],['Used by','Secure boot, secure flashing, OTA, 0x29 certificates, ISO 15118'],['Trust anchor','The root public key is stored in protected, non-changeable memory']],
+    'During secure flashing the HSM verifies the ECDSA signature of a 4 MB image in a fraction of a second, independent of the application software.'],
+   ctr:['HSM / root of trust','Secure counters',
+    'Monotonic counters that only go up and cannot be reset by software, even across power cycles.',
+    [['Anti-rollback','Store the minimum allowed software version'],['Freshness','Back the SecOC freshness values so replay protection survives resets'],['Stops','Downgrading to vulnerable firmware, replaying old messages after a reset']],
+    'After a security fix ships as version 7, the counter is raised to 7. A later attempt to flash version 6 is refused.']
+  };
+  const host=document.getElementById('dd-layers'),ex=document.getElementById('dd-exp');if(!host||!ex)return;
+  const els=[...host.querySelectorAll('[data-k]')],ord=els.map(e=>e.dataset.k);
+  els.forEach(e=>{e.setAttribute('role','button');e.tabIndex=0;e.setAttribute('aria-pressed','false');e.setAttribute('aria-controls','dd-exp')});
+  function show(k,focus){
+    const d=D[k];if(!d)return;
+    els.forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===k?'true':'false'));
+    const el=host.querySelector(`[data-k="${k}"]`);
+    host.querySelectorAll(':scope > div').forEach(r=>r.classList.toggle('dd-on',r.contains(el)));
+    const i=ord.indexOf(k),pv=ord[i-1],nx=ord[i+1];
+    ex.innerHTML=`<span class="as-tag">${d[0]}</span><h4>${d[1]}</h4><p>${d[2]}</p><dl>${d[3].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><p class="as-ex"><b>Example.</b> ${d[4]}</p><div class="as-nav">${pv?`<button type="button" data-go="${pv}">← ${D[pv][1]}</button>`:'<span></span>'}${nx?`<button type="button" data-go="${nx}">${D[nx][1]} →</button>`:'<span></span>'}</div>`;
+    if(focus)el.focus({preventScroll:true});
+  }
+  const reveal=()=>{const r=ex.getBoundingClientRect();if(r.top>innerHeight-120)ex.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})};
+  host.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(t){show(t.dataset.k);reveal()}});
+  host.addEventListener('keydown',e=>{const t=e.target.closest('[data-k]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(t.dataset.k);reveal()}});
+  ex.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  show('ext');
+  })();
+  </script>
 
   <h2>TARA: threat analysis and risk assessment</h2>
   <ol class="flowlist">
