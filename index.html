@@ -214,6 +214,16 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
 .meta b{color:var(--ink)}
 
 /* AUTOSAR stack */
+.rf-main{border-left:4px solid var(--accent);background:var(--sheet);border-radius:8px;padding:12px 16px;margin:8px 0 18px}
+.rf-main p{margin:0 0 6px}
+.rf-ch{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px;padding:12px 0;border-top:1px solid var(--rule)}
+.rf-ch h3{margin:0;font-size:17px}
+.rf-n{font:600 12px var(--f-mono);color:var(--accent);margin-right:10px}
+.rf-go{font:500 12px var(--f-mono);text-decoration:none;white-space:nowrap}
+.rf-ch ul{grid-column:1/-1;margin:4px 0 0;padding-left:20px}
+.rf-ch li,.rf-std li{margin:3px 0;line-height:1.5}
+.rf-std{padding-left:20px;margin:6px 0 16px}
+.rf-std b{font-weight:600;margin-right:4px}
 .ecu-more{margin-top:18px;padding-top:14px;border-top:1px dashed var(--rule)}
 .ecu-more h4{margin:0 0 6px;font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
 .ecu-more p{margin:0 0 14px}
@@ -437,6 +447,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
       <a href="#glossary"><span class="n">13</span>Glossary</a>
       <a href="#about"><span class="n">14</span>About me</a>
       <a href="#news"><span class="n">15</span>Latest news</a>
+<a href="#references"><span class="n">16</span>References</a>
     </nav>
     <div class="foot">For students and working engineers.<br>Revised Nov 2026.<br>Companion: <a href="https://vaishakrajeev.github.io/Guide-to-Cryptography-and-Network-Security/" target="_blank" rel="noopener" style="color:inherit">Guide to Cryptography &amp; Network Security</a></div>
   </aside>
@@ -470,6 +481,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <a href="#adas"><span class="n">CHAPTER 12</span><span class="tt">ADAS &amp; automated driving</span><span class="d">SAE levels, the sense-to-actuate pipeline, sensor coverage, FMCW radar, fusion, AEB time to collision, SOTIF and the 2026 rules.</span><span class="tags"><span>AEB simulator</span><span>Radar chirp</span><span>Sensor coverage</span></span></a>
     <a href="#glossary"><span class="n">CHAPTER 13</span><span class="tt">Glossary</span><span class="d">176 industry terms and acronyms, each with a plain definition and a link to the chapter that explains it.</span><span class="tags"><span>searchable</span><span>A–Z</span></span></a>
     <a href="#news" style="--c:#e67700"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1"/><path d="M7.5 8.5h6M7.5 12h6M7.5 15.5h4"/></svg></span><span class="n">LATEST NEWS</span><span class="tt">Latest trends</span><span class="d">A daily summary of what is moving in automotive electronics, grouped by trend, with a link to every source.</span><span class="tags"><span>updated daily</span><span>source links</span></span></a>
+<a href="#references" style="--c:#495057"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg></span><span class="n">CHAPTER 16</span><span class="tt">References</span><span class="d">The book, course material, standards and regulations behind every chapter, in one list.</span><span class="tags"><span>sources</span><span>standards</span></span></a>
     <a href="#about" style="--c:#0ca678"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg></span><span class="n">ABOUT</span><span class="tt">About me</span><span class="d">Vaishak Rajeev: student intern at BGSW, Bengaluru, with 3.5 years in automotive electronics validation and test automation.</span><span class="tags"><span>Experience</span><span>Projects</span></span></a>
   </div>
   <h2>How to use this guide</h2>
@@ -488,7 +500,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p class="eyebrow">Chapter 01</p>
   <h1>IC engine vehicles</h1>
   <p class="lede">An internal combustion engine turns the chemical energy in fuel into crankshaft torque. The electronics decide how much air and fuel enter each cylinder, when the spark fires, and how the exhaust is cleaned.</p>
-  <p class="ref">Reference: Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 13–31 (Motronic, EDC) and pp. 310–353 (engine sensors). Updated for 2026.</p>
 
   <h2>The four-stroke cycle</h2>
   <p>One complete cycle takes two crankshaft revolutions (720°). Each cylinder fires once per cycle, so a four-cylinder engine fires every 180° of crank rotation.</p>
@@ -783,7 +794,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p class="eyebrow">Chapter 02</p>
   <h1>Electric vehicles</h1>
   <p class="lede">An EV replaces the engine, fuel system and most of the gearbox with a high-voltage battery, an inverter and an electric motor. The electronics now manage energy in both directions: out of the battery to drive, and back into it during braking and charging.</p>
-  <p class="ref">Reference: Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 360–383 (electrical machines, hybrid drives). BEV, 800 V and charging-standard content is newer than the book.</p>
 
   <div class="tbl"><table>
     <thead><tr><th>Type</th><th>Energy source</th><th>Electric drive</th><th>Plug-in</th></tr></thead>
@@ -945,7 +955,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p class="eyebrow">Chapter 03</p>
   <h1>Electronic control units</h1>
   <p class="lede">A modern car carries anywhere from 30 to over 100 ECUs. Each one is a small embedded computer that reads inputs, runs control software and drives outputs, and they are grouped into functional domains.</p>
-  <p class="ref">Reference: Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 152–207 (system architecture, mechatronics, electronic components, control units). AUTOSAR and zonal content is newer than the book.</p>
 
   <h2>ECU explorer</h2>
   <figure class="fig">
@@ -1316,7 +1325,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p class="eyebrow">Chapter 04</p>
   <h1>Sensors &amp; actuators</h1>
   <p class="lede">Sensors turn a physical quantity (speed, pressure, oxygen content, yaw rate) into an electrical signal the ECU can use. Actuators do the reverse: they turn the ECU's output into force, motion, flow or heat. Every control function in the car is a loop between the two.</p>
-  <p class="ref">Reference: Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 208–359 (sensor basics, measuring principles, sensor types, actuators). Diagrams redrawn; updated for 2026.</p>
 
   <h2>Where the intelligence sits</h2>
   <p>A sensor's raw element produces a tiny, nonlinear, temperature-dependent signal. Somewhere between the element and the ECU's software it has to be amplified, linearised, digitised and checked. The <b>integration level</b> says how much of that work happens inside the sensor housing. The more that moves into the sensor, the more robust the signal on the wire, and the less the ECU has to know about the physics.</p>
@@ -1400,7 +1408,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p class="eyebrow">Chapter 05</p>
   <h1>Vehicle electrical system</h1>
   <p class="lede">Every ECU, lamp and motor in the car runs from the low-voltage network: a battery, a generator to refill it, a starter, the wiring between them and the logic that keeps the energy balance positive. In an EV the alternator and starter disappear, but the 12 V (or 48 V) network stays.</p>
-  <p class="ref">Reference: Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 384–485 (vehicle electrical systems, starter batteries, alternators, starting systems) and pp. 521–523 (terminal designations). Diagrams redrawn; updated for 2026.</p>
 
   <h2>Charge balance: alternator vs consumers</h2>
   <p>An alternator delivers nothing below its <b>0-ampere speed</b> (about 1,000 alternator rpm), then its current rises steeply and flattens towards a maximum. Because it turns 2.5 to 3 times faster than the crankshaft, idle is the critical point: in city traffic the engine spends much of its time there, and if the consumers draw more than the alternator delivers at idle, the battery drains.</p>
@@ -1495,7 +1502,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p class="eyebrow">Chapter 06</p>
   <h1>Chassis &amp; safety systems</h1>
   <p class="lede">Chassis systems decide how much of the available tyre grip turns into braking, traction and cornering force. Safety systems protect the occupants when grip runs out. Almost all of them share the same building blocks: four wheel-speed sensors, a yaw-rate and acceleration cluster, a hydraulic modulator and a fast control loop.</p>
-  <p class="ref">Sources: author's M.Tech course material (Automotive Systems: ABS, TCS, ESP, ACC, ADAS, occupant safety, x-by-wire) and Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 46–69, checked against current regulations. Wheel alignment from the author's M.Tech course notes (Suspension Systems) and Hillier, <i>Fundamentals of Motor Vehicle Technology</i>, Book 1, 5th ed. Diagrams redrawn.</p>
 
   <h2>Tyre grip and brake slip</h2>
   <p>A braked wheel turns slightly slower than the car moves. <b>Brake slip</b> λ = (v<sub>vehicle</sub> − v<sub>wheel</sub>) ÷ v<sub>vehicle</sub>: 0 % is a free-rolling wheel, 100 % a locked one. Braking force rises with slip up to a peak, usually between about 8 % and 30 %, then falls. A locked wheel also loses almost all of its <b>side force</b>, which is why a car with locked front wheels cannot be steered.</p>
@@ -1630,7 +1636,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p class="eyebrow">Chapter 07</p>
   <h1>Networks &amp; diagnostics</h1>
   <p class="lede">ECUs exchange thousands of signals every second. Each in-vehicle network is chosen by cost, bandwidth and timing guarantee, and a central gateway connects the domains and controls what may cross between them.</p>
-  <p class="ref">Reference: Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 70–151 (networking basics, CAN, LIN, MOST, Bluetooth, FlexRay, diagnosis interfaces). CAN FD/XL, automotive Ethernet and DoIP are newer than the book. CAN FD error handling and bit timing follow Bosch iCC papers (Mutter 2013; Mutter &amp; Hartwich 2015) and ISO 11898-1:2024.</p>
 
   <figure class="fig">
     <div class="fig-h"><span class="cap"><b>Fig. 7.1</b> · Domain network architecture with central gateway</span></div>
@@ -1807,8 +1812,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
       <tr><td>OC, occurrence count</td><td>7</td><td>How many times the fault has gone from inactive to active (127 = not available)</td></tr>
       <tr><td>CM, conversion method</td><td>1</td><td>0 for the current SPN byte order; 1 marks old (pre-1996) layouts</td></tr>
     </tbody></table></div>
-  <p class="ref">Sources: SAE J1939-21 (data link), J1939-71 / Digital Annex (parameters), J1939-73 (diagnostics) and J1939-81 (network management). Example frames use standard PGN and SPN definitions; the decoder covers a small sample of the dictionary.</p>
-  <p class="ref">Further reading: <a href="https://www.vector.com/en/industries/automotive/magazine/sae-j1939/" target="_blank" rel="noopener">SAE J1939 Know-how | Vector</a></p>
 
   <h2>Electromagnetic compatibility: which test is which</h2>
   <p>Every ECU must neither disturb the car's own radios (emissions) nor be disturbed by phones, transmitters and its neighbours (immunity). Emissions and immunity are covered by different standard families, which are easy to confuse.</p>
@@ -1912,8 +1915,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
       <tr><td><b>In series vehicles</b></td><td>Removed or permanently locked</td><td>Always present</td></tr>
     </tbody></table></div>
   <p>Because XCP reads and writes ECU memory by address, it is a powerful development tool and a serious attack surface if it is left reachable in a production car. See <a href="#xcp-security">XCP in production, Chapter 10</a>.</p>
-  <p class="ref">Sources: ASAM MCD-1 XCP V1.5.0 (2017) and MCD-2 MC (A2L) standard pages; command codes, PIDs and error codes cross-checked against open-source XCP stacks (OpenBLT, pyxcp).</p>
-  <p class="ref">Further reading: <a href="https://cdn.vector.com/cms/content/application-areas/ecu-calibration/xcp/XCP_ReferenceBook_V3.0_EN.pdf" target="_blank" rel="noopener">XCP: The Standard Protocol for ECU Development (Vector reference book, PDF)</a></p>
 
   <div class="revise"><h2>Revise in 60 seconds</h2><ol>
     <li>LIN cheap and slow; CAN robust multi-master; CAN FD 64 B; Ethernet for bandwidth.</li>
@@ -1935,7 +1936,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p class="eyebrow">Chapter 08</p>
   <h1>Software-defined vehicle</h1>
   <p class="lede">In a software-defined vehicle (SDV), features are added and improved through software over the car's life rather than being frozen at the start of production. That needs three changes underneath: fewer, more powerful computers; communication based on services instead of fixed signals; and a hardware abstraction so applications no longer depend on which ECU owns which wire.</p>
-  <p class="ref">Sources: author's M.Tech course material (SDV, SOME/IP, AUTOSAR folders), checked against AUTOSAR PRS SOME/IP and SOME/IP-SD (R24-11), COVESA VSS and vendor zonal-architecture white papers. Several statements in the course slides were corrected; see the project's verification record.</p>
 
   <h2>E/E architecture: from boxes to zones</h2>
   <figure class="fig">
@@ -2136,7 +2136,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p class="eyebrow">Chapter 09</p>
   <h1>Development process</h1>
   <p class="lede">Automotive software must be shown to be correct, not just tested until it seems to work. The V-model pairs every design step on the left with a verification step on the right, Automotive SPICE measures how well that process is run, and ISO 26262 sets how rigorous it must be for safety.</p>
-  <p class="ref">Reference: Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 162–167 (mechatronic development methods). V-model, ASPICE and ISO 26262 content follows the current standards; the book predates ISO 26262 (first published 2011).</p>
 
   <h2>The V-model</h2>
   <figure class="fig">
@@ -2211,7 +2210,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p class="eyebrow">Chapter 10</p>
   <h1>Cybersecurity</h1>
   <p class="lede">A connected car exposes cellular, Wi-Fi, Bluetooth, charging and diagnostic interfaces. Safety asks "what if it fails?"; security asks "what if someone makes it fail on purpose?" Both now apply to every new vehicle.</p>
-  <p class="ref">Not covered in the 2007 Bosch reference. Based on ISO/SAE 21434:2021 and UN Regulations 155 and 156.</p>
   <p class="ref" style="border-left-color:#4263eb"><b>Go deeper into the cryptography:</b> the companion <a href="https://vaishakrajeev.github.io/Guide-to-Cryptography-and-Network-Security/" target="_blank" rel="noopener">Guide to Cryptography &amp; Network Security</a> explains every algorithm this chapter relies on, with simulators: <a href="https://vaishakrajeev.github.io/Guide-to-Cryptography-and-Network-Security/#aes" target="_blank" rel="noopener">AES round by round</a>, <a href="https://vaishakrajeev.github.io/Guide-to-Cryptography-and-Network-Security/#hash" target="_blank" rel="noopener">hashes and CMAC</a>, <a href="https://vaishakrajeev.github.io/Guide-to-Cryptography-and-Network-Security/#pubkey" target="_blank" rel="noopener">RSA and elliptic curves</a>, <a href="https://vaishakrajeev.github.io/Guide-to-Cryptography-and-Network-Security/#sign" target="_blank" rel="noopener">signatures and certificates</a>, <a href="https://vaishakrajeev.github.io/Guide-to-Cryptography-and-Network-Security/#protocols" target="_blank" rel="noopener">TLS 1.3</a> and <a href="https://vaishakrajeev.github.io/Guide-to-Cryptography-and-Network-Security/#future" target="_blank" rel="noopener">post-quantum cryptography</a>, plus a <a href="https://vaishakrajeev.github.io/Guide-to-Cryptography-and-Network-Security/#vehicle-algorithms" target="_blank" rel="noopener">map of where each algorithm is used in a vehicle</a>. Crypto terms in the glossary pop-ups also link to the matching section.</p>
 
   <div class="tbl"><table>
@@ -3167,7 +3165,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <li>ISO 26262 covers faults; SOTIF (ISO 21448) covers performance limits of a fault-free system.</li>
     <li>2026 rules: UN R152 (AEB), R171 (L2 DCAS), R157 (L3 ALKS); EU GSR phase from July 2026; India's car AEB draft aims at 2030.</li>
   </ol></div>
-  <p class="ref">Sources: SAE J3016; ISO 21448; UNECE R152, R157 and R171 documents via globalautoregs.com; European Commission and Euro NCAP press releases; MoRTH draft notifications as reported by Autocar India, DriveSpark and Motor India; Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., 2007, for the 2007 baseline.</p>
 </section>
 
 <section class="view" id="glossary" hidden>
@@ -3240,6 +3237,44 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <tr><td><b>M.Tech, Automotive Electronics</b></td><td>Amrita Vishwa Vidyapeetham, Coimbatore</td><td>2025 – 2027</td></tr>
     <tr><td><b>B.Tech, Electrical and Electronics Engineering</b></td><td>TKM College of Engineering, Kollam</td><td>2017 – 2021</td></tr>
   </tbody></table></div>
+</section>
+<section class="view" id="references" hidden>
+  <p class="eyebrow">Chapter 16</p>
+  <h1>References</h1>
+  <p class="lede">The sources behind every chapter, in one place. The guide is built on the Bosch handbook for the fundamentals, checked against current standards, and extended with newer technology the book predates.</p>
+  <h2>Primary reference</h2>
+  <div class="rf-main"><p>Robert Bosch GmbH (ed.), <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., 2007.</p><p class="small muted">Used mainly for its diagrams, which are redrawn here, and its explanations of fundamentals. Content newer than 2007 is marked in the chapter sources below.</p></div>
+  <h2>Sources by chapter</h2>
+  <p class="small muted">Chapters 11 and 13–15 (calculators, glossary, about, latest news) have no separate sources; the news chapter links to each original article.</p>
+  <div class="rf-ch"><h3 id="ref-ice"><span class="rf-n">01</span>IC engine vehicles</h3><a class="rf-go" href="#ice">Open chapter →</a><ul><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 13–31 (Motronic, EDC) and pp. 310–353 (engine sensors). Content updated for 2026.</li></ul></div>
+  <div class="rf-ch"><h3 id="ref-ev"><span class="rf-n">02</span>Electric vehicles</h3><a class="rf-go" href="#ev">Open chapter →</a><ul><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 360–383 (electrical machines, hybrid drives).</li><li>BEV, 800 V and charging-standard content is newer than the book: IEC 61851, ISO 15118, UN R100.</li></ul></div>
+  <div class="rf-ch"><h3 id="ref-ecus"><span class="rf-n">03</span>Electronic control units</h3><a class="rf-go" href="#ecus">Open chapter →</a><ul><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 152–207 (system architecture, mechatronics, electronic components, control units).</li><li>AUTOSAR and zonal-architecture content is newer than the book.</li></ul></div>
+  <div class="rf-ch"><h3 id="ref-sensors"><span class="rf-n">04</span>Sensors &amp; actuators</h3><a class="rf-go" href="#sensors">Open chapter →</a><ul><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 208–359 (sensor basics, measuring principles, sensor types, actuators). Diagrams redrawn; updated for 2026.</li></ul></div>
+  <div class="rf-ch"><h3 id="ref-power"><span class="rf-n">05</span>Vehicle electrical system</h3><a class="rf-go" href="#power">Open chapter →</a><ul><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 384–485 (vehicle electrical systems, starter batteries, alternators, starting systems) and pp. 521–523 (terminal designations). Diagrams redrawn; updated for 2026.</li></ul></div>
+  <div class="rf-ch"><h3 id="ref-chassis"><span class="rf-n">06</span>Chassis &amp; safety</h3><a class="rf-go" href="#chassis">Open chapter →</a><ul><li>Author's M.Tech course material (Automotive Systems: ABS, TCS, ESP, ACC, ADAS, occupant safety, x-by-wire), checked against current regulations.</li><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 46–69.</li><li>Wheel alignment: author's M.Tech course notes (Suspension Systems) and Hillier, <i>Fundamentals of Motor Vehicle Technology</i>, Book 1, 5th ed. Diagrams redrawn.</li></ul></div>
+  <div class="rf-ch"><h3 id="ref-networks"><span class="rf-n">07</span>Networks &amp; diagnostics</h3><a class="rf-go" href="#networks">Open chapter →</a><ul><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 70–151 (networking basics, CAN, LIN, MOST, Bluetooth, FlexRay, diagnosis interfaces). CAN FD/XL, automotive Ethernet and DoIP are newer than the book.</li><li>CAN FD error handling and bit timing: Bosch iCC papers (Mutter 2013; Mutter &amp; Hartwich 2015) and ISO 11898-1:2024.</li><li>SAE J1939: J1939-21 (data link), J1939-71 and the Digital Annex (parameters), J1939-73 (diagnostics) and J1939-81 (network management). Example frames use standard PGN and SPN definitions; the decoder covers a small sample of the dictionary.</li><li>XCP: ASAM MCD-1 XCP V1.5.0 (2017) and ASAM MCD-2 MC (A2L) standard pages; command codes, PIDs and error codes cross-checked against open-source XCP stacks (OpenBLT, pyxcp).</li></ul></div>
+  <div class="rf-ch"><h3 id="ref-sdv"><span class="rf-n">08</span>Software-defined vehicle</h3><a class="rf-go" href="#sdv">Open chapter →</a><ul><li>Author's M.Tech course material (SDV, SOME/IP, AUTOSAR), checked against AUTOSAR PRS SOME/IP and SOME/IP-SD (R24-11), COVESA VSS and vendor zonal-architecture white papers. Several statements in the course slides were corrected; see the project's verification record.</li></ul></div>
+  <div class="rf-ch"><h3 id="ref-process"><span class="rf-n">09</span>Development process</h3><a class="rf-go" href="#process">Open chapter →</a><ul><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 162–167 (mechatronic development methods).</li><li>V-model, Automotive SPICE and ISO 26262 content follows the current standards; the book predates ISO 26262 (first published 2011).</li></ul></div>
+  <div class="rf-ch"><h3 id="ref-security"><span class="rf-n">10</span>Cybersecurity</h3><a class="rf-go" href="#security">Open chapter →</a><ul><li>Not covered in the 2007 Bosch reference.</li><li>ISO/SAE 21434:2021 and UN Regulations 155 and 156.</li><li>Diagnostic authentication: ISO 14229-1:2020 (services 0x27 and 0x29). Certificates: RFC 5280 (X.509 profile) and RFC 6960 (OCSP).</li><li>On-board protection: AUTOSAR SecOC and IdsM; IEEE 802.1AE (MACsec).</li></ul></div>
+  <div class="rf-ch"><h3 id="ref-adas"><span class="rf-n">12</span>ADAS &amp; automated driving</h3><a class="rf-go" href="#adas">Open chapter →</a><ul><li>SAE J3016; ISO 21448.</li><li>UNECE R152, R157 and R171 documents via globalautoregs.com.</li><li>European Commission and Euro NCAP press releases.</li><li>MoRTH draft notifications as reported by Autocar India, DriveSpark and Motor India.</li><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., 2007, for the 2007 baseline.</li></ul></div>
+  <h2>Standards and regulations cited</h2>
+  <p class="small muted">Standards are referred to by number and topic; the guide summarises them and does not reproduce their text.</p>
+  <h3>Networks and diagnostics</h3>
+  <ul class="rf-std"><li><b>ISO 11898-1:2024</b> CAN data link layer (classic CAN, CAN FD, CAN XL)</li><li><b>ISO 15765-2</b> Transport protocol for diagnostics on CAN (ISO-TP); ISO 15765-4 for emissions-related systems</li><li><b>ISO 14229-1:2020</b> Unified diagnostic services (UDS)</li><li><b>ISO 13400</b> Diagnostic communication over IP (DoIP)</li><li><b>ISO 17978</b> Service-oriented vehicle diagnostics (SOVD)</li><li><b>SAE J1962 · J1979-2 · J2012 · ISO 15031-6</b> OBD connector, OBD on UDS, and trouble-code definitions</li><li><b>SAE J1850</b> Class B data communication (legacy OBD)</li><li><b>SAE J1939 · ISO 11783</b> Heavy-vehicle and agricultural (ISOBUS) networks</li><li><b>SAE J2716</b> SENT single-edge nibble transmission for sensors</li><li><b>ASAM MCD-1 XCP · MCD-2 MC</b> Calibration protocol and A2L description files</li><li><b>IEEE 802.1Q · 802.1AS · 802.1AE · 802.1X</b> VLANs, time synchronisation (gPTP), MACsec and port-based authentication</li><li><b>AUTOSAR PRS SOME/IP, SOME/IP-SD (R24-11)</b> Service-oriented communication and service discovery</li></ul>
+  <h3>Electrical system and EMC</h3>
+  <ul class="rf-std"><li><b>ISO 16750-2</b> Electrical loads and supply disturbances for vehicle equipment</li><li><b>ISO 7637</b> Conducted electrical transients</li><li><b>ISO 10605</b> Electrostatic discharge</li><li><b>ISO 11451 · ISO 11452</b> Vehicle and component immunity to radiated disturbances</li><li><b>IEC 61967 · IEC 62132</b> Emission and immunity of integrated circuits</li><li><b>UN R10</b> Electromagnetic compatibility for type approval</li></ul>
+  <h3>Electric vehicles and charging</h3>
+  <ul class="rf-std"><li><b>IEC 61851</b> Conductive charging system</li><li><b>ISO 15118 (-2, -20)</b> Vehicle-to-grid communication and Plug &amp; Charge</li><li><b>UN R100 · UN R136</b> Electrical safety of electric vehicles (cars and two-wheelers)</li><li><b>UN R134</b> Hydrogen and fuel-cell vehicles</li></ul>
+  <h3>Safety, process and automated driving</h3>
+  <ul class="rf-std"><li><b>ISO 26262</b> Functional safety of road vehicles</li><li><b>ISO 21448</b> Safety of the intended functionality (SOTIF)</li><li><b>ISO 34502</b> Scenario-based safety evaluation of automated driving</li><li><b>Automotive SPICE</b> Process assessment model for automotive software</li><li><b>SAE J3016</b> Levels of driving automation</li><li><b>UN R79 · R152 · R157 · R171</b> Steering, emergency braking, ALKS and driver-control assistance</li></ul>
+  <h3>Cybersecurity and cryptography</h3>
+  <ul class="rf-std"><li><b>ISO/SAE 21434:2021</b> Cybersecurity engineering</li><li><b>UN R155 · UN R156</b> Cybersecurity and software-update management systems</li><li><b>ISO 24089</b> Software update engineering</li><li><b>RFC 5280 · RFC 6960</b> X.509 certificate profile and OCSP</li><li><b>FIPS 197 · FIPS 180-4 · NIST SP 800-38B</b> AES, SHA-2 and CMAC</li><li><b>FIPS 203 · FIPS 204</b> Post-quantum ML-KEM and ML-DSA</li></ul>
+  <h2>Further reading</h2>
+  <ul class="rf-std">
+    <li><a href="https://www.vector.com/en/industries/automotive/magazine/sae-j1939/" target="_blank" rel="noopener">SAE J1939 Know-how | Vector</a></li>
+    <li><a href="https://cdn.vector.com/cms/content/application-areas/ecu-calibration/xcp/XCP_ReferenceBook_V3.0_EN.pdf" target="_blank" rel="noopener">XCP: The Standard Protocol for ECU Development (Vector reference book, PDF)</a></li>
+    <li><a href="https://vaishakrajeev.github.io/Guide-to-Cryptography-and-Network-Security/" target="_blank" rel="noopener">Guide to Cryptography &amp; Network Security</a> (companion site for the algorithms behind Chapter 10)</li>
+  </ul>
 </section>
 
 
@@ -4991,7 +5026,7 @@ function wrap(sec,seen){
     if(frag){frag.appendChild(document.createTextNode(txt.slice(last)));node.parentNode.replaceChild(frag,node)}
   });
 }
-document.querySelectorAll('section.view').forEach(sec=>{if(sec.id!=='home'&&sec.id!=='glossary')wrap(sec,new Set())});
+document.querySelectorAll('section.view').forEach(sec=>{if(!['home','glossary','references'].includes(sec.id))wrap(sec,new Set())});
 // panels filled by script (figure explainers, ECU explorer): link terms each time their content changes
 document.querySelectorAll('.as-exp,#ecu-detail').forEach(el=>{const mo=new MutationObserver(()=>run());const run=()=>{mo.disconnect();wrap(el,new Set());mo.observe(el,{childList:true})};run()});
 // popup
