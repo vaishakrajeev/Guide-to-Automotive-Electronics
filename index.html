@@ -317,6 +317,38 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
 .xb small{font-size:10.5px;color:var(--ink-2);white-space:nowrap}
 .xb:first-child{background:var(--accent-soft);border-color:var(--accent)}
 .xb-row.neg .xb:first-child,.xb-row.neg .xb:nth-child(2){background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.e2e-ctl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 12px;align-items:center}
+.e2e-lbl{font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.e2e-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0}
+.e2e-p{border:1px solid var(--rule);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.e2e-p h4{margin:0 0 10px;font-size:13px}
+.e2e-bytes{display:flex;gap:6px}
+.e2e-b{flex:1;text-align:center;border:1px solid var(--rule-2);border-radius:6px;padding:8px 4px;background:var(--sheet)}
+.e2e-b b{display:block;font:600 16px var(--f-mono)}
+.e2e-b small{display:block;font-size:11px;color:var(--ink-2);margin-top:2px}
+.e2e-b.crc{border-color:var(--ink)} .e2e-b.cnt{border-color:var(--accent);background:var(--accent-soft)} .e2e-b.dat{border-color:var(--signal);background:var(--signal-soft)}
+.e2e-b.hit{outline:2px solid var(--bad);outline-offset:1px}
+.e2e-note{font-size:12.5px;color:var(--ink-2);margin:10px 0 0}
+.e2e-res{border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.45;background:var(--sheet);border-left:4px solid var(--rule-2)}
+.e2e-res b{display:block;font:600 13px var(--f-mono);margin-bottom:2px}
+.e2e-res.ok{border-left-color:var(--good)} .e2e-res.ok b{color:var(--good)}
+.e2e-res.err{border-left-color:var(--bad)} .e2e-res.err b{color:var(--bad)}
+.e2e-res.mid{border-left-color:var(--warn)} .e2e-res.mid b{color:var(--warn)}
+.e2e-sub{font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:12px 0 6px}
+.e2e-win{display:flex;gap:5px}
+.e2e-win span{flex:1;text-align:center;font:600 11.5px var(--f-mono);padding:6px 0;border-radius:5px;border:1px dashed var(--rule-2);color:var(--ink-2)}
+.e2e-win .ok{background:var(--good-soft);border:1px solid var(--good);color:var(--good)}
+.e2e-win .err{background:var(--bad-soft);border:1px solid var(--bad);color:var(--bad)}
+.e2e-win .mid{background:var(--warn-soft);border:1px solid var(--warn);color:var(--warn)}
+.e2e-sm{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;line-height:1.4}
+.e2e-sm b{font:700 12.5px var(--f-mono);padding:5px 10px;border-radius:999px;color:#fff;flex:none}
+.e2e-hist{list-style:none;padding:0;margin:0;max-height:190px;overflow:auto;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font-size:13px}
+.e2e-hist li{display:grid;grid-template-columns:28px 96px minmax(0,1fr);gap:8px;padding:6px 10px;border-bottom:1px solid var(--rule);align-items:baseline}
+.e2e-hist li:last-child{border-bottom:0}
+.e2e-hist .n{font:11px var(--f-mono);color:var(--ink-2)}
+.e2e-hist .st{font:600 11.5px var(--f-mono)}
+.e2e-hist .empty{display:block;color:var(--ink-2)}
+@media (max-width:560px){.e2e-ctl{grid-template-columns:1fr}.e2e-hist li{grid-template-columns:22px 84px minmax(0,1fr)}}
 .pdu .ar{border:0;padding:6px 2px;color:var(--ink-2)}
 .pdu{display:flex;flex-wrap:wrap;gap:4px;font:500 12.5px var(--f-mono);margin:10px 0}
 .pdu span{padding:6px 9px;border-radius:5px;border:1px solid var(--rule-2)}
@@ -2105,25 +2137,43 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
       <tr><td>Delay, blocking (no data at all)</td><td><b>Timeout</b> in the receiver: no new data in the expected cycle</td></tr>
     </tbody></table></div>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 10.5</b> · E2E check on a brake-torque request (CAN ID 0x1A0, Profile 11 style)</span></div>
+    <div class="fig-h"><span class="cap"><b>Fig. 10.5</b> · E2E check on a brake-torque request (CAN ID 0x1A0)</span></div>
     <div class="fig-b">
-      <div class="ctrls">
-        <label class="rng" for="e2e-v">Brake torque <input type="number" id="e2e-v" value="1200" min="0" max="6000" style="width:84px"> Nm</label>
-        <button class="btn pri" id="e2e-send">Send next frame</button>
-        <button class="btn" id="e2e-idle">Receiver cycle, no frame</button>
-        <button class="btn" id="e2e-reset">Reset</button>
+      <div class="e2e-ctl">
+        <span class="e2e-lbl">Normal</span>
+        <div class="ctrls">
+          <label class="rng" for="e2e-v">Torque <input type="number" id="e2e-v" value="1200" min="0" max="6000" style="width:80px"> Nm</label>
+          <button class="btn pri" id="e2e-send">Send next frame</button>
+          <button class="btn" id="e2e-reset">Reset</button>
+        </div>
+        <span class="e2e-lbl">Faults</span>
+        <div class="ctrls">
+          <button class="btn warn" id="e2e-flip">Bit flip</button>
+          <button class="btn warn" id="e2e-mask">Wrong signal</button>
+          <button class="btn warn" id="e2e-rep">Repeat frame</button>
+          <button class="btn warn" id="e2e-lose1">Lose 1 frame</button>
+          <button class="btn warn" id="e2e-lose3">Lose 3 frames</button>
+          <button class="btn warn" id="e2e-idle">No frame</button>
+        </div>
       </div>
-      <div class="ctrls">
-        <button class="btn warn" id="e2e-flip">Fault: bit flip</button>
-        <button class="btn warn" id="e2e-rep">Fault: sender repeats frame</button>
-        <label class="rng" for="e2e-nlost"><button class="btn warn" id="e2e-lose" type="button">Fault: lose</button> <input type="number" id="e2e-nlost" value="1" min="1" max="10" style="width:56px"> frame(s)</label>
-        <button class="btn warn" id="e2e-mask">Fault: wrong signal routed here</button>
+      <div class="e2e-panels">
+        <div class="e2e-p">
+          <h4>Frame on the bus</h4>
+          <div class="e2e-bytes" id="e2e-bytes"></div>
+          <p class="e2e-note">Data ID <b>0x0D21</b> is not sent. Sender and receiver both feed it into the CRC.</p>
+        </div>
+        <div class="e2e-p">
+          <h4>Receiver</h4>
+          <div class="e2e-res" id="e2e-res"></div>
+          <div class="e2e-sub">Last 4 checks</div>
+          <div class="e2e-win" id="e2e-win"></div>
+          <div class="e2e-sm" id="e2e-sm"></div>
+        </div>
       </div>
-      <div class="pdu" id="e2e-pdu"></div>
-      <div class="state" id="e2e-state"></div>
-      <div class="log" id="e2e-log" aria-live="polite"></div>
+      <div class="e2e-sub">History</div>
+      <ol class="e2e-hist" id="e2e-hist" aria-live="polite"></ol>
     </div>
-    <div class="fig-f">The CRC is the real CRC-8 SAE J1850 (polynomial 0x1D, start and final XOR 0xFF) computed over the Data ID (low byte, high byte) followed by the counter and data bytes, as in Profiles 1 and 11. The counter runs 0–14, MaxDeltaCounter is 2 (one lost frame is tolerated). State machine: window 4; INIT → VALID after 2 OK with at most 1 error; VALID needs at least 2 OK and at most 1 error in the window; INVALID → VALID needs 3 OK and no error. Only OK and ERROR results are counted, as in the AUTOSAR E2E state machine, so repeated, out-of-sequence and missing frames push the OK count down rather than adding errors.</div>
+    <div class="fig-f">Rules used here: the counter runs 0–14 and may skip one value (MaxDeltaCounter 2). The state is VALID while the last 4 checks hold at least 2 OK and at most 1 error; returning from INVALID needs 3 OK and no error. Repeats, gaps and missing frames are not errors, but they push the OK count down. The CRC is the real CRC-8 SAE J1850 (polynomial 0x1D) over Data ID, counter and data, as in Profiles 1 and 11.</div>
   </figure>
   <div class="tbl"><table>
     <thead><tr><th>Profile</th><th>CRC</th><th>Counter</th><th>Data ID</th><th>Typical use</th></tr></thead>
@@ -2901,43 +2951,47 @@ soRender();
 /* ---------- Fig 10.5 E2E protection ---------- */
 const crc8j=b=>{let c=0xFF;for(const x of b){c^=x;for(let i=0;i<8;i++)c=c&0x80?((c<<1)^0x1D)&0xFF:(c<<1)&0xFF}return c^0xFF};
 const E2E={id:0x0D21,maxDelta:2,win:4,minOkInit:2,maxErrInit:1,minOkValid:2,maxErrValid:1,minOkInv:3,maxErrInv:0};
-const e2={tx:0,last:null,rxCnt:null,hist:[],sm:'INIT',log:[]};
-const e2Frame=(cnt,val,did=E2E.id)=>{const d=[cnt&0x0F,(val>>8)&255,val&255];return{cnt,val,did,bytes:[crc8j([did&255,did>>8,...d]),...d]}};
+const e2={tx:0,lastOk:null,rxCnt:null,hist:[],sm:'INIT',log:[],n:0,fr:null,hit:-1,res:null};
+const e2Frame=(cnt,val,did=E2E.id)=>{const d=[cnt&0x0F,(val>>8)&255,val&255];return{bytes:[crc8j([did&255,did>>8,...d]),...d]}};
 const e2Val=()=>Math.max(0,Math.min(6000,Math.round(+$('#e2e-v').value||0)));
-function e2Check(fr,label,note){
+const e2Next=()=>{const fr=e2Frame(e2.tx%15,e2Val());e2.tx++;return fr};
+const E2ST={OK:['OK','ok'],LOST:['OK, 1 lost','ok'],ERROR:['ERROR','err'],REPEATED:['REPEATED','mid'],WRONGSEQUENCE:['WRONG SEQ.','mid'],NONEWDATA:['NO DATA','mid']};
+function e2Check(fr,label,errWhy,hit=-1){
   let st,why;
-  if(!fr){st='NONEWDATA';why='No frame arrived in this receive cycle. The application gets no new value; if this repeats, the OK count in the window drops.'}
-  else{const b=fr.bytes,calc=crc8j([E2E.id&255,E2E.id>>8,...b.slice(1)]);const cnt=b[1]&0x0F;
-    if(calc!==b[0]){st='ERROR';why=`Received CRC ${hx(b[0],1)}, but the CRC over Data ID ${hx(E2E.id,2)} + data is ${hx(calc,1)}. ${note||''}`}
-    else if(e2.rxCnt===null){st='OK';why=`CRC ${hx(b[0],1)} correct. First frame: counter ${cnt} taken as reference.`;e2.rxCnt=cnt}
-    else{const dl=(cnt-e2.rxCnt+15)%15;
-      if(dl===0){st='REPEATED';why=`CRC correct but counter is still ${cnt}. The sender is stuck or the frame was duplicated; the value is not new.`}
-      else if(dl===1){st='OK';why=`CRC ${hx(b[0],1)} correct, counter ${e2.rxCnt} → ${cnt}. Brake torque = ${(b[2]<<8)|b[3]} Nm.`;e2.rxCnt=cnt}
-      else if(dl<=E2E.maxDelta){st='OK';why=`CRC correct, counter ${e2.rxCnt} → ${cnt}: ${dl-1} frame lost, within MaxDeltaCounter ${E2E.maxDelta} (status OKSOMELOST, counted as OK).`;e2.rxCnt=cnt}
-      else{st='WRONGSEQUENCE';why=`CRC correct, but counter jumped ${e2.rxCnt} → ${cnt} (delta ${dl} > MaxDeltaCounter ${E2E.maxDelta}). Too many frames missing since the last good one (frames discarded for a bad CRC count too); counter re-synchronised.`;e2.rxCnt=cnt}}}
-  e2.hist.push(st);if(e2.hist.length>E2E.win)e2.hist.shift();
-  const ok=e2.hist.filter(x=>x==='OK').length,er=e2.hist.filter(x=>x==='ERROR').length,prev=e2.sm;
+  if(!fr)why='Nothing arrived in this receive cycle. No new value for the application.',st='NONEWDATA';
+  else{const b=fr.bytes,calc=crc8j([E2E.id&255,E2E.id>>8,...b.slice(1)]),cnt=b[1]&15,tq=(b[2]<<8)|b[3];
+    if(calc!==b[0]){st='ERROR';why=`Frame carries CRC ${hx(b[0],1)}, receiver calculates ${hx(calc,1)}. ${errWhy}`}
+    else{const dl=e2.rxCnt===null?1:(cnt-e2.rxCnt+15)%15,from=e2.rxCnt;
+      if(dl===0){st='REPEATED';why=`CRC is fine, but the counter is still ${cnt}. This value is not new.`}
+      else{e2.rxCnt=cnt;e2.lastOk=fr;
+        if(from===null){st='OK';why=`CRC matches. First frame, counter ${cnt} becomes the reference. Torque ${tq} Nm.`}
+        else if(dl===1){st='OK';why=`CRC matches and counter steps ${from} → ${cnt}. Torque ${tq} Nm.`}
+        else if(dl<=E2E.maxDelta){st='LOST';why=`CRC matches. Counter ${from} → ${cnt} skips one value, which is allowed. Torque ${tq} Nm.`}
+        else{st='WRONGSEQUENCE';why=`CRC is fine, but the counter jumped ${from} → ${cnt}. Too many frames are missing to trust the timing.`}}}}
+  const cls=E2ST[st][1];e2.hist.push(cls==='mid'?{REPEATED:'REP',WRONGSEQUENCE:'SEQ',NONEWDATA:'NONE'}[st]:cls);if(e2.hist.length>E2E.win)e2.hist.shift();
+  const ok=e2.hist.filter(x=>x==='ok').length,er=e2.hist.filter(x=>x==='err').length;
   if(e2.sm==='INIT'){if(er<=E2E.maxErrInit&&ok>=E2E.minOkInit)e2.sm='VALID';else if(e2.hist.length>=E2E.win)e2.sm='INVALID'}
   else if(e2.sm==='VALID'){if(!(er<=E2E.maxErrValid&&ok>=E2E.minOkValid))e2.sm='INVALID'}
   else if(er<=E2E.maxErrInv&&ok>=E2E.minOkInv)e2.sm='VALID';
-  if(prev!==e2.sm)why+=` State machine: ${prev} → ${e2.sm}.`;
-  e2.log.unshift([label,st,why]);e2Render(fr)}
-function e2Render(fr){
-  const b=fr?fr.bytes:null;
-  $('#e2e-pdu').innerHTML=`<span class="id">ID 0x1A0</span><span class="mac">CRC ${b?hx(b[0],1):'—'}</span><span class="fv">Counter ${b?b[1]&15:'—'}</span><span class="pl">Torque ${b?hx(b[2],1)+' '+hx(b[3],1):'— —'}</span><span class="ar">+ implicit Data ID ${hx(fr?fr.did:E2E.id,2)} (in CRC, not sent)</span>`;
-  const ok=e2.hist.filter(x=>x==='OK').length,er=e2.hist.filter(x=>x==='ERROR').length;
-  const act={INIT:'Application waits, uses default value',VALID:'Application uses the received torque',INVALID:'Application uses safe substitute value, reports fault, degrades'}[e2.sm];
-  const col={INIT:'var(--warn)',VALID:'var(--good)',INVALID:'var(--bad)'}[e2.sm];
-  $('#e2e-state').innerHTML=`<span class="chip">Sender counter ${e2.tx%15}</span><span class="chip">Receiver last counter ${e2.rxCnt===null?'—':e2.rxCnt}</span><span class="chip">Window [${e2.hist.map(x=>x==='OK'?'OK':x==='ERROR'?'ERR':x==='NONEWDATA'?'—':x==='REPEATED'?'REP':'SEQ').join(' · ')||'empty'}] OK ${ok} · ERR ${er}</span><span class="chip" style="color:${col};border:1px solid ${col}">State ${e2.sm}: ${act}</span>`;
-  $('#e2e-log').innerHTML=e2.log.length?e2.log.map(([l,st,w])=>`<div class="${st==='OK'?'pos':'neg'}"><span class="who">${st==='OK'?'OK':st==='NONEWDATA'?'No data':st==='WRONGSEQUENCE'?'Seq.':st==='REPEATED'?'Repeat':'Error'}</span><span><span class="bytes">${l}</span><br><span class="why">${w}</span></span></div>`).join(''):'<div class="empty">Send three or four good frames to reach VALID, then inject faults and watch the state machine.</div>'}
-const e2Next=()=>{const fr=e2Frame(e2.tx%15,e2Val());e2.tx++;e2.last=fr;return fr};
-$('#e2e-send').onclick=()=>{const fr=e2Next();e2Check(fr,'Sender: frame '+fr.cnt+' arrives intact')};
-$('#e2e-idle').onclick=()=>e2Check(null,'Receive cycle ends, nothing arrived (sender silent or bus blocked)');
-$('#e2e-flip').onclick=()=>{const fr=e2Next();const bad={...fr,bytes:[...fr.bytes]};bad.bytes[2]^=0x10;e2Check(bad,`EMI flips one bit: torque byte ${hx(fr.bytes[2],1)} → ${hx(bad.bytes[2],1)}`,'CRC-8 detects every single-bit error. Data discarded.')};
-$('#e2e-rep').onclick=()=>{if(!e2.last)return e2Render();e2Check({...e2.last,bytes:[...e2.last.bytes]},'Sender software hangs and re-sends its last frame')};
-$('#e2e-lose').onclick=()=>{const n=Math.max(1,Math.min(10,Math.round(+$('#e2e-nlost').value||1)));for(let i=0;i<n;i++)e2Next();const fr=e2Next();e2Check(fr,`${n} frame(s) lost on the bus, then frame ${fr.cnt} arrives`)};
-$('#e2e-mask').onclick=()=>{const fr=e2Frame(e2.tx%15,e2Val(),0x0D22);e2.tx++;e2Check(fr,'Gateway routes the rear-axle request (Data ID 0x0D22) to this ID','The layout and counter look right, but the sender used Data ID 0x0D22. Masquerade detected.')};
-$('#e2e-reset').onclick=()=>{Object.assign(e2,{tx:0,last:null,rxCnt:null,hist:[],sm:'INIT',log:[]});e2Render()};
+  e2.n++;e2.fr=fr;e2.hit=hit;e2.res=[st,why];e2.log.unshift([e2.n,st,label]);e2Render()}
+function e2Render(){
+  const b=e2.fr?e2.fr.bytes:null,lab=['CRC','Counter','Torque hi','Torque lo'],cls=['crc','cnt','dat','dat'];
+  $('#e2e-bytes').innerHTML=lab.map((l,i)=>`<div class="e2e-b ${cls[i]}${e2.hit===i?' hit':''}"><b>${b?(i===1?b[1]:hx(b[i],1)):'—'}</b><small>${l}</small></div>`).join('');
+  $('#e2e-res').className='e2e-res'+(e2.res?' '+E2ST[e2.res[0]][1]:'');
+  $('#e2e-res').innerHTML=e2.res?`<b>${E2ST[e2.res[0]][0]}</b>${e2.res[1]}`:'<b>Waiting</b>Send a few frames to reach VALID, then try the faults one at a time.';
+  const w=[...e2.hist];while(w.length<E2E.win)w.unshift('');
+  $('#e2e-win').innerHTML=w.map(c=>`<span class="${c==='ok'||c==='err'||!c?c:'mid'}">${c==='ok'?'OK':c==='err'?'ERR':c||'·'}</span>`).join('');
+  const S={INIT:['var(--warn)','Starting up: waiting for 2 good frames.'],VALID:['var(--good)','Brake controller uses the received torque.'],INVALID:['var(--bad)','Safe fallback value used and fault reported.']}[e2.sm];
+  $('#e2e-sm').innerHTML=`<b style="background:${S[0]}">${e2.sm}</b><span>${S[1]}</span>`;
+  $('#e2e-hist').innerHTML=e2.log.length?e2.log.map(([n,st,l])=>`<li><span class="n">${n}</span><span class="st" style="color:var(--${E2ST[st][1]==='ok'?'good':E2ST[st][1]==='err'?'bad':'warn'})">${E2ST[st][0]}</span><span>${l}</span></li>`).join(''):'<li class="empty">No frames yet.</li>'}
+$('#e2e-send').onclick=()=>e2Check(e2Next(),'Good frame sent');
+$('#e2e-flip').onclick=()=>{const fr=e2Next();fr.bytes[2]^=0x10;e2Check(fr,'Bit flipped on the bus','One bit of the torque changed on the way: data corrupted.',2)};
+$('#e2e-mask').onclick=()=>{const fr=e2Frame(e2.tx%15,e2Val(),0x0D22);e2.tx++;e2Check(fr,'Wrong signal routed to this ID','The sender used a different Data ID (0x0D22), so this is the wrong signal.',0)};
+$('#e2e-rep').onclick=()=>{if(!e2.lastOk)return;e2Check({bytes:[...e2.lastOk.bytes]},'Stuck sender repeats its last frame','',1)};
+$('#e2e-lose1').onclick=()=>{e2Next();e2Check(e2Next(),'1 frame lost, next one arrives','',1)};
+$('#e2e-lose3').onclick=()=>{e2Next();e2Next();e2Next();e2Check(e2Next(),'3 frames lost, next one arrives','',1)};
+$('#e2e-idle').onclick=()=>e2Check(null,'Nothing received this cycle');
+$('#e2e-reset').onclick=()=>{Object.assign(e2,{tx:0,lastOk:null,rxCnt:null,hist:[],sm:'INIT',log:[],n:0,fr:null,hit:-1,res:null});e2Render()};
 e2Render();
 
 /* ---------- Calculators ---------- */
