@@ -7689,7 +7689,7 @@ all.addEventListener('click',()=>{const open=all.textContent==='Expand all';sets
 (()=>{
 const host=document.getElementById('dg-sess'),box=document.getElementById('ss-info');if(!host||!box)return;
 const I={
- def:['Default session','10 01','50 01 00 32 01 F4','The state every ECU is in after power-up or any reset, and the only session every ECU must support. It is meant for reading, not changing, the ECU.',
+ def:['Default session','10 01','50 01 00 32 01 F4','The state every ECU is in after power-up or any reset, and the only session every ECU must support. It is meant for reading, not changing the ECU.',
   'Read identification and live data (0x22), read and clear DTCs (0x19, 0x14), TesterPresent, ECUReset, and switching to another session. Many OEMs also allow OBD services here.',
   'Security is always locked; protected services answer 0x7F or 0x33. Normal communication and DTC setting are on.',
   'No S3 timeout: the ECU stays here until told otherwise. Returning here from any other session relocks security, ends I/O control, and re-enables communication and DTC storage.'],
