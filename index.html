@@ -2609,6 +2609,19 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
 </div>
 
 <script>
+/* Quick jump, part 1: give every chapter heading and figure a stable id so it can be linked to and searched.
+   Runs before the router so that deep links such as #networks-can-arbitration open on first load. */
+(()=>{
+const used=new Set([...document.querySelectorAll('[id]')].map(e=>e.id));
+const slug=t=>t.toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48).replace(/-+$/,'');
+const uniq=b=>{let s=b,n=2;while(used.has(s))s=b+'-'+n++;used.add(s);return s};
+document.querySelectorAll('section.view').forEach(v=>{
+  v.querySelectorAll('h2,h3').forEach(h=>{if(!h.id&&!h.closest('.calc,.idx'))h.id=uniq(v.id+'-'+slug(h.textContent))});
+  v.querySelectorAll('figure').forEach(f=>{if(f.id)return;const b=f.querySelector('.cap b');const m=b&&b.textContent.match(/Fig\.\s*([\d.]+)/);if(m)f.id=uniq('fig-'+m[1].replace(/\./g,'-'))});
+});
+})();
+</script>
+<script>
 (()=>{
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -5404,6 +5417,272 @@ g('cp-fig').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stop();go(i+
 addEventListener('hashchange',stop);
 const cpRo=new ResizeObserver(place);cpRo.observe(g('cp-stage'));
 load('can');
+})();
+</script>
+<style>
+/* ============ Quick jump: search palette (Ctrl/⌘+K or /), chapter section list, prev/next, back to top ============ */
+section.view [id]{scroll-margin-top:20px}
+@media (max-width:920px){section.view [id]{scroll-margin-top:calc(var(--qj-head,120px) + 14px)}}
+
+.qj-open{display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 10px;border:1px solid var(--rule-2);border-radius:8px;background:var(--sheet);color:var(--ink-2);font:500 13.5px var(--f-body);cursor:pointer;text-align:left}
+.qj-open:hover{border-color:var(--accent);color:var(--ink)}
+.qj-open svg{width:17px;height:17px;flex:none}
+.qj-open span{flex:1}
+.qj-open kbd,.qj-foot kbd{font:500 11px var(--f-mono);padding:1px 6px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;background:var(--paper);color:var(--ink-2)}
+.qj-fab{display:none;position:fixed;top:10px;right:62px;z-index:1000;width:40px;height:38px;align-items:center;justify-content:center;border:1px solid var(--rule-2);border-radius:999px;background:var(--sheet);color:var(--ink);cursor:pointer}
+.qj-fab svg{width:19px;height:19px}
+.qj-fab:hover{border-color:var(--accent)}
+@media (max-width:920px){.side .qj-open{display:none}.qj-fab{display:inline-flex}}
+@media (min-width:721px) and (max-width:920px){.qj-fab{top:14px;right:112px}}
+
+.qj{position:fixed;inset:0;z-index:2000;display:flex;justify-content:center;align-items:flex-start;padding:max(10vh,calc(12px + env(safe-area-inset-top,0px))) 12px 12px;background:color-mix(in srgb,#0b1218 55%,transparent);backdrop-filter:blur(2px)}
+.qj[hidden]{display:none!important}
+.qj-box{width:min(680px,100%);max-height:min(640px,calc(100vh - 14vh));display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--rule-2);border-radius:14px;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);overflow:hidden}
+.qj-in{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--rule)}
+.qj-in svg{width:20px;height:20px;color:var(--accent);flex:none}
+.qj-in input{flex:1;min-width:0;height:54px;border:0;outline:0;background:transparent;color:var(--ink);font:500 17px var(--f-body)}
+.qj-in input::-webkit-search-cancel-button{display:none}
+.qj-x{border:0;background:none;color:var(--ink-2);font:500 12px var(--f-mono);cursor:pointer;padding:6px}
+.qj-list{list-style:none;margin:0;padding:6px;overflow-y:auto;overscroll-behavior:contain}
+.qj-g{padding:10px 10px 4px;font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.qj-it{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.qj-it[aria-selected="true"]{background:var(--accent-soft)}
+.qj-k{justify-self:start;font:600 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;color:var(--kc,var(--accent));background:color-mix(in srgb,var(--kc,var(--accent)) 13%,transparent)}
+.qj-t{display:block;color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qj-s{display:block;color:var(--ink-2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qj-t mark{background:none;color:var(--accent);font-weight:700}
+.qj-go{color:var(--ink-2);font:500 12px var(--f-mono);visibility:hidden}
+.qj-it[aria-selected="true"] .qj-go{visibility:visible}
+.qj-none{padding:28px 16px;text-align:center;color:var(--ink-2)}
+.qj-foot{display:flex;flex-wrap:wrap;gap:6px 16px;padding:9px 14px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-2)}
+@media (max-width:600px){.qj-it{grid-template-columns:minmax(0,1fr)}.qj-k{display:none}.qj-go{display:none}.qj-foot{display:none}.qj-box{max-height:calc(100vh - 24px - env(safe-area-inset-top,0px))}}
+
+/* Section list for the open chapter, under its link in the rail (desktop) */
+.nav-sub{list-style:none;margin:2px 0 8px 24px;padding:0 0 0 12px;border-left:1px solid var(--rule)}
+.nav-sub a{display:block;padding:3px 8px;border-radius:5px;color:var(--ink-2);text-decoration:none;font-size:13px;line-height:1.35}
+.nav-sub a:hover{color:var(--ink);background:var(--sheet)}
+.nav-sub a.on{color:var(--accent);font-weight:600;box-shadow:-13px 0 0 -11px var(--accent)}
+@media (max-width:920px){.nav-sub{display:none}}
+
+/* "In this chapter" list (phones and tablets) */
+.ch-toc{display:none;margin:14px 0 6px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet)}
+.ch-toc summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--ink)}
+.ch-toc summary span{color:var(--ink-2);font-weight:400}
+.ch-toc ol{margin:0;padding:0 14px 12px 34px}
+.ch-toc li{padding:3px 0}
+.ch-toc a{text-decoration:none}
+@media (max-width:920px){.ch-toc{display:block}}
+
+/* Previous / next chapter */
+.ch-pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:56px 0 24px;padding-top:20px;border-top:1px solid var(--rule)}
+.ch-pn a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet);text-decoration:none;color:var(--ink)}
+.ch-pn a:hover{border-color:var(--accent)}
+.ch-pn a.nx{grid-column:2;text-align:right}
+.ch-pn small{font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.ch-pn b{font-weight:600}
+
+/* Back to top */
+.qj-top{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:900;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--rule-2);border-radius:50%;background:var(--sheet);color:var(--ink);cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.qj-top.show{opacity:1;pointer-events:auto;transform:none}
+.qj-top:hover{border-color:var(--accent);color:var(--accent)}
+.qj-top svg{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){.qj-top{transition:none}}
+.qj-open,.qj-fab,.qj-top,.qj-it,.nav-sub a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+</style>
+
+<div class="qj" id="qj" hidden>
+  <div class="qj-box" role="dialog" aria-modal="true" aria-label="Search the guide">
+    <div class="qj-in">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="qj-q" placeholder="Jump to a chapter, section, figure, calculator or term…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="qj-list" aria-autocomplete="list">
+      <button type="button" class="qj-x" id="qj-x" aria-label="Close search">Esc</button>
+    </div>
+    <ul class="qj-list" id="qj-list" role="listbox" aria-label="Results"></ul>
+    <div class="qj-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span><span><kbd>/</kbd> or <kbd id="qj-mod">Ctrl K</kbd> from any page</span></div>
+  </div>
+</div>
+<button type="button" class="qj-fab" id="qj-fab" aria-label="Search the guide" title="Search the guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+<button type="button" class="qj-top" id="qj-top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
+const MOD=isMac?'⌘ K':'Ctrl K';
+const views=$$('section.view');
+const CH={};$$('.side .nav a').forEach(a=>{const id=a.getAttribute('href').slice(1);const n=(a.querySelector('.n')||{}).textContent||'';CH[id]={n,t:a.textContent.replace(n,'').trim(),a}});
+const order=Object.keys(CH);
+const curView=()=>views.find(v=>!v.hidden)||views[0];
+const tidy=t=>t.replace(/\s+/g,' ').trim();
+
+/* Jump to an element (scroll even when the hash is already the same) */
+function jump(id){
+  const el=document.getElementById(id);
+  if(location.hash==='#'+id){if(el)el.scrollIntoView({behavior:reduce?'auto':'smooth'})}
+  else location.hash=id;
+}
+
+/* ---------- Sticky header height on phones, for scroll offsets ---------- */
+const side=$('.side');
+function headH(){document.documentElement.style.setProperty('--qj-head',(matchMedia('(max-width:920px)').matches?side.offsetHeight:0)+'px')}
+addEventListener('resize',headH);headH();
+
+/* ---------- Search button in the rail ---------- */
+const brand=$('.side .brand');
+const openBtn=document.createElement('button');openBtn.type='button';openBtn.className='qj-open';
+openBtn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search the guide</span><kbd>${MOD}</kbd>`;
+openBtn.setAttribute('aria-label','Search the guide ('+MOD.replace(' ','+')+')');
+brand.after(openBtn);$('#qj-mod').textContent=MOD;
+
+/* ---------- Search index (built from the page itself, so it never goes out of date) ---------- */
+let IDX=null;
+const KC={Chapter:'var(--accent)',Section:'var(--lv)',Figure:'var(--violet)',Calculator:'var(--signal)',Glossary:'var(--good)',Site:'var(--warn)'};
+const BASE={Chapter:30,Calculator:22,Section:20,Figure:16,Glossary:10,Site:8};
+function build(){
+  const L=[];
+  for(const id of order){const c=CH[id];const card=$(`.idx a[href="#${id}"]`);
+    L.push({k:'Chapter',t:c.t,s:c.n?'Chapter '+c.n:'',kw:card?tidy(card.querySelector('.d')?.textContent+' '+(card.querySelector('.tags')?.textContent||'')):'',go:()=>jump(id)})}
+  for(const v of views){const ct=CH[v.id]?.t||'';
+    let par='';
+    $$('h2[id],h3[id]',v).forEach(h=>{if(h.closest('.calc'))return;const t=tidy(h.textContent);if(!t)return;
+      if(h.tagName==='H2')par=t;
+      L.push({k:'Section',t,s:ct+(h.tagName==='H3'&&par?' › '+par:''),go:()=>jump(h.id)})});
+    $$('figure[id]',v).forEach(f=>{const b=f.querySelector('.cap');if(!b)return;const raw=tidy(b.textContent);const m=raw.match(/^(Fig\.\s*[\d.]+)\s*·?\s*(.*)$/);
+      L.push({k:'Figure',t:m?m[2]||m[1]:raw,s:(m?m[1]+' · ':'')+ct,go:()=>jump(f.id)})});
+  }
+  const sel=$('#calc-sel');
+  if(sel)$$('optgroup',sel).forEach(g=>$$('option',g).forEach(o=>L.push({k:'Calculator',t:o.textContent,s:'Engineering calculators › '+g.label,go:()=>{
+    if(location.hash!=='#tools')location.hash='tools';
+    setTimeout(()=>{sel.value=o.value;sel.dispatchEvent(new Event('change'));sel.closest('.cpick')?.scrollIntoView({behavior:reduce?'auto':'smooth'})},30)}})));
+  (window.__GLOSS||[]).forEach(g=>L.push({k:'Glossary',t:g[0],s:g[1]||tidy(String(g[4]||'')).slice(0,110),kw:tidy(String(g[4]||'')),go:()=>{
+    if(location.hash!=='#glossary')location.hash='glossary';
+    setTimeout(()=>{const q=$('#gl-q');if(q){q.value=g[0].split(' / ')[0].replace(/\s*\(.*?\)/,'');q.dispatchEvent(new Event('input'));q.scrollIntoView({block:'center'})}},30)}}));
+  const ext=$('.side .foot a[href^="http"]');
+  if(ext)L.push({k:'Site',t:'Guide to Cryptography & Network Security',s:'Companion site · opens in a new tab',kw:'crypto encryption aes rsa ecc hash tls security',go:()=>window.open(ext.href,'_blank','noopener')});
+  L.forEach(x=>{x.key=x.k+'|'+x.t+'|'+x.s;x.tl=x.t.toLowerCase();x.hay=(x.t+' '+x.s+' '+(x.kw||'')).toLowerCase()});
+  return L;
+}
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function search(q){
+  const ql=q.toLowerCase().trim(),tok=ql.split(/\s+/).filter(Boolean),out=[];
+  for(const x of IDX){
+    if(!tok.every(t=>x.hay.includes(t)))continue;
+    let s=BASE[x.k];
+    if(x.tl===ql)s+=x.k==='Glossary'?45:100;else if(x.tl.startsWith(ql))s+=60;else if(new RegExp('\\b'+reEsc(ql)).test(x.tl))s+=40;else if(x.tl.includes(ql))s+=25;
+    for(const t of tok){if(new RegExp('\\b'+reEsc(t)).test(x.tl))s+=10;else if(x.tl.includes(t))s+=5}
+    s-=Math.min(x.t.length,80)/40;
+    out.push([s,x]);
+  }
+  return out.sort((a,b)=>b[0]-a[0]).slice(0,40).map(a=>a[1]);
+}
+const mark=(t,tok)=>{let h=esc(t);if(!tok.length)return h;const re=new RegExp('('+tok.map(t=>reEsc(esc(t))).join('|')+')','ig');return h.replace(re,'<mark>$1</mark>')};
+
+/* ---------- Recently opened (kept in this browser only) ---------- */
+const RK='ae-recent';
+const recent=()=>{try{return JSON.parse(localStorage.getItem(RK)||'[]')}catch(e){return[]}};
+const remember=x=>{try{localStorage.setItem(RK,JSON.stringify([x.key,...recent().filter(k=>k!==x.key)].slice(0,6)))}catch(e){}};
+
+/* ---------- Palette ---------- */
+const box=$('#qj'),inp=$('#qj-q'),list=$('#qj-list');
+let shown=[],act=0,back=null;
+function render(){
+  const q=inp.value,tok=q.toLowerCase().split(/\s+/).filter(Boolean);let html='';shown=[];
+  const row=x=>{const i=shown.push(x)-1;return `<li class="qj-it" role="option" id="qj-o${i}" data-i="${i}" aria-selected="false" style="--kc:${KC[x.k]}"><span class="qj-k">${x.k}</span><span><span class="qj-t">${mark(x.t,tok)}</span>${x.s?`<span class="qj-s">${esc(x.s)}</span>`:''}</span><span class="qj-go">↵</span></li>`};
+  if(!q.trim()){
+    const byKey=new Map(IDX.map(x=>[x.key,x]));const r=recent().map(k=>byKey.get(k)).filter(Boolean);
+    if(r.length)html+='<li class="qj-g" role="presentation">Recently opened</li>'+r.map(row).join('');
+    html+='<li class="qj-g" role="presentation">Chapters</li>'+IDX.filter(x=>x.k==='Chapter').map(row).join('');
+  }else{
+    const res=search(q);
+    html=res.length?res.map(row).join(''):`<li class="qj-none" role="presentation">No matches for “${esc(q)}”. Try an acronym such as CAN, BMS or ASIL.</li>`;
+  }
+  list.innerHTML=html;act=0;sel(0,false);
+}
+function sel(i,scroll=true){
+  if(!shown.length){inp.removeAttribute('aria-activedescendant');return}
+  act=(i+shown.length)%shown.length;
+  $$('.qj-it',list).forEach(li=>li.setAttribute('aria-selected',+li.dataset.i===act?'true':'false'));
+  const li=$('#qj-o'+act);inp.setAttribute('aria-activedescendant','qj-o'+act);
+  if(scroll&&li)li.scrollIntoView({block:'nearest'});
+}
+function choose(i){const x=shown[i];if(!x)return;remember(x);close(false);x.go()}
+function open(){
+  if(!box.hidden)return;if(!IDX)IDX=build();
+  back=document.activeElement;box.hidden=false;document.documentElement.style.overflow='hidden';
+  inp.value='';render();inp.focus();
+}
+function close(restore=true){
+  if(box.hidden)return;box.hidden=true;document.documentElement.style.overflow='';
+  if(restore&&back&&back.focus)back.focus();
+}
+inp.addEventListener('input',render);
+inp.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();sel(act+1)}
+  else if(e.key==='ArrowUp'){e.preventDefault();sel(act-1)}
+  else if(e.key==='Enter'){e.preventDefault();choose(act)}
+  else if(e.key==='Escape'){e.preventDefault();close()}
+  else if(e.key==='Tab'){e.preventDefault()}
+});
+list.addEventListener('click',e=>{const li=e.target.closest('.qj-it');if(li)choose(+li.dataset.i)});
+list.addEventListener('mousemove',e=>{const li=e.target.closest('.qj-it');if(li&&+li.dataset.i!==act)sel(+li.dataset.i,false)});
+box.addEventListener('mousedown',e=>{if(e.target===box)close()});
+$('#qj-x').onclick=()=>close();
+openBtn.onclick=open;$('#qj-fab').onclick=open;
+addEventListener('keydown',e=>{
+  if((e.key==='k'||e.key==='K')&&(e.ctrlKey||e.metaKey)&&!e.altKey){e.preventDefault();box.hidden?open():close();return}
+  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&box.hidden){
+    const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"]'))return;
+    e.preventDefault();open();
+  }
+});
+
+/* ---------- Section list under the open chapter (rail) + "In this chapter" (phones) ---------- */
+const tocLinks=v=>$$(':scope > h2[id]',v).filter(h=>h.textContent.trim()&&!/^(chapters|photo credits)$/i.test(h.textContent.trim()));
+views.forEach(v=>{
+  const hs=tocLinks(v);if(hs.length<3)return;
+  const d=document.createElement('details');d.className='ch-toc';
+  d.innerHTML=`<summary>In this chapter <span>· ${hs.length} sections</span></summary><ol>${hs.map(h=>`<li><a href="#${h.id}">${esc(h.textContent.trim())}</a></li>`).join('')}</ol>`;
+  const anchor=v.querySelector(':scope > .lede')||v.querySelector(':scope > h1');if(anchor)anchor.after(d);
+  d.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();d.open=false;jump(a.getAttribute('href').slice(1))}});
+});
+let sub=null,subHs=[];
+function railSub(){
+  sub?.remove();sub=null;subHs=[];
+  const v=curView(),c=CH[v.id];if(!c)return;
+  subHs=tocLinks(v);if(subHs.length<2)return;
+  sub=document.createElement('ol');sub.className='nav-sub';sub.setAttribute('aria-label','Sections in this chapter');
+  sub.innerHTML=subHs.map(h=>`<li><a href="#${h.id}" data-id="${h.id}">${esc(h.textContent.trim())}</a></li>`).join('');
+  c.a.after(sub);
+  sub.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();jump(a.dataset.id)}});
+  spy();
+}
+function spy(){
+  if(!sub)return;let on=null;const lim=innerHeight*.3;
+  for(const h of subHs){if(h.getBoundingClientRect().top<=lim)on=h.id;else break}
+  $$('a',sub).forEach(a=>a.classList.toggle('on',a.dataset.id===on));
+  const a=on&&sub.querySelector(`a[data-id="${on}"]`);
+  if(a){const r=a.getBoundingClientRect(),sr=side.getBoundingClientRect();if(r.bottom>sr.bottom-10||r.top<sr.top+10)a.scrollIntoView({block:'nearest'})}
+}
+
+/* ---------- Previous / next chapter ---------- */
+views.forEach(v=>{
+  const i=order.indexOf(v.id);if(i<0)return;
+  const p=order[i-1],n=order[i+1];if(!p&&!n)return;
+  const nav=document.createElement('nav');nav.className='ch-pn';nav.setAttribute('aria-label','Chapter navigation');
+  nav.innerHTML=(p?`<a href="#${p}" class="pv"><small>← Previous</small><b>${esc(CH[p].t)}</b></a>`:'')+(n?`<a href="#${n}" class="nx"><small>Next →</small><b>${esc(CH[n].t)}</b></a>`:'');
+  v.append(nav);
+});
+
+/* ---------- Back to top + scroll spy ---------- */
+const top=$('#qj-top');
+top.onclick=()=>{scrollTo({top:0,behavior:reduce?'auto':'smooth'});(curView().querySelector('h1')||document.body).focus?.({preventScroll:true})};
+let tick=false;
+addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;top.classList.toggle('show',scrollY>700);spy()})},{passive:true});
+
+addEventListener('hashchange',()=>{close(false);railSub();headH()});
+railSub();
 })();
 </script>
 </body></html>

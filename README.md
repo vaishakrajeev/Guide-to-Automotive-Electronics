@@ -41,6 +41,10 @@ then open http://localhost:8000.
 **Cloudflare Pages / Vercel**
 Create a new project, choose "direct upload" (Cloudflare) or import the GitHub repo (Vercel), and leave the build command empty and the output directory as `/`.
 
+## Quick jump
+
+From any page, press **Ctrl K** (**⌘ K** on Mac) or **/**, or use the search button, to open a search palette. It finds chapters, sections, figures, calculators and glossary terms. The search index is built from the page itself when the palette first opens, so new headings, figures and calculators show up without extra work. Every `h2`, `h3` and numbered figure gets a stable id (e.g. `#networks-can-arbitration`, `#fig-7-3`) that can be shared as a deep link. The rail lists the open chapter's sections and highlights the one being read. On phones, each chapter has an *In this chapter* list instead. Each chapter ends with previous/next links, and long pages show a back-to-top button.
+
 ## Updating
 
 Edit `index.html` and re-upload (Netlify) or commit and push (GitHub Pages). Chapters are `<section class="view" id="…">` blocks; the navigation uses `#hash` links, so no server routing is needed.
