@@ -2533,7 +2533,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
    alg:['tbsCertificate','Signature algorithm (inside)',
     'Names the algorithm the CA used to sign this certificate: here ECDSA on the P-256 curve with a SHA-256 hash. It must match the algorithm stated again outside the signed part.',
     [['OID','1.2.840.10045.4.3.2 (ecdsa-with-SHA256)'],['Why ECC in vehicles','Much shorter keys and signatures than RSA at the same strength (256-bit ECC ≈ 3072-bit RSA), and faster to verify in an HSM'],['Alternatives','RSA-PSS, Ed25519; post-quantum schemes are being prepared']],
-    'The outer algorithm field is not covered by the signature, so an attacker could change it to a weaker algorithm. The copy inside the signed part cannot be changed without breaking the signature. The verifier compares the two, and if they differ it rejects the certificate.'],
+    'The outer algorithm field is not covered by the signature, so an attacker could change it to a weaker algorithm. The copy inside the signed part cannot be changed without breaking the signature. The verifier compares the two, and if they differ it rejects the certificate.','Why this field matters?'],
    iss:['tbsCertificate','Issuer',
     'The distinguished name (DN) of the CA that signed the certificate. The verifier uses it, together with the Authority Key Identifier, to find the next certificate up the chain.',
     [['Made of','Attributes such as C (country), O (organisation), OU (unit), CN (common name)'],['Rule','The issuer here must exactly match the subject of the Sub-CA certificate']],
@@ -2601,7 +2601,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   function show(k,focus){const d=D[k];if(!d)return;
     els.forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===k?'true':'false'));
     const i=ord.indexOf(k),pv=ord[i-1],nx=ord[i+1];
-    ex.innerHTML=`<span class="as-tag">${d[0]}</span><h4>${d[1]}</h4><p>${d[2]}</p><dl>${d[3].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><p class="as-ex"><b>Example.</b> ${d[4]}</p><div class="as-nav">${pv?`<button type="button" data-go="${pv}">← ${D[pv][1]}</button>`:'<span></span>'}${nx?`<button type="button" data-go="${nx}">${D[nx][1]} →</button>`:'<span></span>'}</div>`;
+    ex.innerHTML=`<span class="as-tag">${d[0]}</span><h4>${d[1]}</h4><p>${d[2]}</p><dl>${d[3].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><p class="as-ex"><b>${d[5]||'Example.'}</b> ${d[4]}</p><div class="as-nav">${pv?`<button type="button" data-go="${pv}">← ${D[pv][1]}</button>`:'<span></span>'}${nx?`<button type="button" data-go="${nx}">${D[nx][1]} →</button>`:'<span></span>'}</div>`;
     if(focus)document.querySelector(`#x5-cert [data-k="${k}"],#x5-chain [data-k="${k}"]`).focus({preventScroll:true});
   }
   const reveal=()=>{const r=ex.getBoundingClientRect();if(r.top>innerHeight-120)ex.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})};
