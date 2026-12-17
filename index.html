@@ -970,26 +970,141 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <figure class="fig">
     <div class="fig-h"><span class="cap"><b>Fig. 3.3</b> · Layered architecture</span></div>
     <div class="fig-b">
-      <div class="stack">
-        <div class="app"><b>Application layer</b> — Software components (SWCs) with ports and runnables, e.g. torque arbitration, window control</div>
-        <div class="rte">Runtime Environment (RTE) — generated glue between SWCs and BSW</div>
+      <p class="small muted as-hint">Click any block to see what it does.</p>
+      <div class="stack" id="as-stack">
+        <div class="app" data-k="app"><b>Application layer</b> — Software components (SWCs) with ports and runnables, e.g. torque arbitration, window control</div>
+        <div class="rte" data-k="rte">Runtime Environment (RTE) — generated glue between SWCs and BSW</div>
         <div class="bsw">
-          <div><b>Services</b><br><span class="small muted">OS, COM, DCM (diagnostics), DEM (fault memory), NvM, CryIf/Csm (crypto), SecOC</span></div>
-          <div><b>Communication</b><br><span class="small muted">PduR, CanIf, CanTp, DoIP, SoAd</span></div>
-          <div><b>Memory &amp; I/O</b><br><span class="small muted">MemIf, Fee, IoHwAb</span></div>
-          <div class="cdd"><b>Complex drivers</b><br><span class="small muted">Timing-critical or non-standard hardware: injection, motor control, sensor fusion</span></div>
-          <div><b>ECU abstraction</b><br><span class="small muted">On-board device abstraction, external transceivers, watchdog interface</span></div>
-          <div><b>(continued)</b><br><span class="small muted">Communication HW abstraction</span></div>
-          <div><b>(continued)</b><br><span class="small muted">Memory HW abstraction</span></div>
-          <div class="mc"><b>MCAL</b><br><span class="small muted">Mcu, Port, Dio, Adc, Pwm, Can, Spi, Fls, Wdg</span></div>
-          <div class="mc"><b>MCAL</b><br><span class="small muted">Can, Lin, Eth drivers</span></div>
-          <div class="mc"><b>MCAL</b><br><span class="small muted">Fls, Eep drivers</span></div>
+          <div data-k="svc"><b>Services</b><br><span class="small muted">OS, EcuM/BswM, COM, DCM (diagnostics), DEM (fault memory), NvM, Csm (crypto), SecOC</span></div>
+          <div data-k="coms"><b>Communication services</b><br><span class="small muted">PduR, CanTp, DoIP, SoAd, ComM</span></div>
+          <div data-k="memio"><b>Memory &amp; I/O</b><br><span class="small muted">NvM (memory service), IoHwAb (I/O HW abstraction)</span></div>
+          <div class="cdd" data-k="cdd"><b>Complex drivers</b><br><span class="small muted">Timing-critical or non-standard hardware: injection, motor control, sensor fusion</span></div>
+          <div data-k="ecua"><b>ECU abstraction</b><br><span class="small muted">On-board device abstraction, external transceivers, watchdog interface</span></div>
+          <div data-k="comhw"><b>Comm. HW abstraction</b><br><span class="small muted">CanIf, LinIf, EthIf, transceiver drivers</span></div>
+          <div data-k="memhw"><b>Memory HW abstraction</b><br><span class="small muted">MemIf, Fee, Ea</span></div>
+          <div class="mc" data-k="mcal"><b>MCAL</b><br><span class="small muted">Mcu, Gpt, Wdg, Port, Dio, Adc, Pwm, Icu, Spi</span></div>
+          <div class="mc" data-k="mcalc"><b>MCAL</b><br><span class="small muted">Can, Lin, FlexRay, Eth drivers</span></div>
+          <div class="mc" data-k="mcalm"><b>MCAL</b><br><span class="small muted">Fls, Eep drivers</span></div>
         </div>
-        <div class="hw">Microcontroller hardware</div>
+        <div class="hw" data-k="hw">Microcontroller hardware</div>
       </div>
+      <div class="as-exp" id="as-exp" aria-live="polite"></div>
     </div>
     <div class="fig-f">AUTOSAR Adaptive runs on POSIX operating systems for high-performance computers (ADAS, central compute) and communicates with service-oriented SOME/IP rather than fixed signals.</div>
   </figure>
+  <style>
+  /* Fig. 3.3: clickable AUTOSAR blocks with an explainer under the diagram */
+  .as-hint{margin:0 0 10px}
+  #as-stack [data-k]{cursor:pointer;transition:box-shadow .15s,transform .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  #as-stack [data-k]:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
+  #as-stack [data-k]:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  #as-stack [data-k][aria-pressed="true"]{box-shadow:0 0 0 2px var(--signal);position:relative;z-index:1}
+  #as-stack [data-k].as-nb{box-shadow:0 0 0 2px color-mix(in srgb,var(--signal) 35%,transparent) inset}
+  .as-exp{margin-top:14px;border:1px solid var(--rule);border-left:4px solid var(--signal);border-radius:10px;background:var(--sheet);padding:14px 18px}
+  .as-exp .as-tag{font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--signal)}
+  .as-exp h4{margin:2px 0 8px;font:700 21px/1.15 var(--f-disp);text-transform:uppercase;letter-spacing:.01em}
+  .as-exp p{margin:0 0 10px}
+  .as-exp dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;margin:6px 0 10px;font-size:14px}
+  .as-exp dt{font:600 12.5px var(--f-mono);color:var(--ink-2);padding-top:1px}
+  .as-exp dd{margin:0}
+  .as-exp dd code{font:500 12.5px var(--f-mono);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:0 4px}
+  .as-exp .as-ex{margin:0;padding:10px 12px;border-radius:8px;background:var(--paper);font-size:14px}
+  .as-exp .as-ex b{font-weight:600}
+  .as-nav{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+  .as-nav button{border:1px solid var(--rule-2);background:var(--paper);color:var(--ink);border-radius:999px;padding:5px 12px;font:500 12.5px var(--f-mono);cursor:pointer}
+  .as-nav button:hover{border-color:var(--accent);color:var(--accent)}
+  @media (max-width:600px){.as-exp{padding:12px 14px}.as-exp dl{grid-template-columns:minmax(0,1fr);gap:2px}.as-exp dd{margin-bottom:8px}}
+  @media (prefers-reduced-motion:reduce){#as-stack [data-k]{transition:none}}
+  </style>
+  <script>
+  (()=>{
+  const st=document.getElementById('as-stack'),ex=document.getElementById('as-exp');if(!st||!ex)return;
+  /* tag, title, what it does, modules, talks to (keys of neighbouring blocks), example */
+  const D={
+   app:['Application layer','Software components (SWCs)',
+    'The vehicle functions themselves: window control, torque arbitration, lamp logic. Each SWC is written once and never touches registers or bus frames. It sees only its <b>ports</b>, so the same component can move to another ECU or supplier unchanged.',
+    [['Ports','Sender-receiver (data such as vehicle speed) and client-server (operations such as “lock doors”)'],['Runnables','The C functions inside an SWC. The RTE starts them on a timer, when new data arrives, or when an operation is called'],['SWC types','Application, sensor/actuator (talks to IoHwAb), composition (groups other SWCs)']],
+    ['rte'],
+    'A window-lift SWC reads the switch position on one port and writes a motor request on another. It has no idea whether the switch is wired to this ECU or arrives over LIN from a door module.'],
+   rte:['Interface layer','Runtime Environment (RTE)',
+    'Code <b>generated</b> by the configuration tool for one specific ECU. It implements the Virtual Functional Bus: it connects SWC ports to each other and to the basic software, and maps runnables to OS tasks.',
+    [['API','<code>Rte_Read_…</code>, <code>Rte_Write_…</code>, <code>Rte_Call_…</code>, generated per port'],['Routing','Same ECU: a plain copy in RAM. Another ECU: through COM and the network stack'],['Scheduling','Runnables are placed in OS tasks. The RTE also keeps shared data consistent between tasks']],
+    ['app','svc','memio','cdd'],
+    'When the window SWC calls <code>Rte_Write_MotorReq()</code>, the generated code either stores the value for a local SWC or passes it to <code>Com_SendSignal()</code> to go out on the bus.'],
+   svc:['Services layer','Services',
+    'Standard services every ECU needs, independent of the microcontroller: the operating system, start-up and mode management, diagnostics, fault memory, non-volatile data, crypto and message security.',
+    [['OS','OSEK-based: tasks, interrupts, alarms, schedule tables; memory and timing protection for safety ECUs'],['EcuM / BswM','Start-up, shutdown, sleep/wake-up and mode switching'],['COM','Packs signals into I-PDUs, handles cyclic/on-change sending and reception timeouts'],['DCM / DEM','UDS diagnostic services (sessions, 0x27, 0x22, 0x31) / fault events, DTCs and freeze frames'],['Csm / SecOC','Crypto jobs for the HSM / MAC and freshness value on protected messages']],
+    ['rte','coms','memio','ecua'],
+    'A tester sends <code>0x19 0x02</code> (read DTCs). DCM decodes the request, asks DEM for matching DTCs, and sends the response back down the stack.'],
+   coms:['Services layer','Communication services',
+    'Bus-independent handling of messages above the hardware drivers. Upper modules (COM, DCM) never know which bus a PDU uses; these modules route, segment and connect it.',
+    [['PduR','PDU router: sends each PDU to the right lower module (CanIf, CanTp, SoAd) or gateways it between buses'],['CanTp','ISO 15765-2 transport: splits long diagnostic messages into first/consecutive frames with flow control'],['DoIP / SoAd','ISO 13400 diagnostics over IP; Socket Adaptor maps PDUs to TCP/UDP sockets'],['ComM','Requests and releases network communication (full, silent, no communication)']],
+    ['svc','comhw'],
+    'A 40-byte UDS response does not fit one classic CAN frame. PduR hands it to CanTp, which sends a First Frame, waits for Flow Control, then sends Consecutive Frames.'],
+   memio:['Services / ECU abstraction','Memory & I/O',
+    '<b>NvM</b> keeps data that must survive power-off (learned values, odometer, configuration) in RAM mirrors and writes them to flash or EEPROM. <b>IoHwAb</b> gives sensor/actuator SWCs a clean signal-level view of pins and ADC channels.',
+    [['NvM blocks','RAM mirror + CRC + optional redundant copy; written on request or at shutdown'],['IoHwAb','Turns “ADC channel 7, raw 2048” into “pedal position 50 %”; ECU-specific, written per board'],['Why here','The application asks for “store this block” or “read this signal”, never for an address or a pin']],
+    ['rte','svc','memhw','ecua'],
+    'At ignition off, EcuM asks NvM to write all changed blocks. NvM passes each block to MemIf, which selects Fee to store it in data flash.'],
+   cdd:['Crosses all layers','Complex device drivers (CDD)',
+    'The escape hatch for anything too fast or too special for the layered path: fuel injection timed to crank angle, motor-control PWM, a custom sensor protocol. A CDD can access the microcontroller directly and still offer ports to SWCs through the RTE.',
+    [['When','Deadlines of microseconds, or hardware AUTOSAR does not standardise'],['Access','Direct to peripherals and interrupts, alongside or instead of MCAL'],['Cost','Not portable: it is rewritten for each microcontroller, so keep it small']],
+    ['rte','hw'],
+    'An engine ECU fires injectors at a crank angle. Waiting for an RTE task would add jitter, so a CDD reacts in the crank-tooth interrupt and drives the injector output directly.'],
+   ecua:['ECU abstraction layer','ECU abstraction',
+    'Hides how <b>this circuit board</b> is built. It knows which peripherals are on-chip and which sit on external chips over SPI, so the layers above see one uniform interface.',
+    [['On-board devices','External watchdog, system-basis chip (SBC), power supply ICs'],['External devices','Transceivers, external EEPROM or ADC on SPI'],['Interfaces','WdgIf and similar modules pick the right driver, internal or external']],
+    ['svc','memio','mcal'],
+    'WdgM checks that the critical tasks ran. If they did, WdgIf triggers the watchdog, which may be inside the MCU or in an external SBC.'],
+   comhw:['ECU abstraction layer','Communication hardware abstraction',
+    'One interface per bus type that does not depend on which CAN or Ethernet controller is used, on-chip or external.',
+    [['CanIf / LinIf / EthIf','Map PDU IDs to hardware objects, dispatch receive indications and transmit confirmations'],['Transceiver drivers','CanTrcv, EthTrcv: wake-up, sleep and error states of the physical-layer chip'],['Hand-off','Above: PduR and CanTp. Below: the MCAL bus drivers']],
+    ['coms','mcalc'],
+    'A frame arrives: the Can driver calls <code>CanIf_RxIndication()</code>, CanIf looks up the PDU and passes it to PduR, which delivers it to COM.'],
+   memhw:['ECU abstraction layer','Memory hardware abstraction',
+    'Makes flash look like EEPROM, and hides whether storage is internal or external.',
+    [['MemIf','Chooses the storage device for each NvM block'],['Fee','Flash EEPROM emulation: writes data in pages, handles erase cycles and wear levelling'],['Ea','EEPROM abstraction for a real (often external) EEPROM']],
+    ['memio','mcalm'],
+    'Data flash must be erased a whole sector at a time. Fee appends new versions of a block and erases old sectors in the background, so NvM can write small blocks often.'],
+   mcal:['Microcontroller abstraction layer','MCAL: microcontroller and I/O drivers',
+    'The only software that touches registers. Usually supplied by the chip vendor (Infineon, NXP, ST), configured with their tools for the exact part number.',
+    [['Mcu / Gpt / Wdg','Clocks and PLL, general-purpose timers, internal watchdog'],['Port / Dio','Pin modes and multiplexing / reading and writing digital pins'],['Adc / Pwm / Icu','Analogue conversion, PWM outputs, input capture for frequency and duty cycle'],['Spi','Serial link to external chips used by the ECU abstraction']],
+    ['ecua','hw'],
+    'Porting the ECU from one microcontroller to another means swapping and reconfiguring MCAL; everything above it can stay the same.'],
+   mcalc:['Microcontroller abstraction layer','MCAL: communication drivers',
+    'Drivers for the bus controllers built into the microcontroller.',
+    [['Can','Fills hardware message buffers, configures acceptance filters and bit timing, reports bus-off'],['Lin / Fr','LIN master scheduling; FlexRay controller (Fr) with its static and dynamic segments'],['Eth','Ethernet MAC: frame buffers and DMA descriptors']],
+    ['comhw','hw'],
+    '<code>Can_Write()</code> copies an L-PDU into a free hardware mailbox; the CAN controller then handles arbitration, bit stuffing and CRC on its own.'],
+   mcalm:['Microcontroller abstraction layer','MCAL: memory drivers',
+    'Low-level access to on-chip non-volatile memory.',
+    [['Fls','Erase, write and read internal flash; asynchronous jobs so the CPU is not blocked'],['Eep','Internal EEPROM driver where the chip has one'],['Note','Flashing a new application in the workshop is done by the bootloader, not by this stack']],
+    ['memhw','hw'],
+    'Fee asks <code>Fls_Write()</code> to program one page; Fls starts the job and reports completion in its periodic main function.'],
+   hw:['Hardware','Microcontroller hardware',
+    'The silicon: CPU cores, flash and RAM, timers, ADCs, CAN/LIN/Ethernet controllers, and in modern parts an HSM for security and lockstep cores for safety.',
+    [['Reached through','MCAL drivers, and directly by complex drivers'],['Examples','Infineon AURIX TC3xx, NXP S32K, Renesas RH850, ST Stellar']],
+    ['mcal','mcalc','mcalm','cdd'],
+    'Everything above MCAL is the same C code on any chip; only MCAL and complex drivers change when the hardware does.']
+  };
+  const keys=[...st.querySelectorAll('[data-k]')].map(b=>b.dataset.k);
+  const blk=k=>st.querySelector(`[data-k="${k}"]`);
+  st.querySelectorAll('[data-k]').forEach(b=>{b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-pressed','false');b.setAttribute('aria-controls','as-exp')});
+  let cur=null;
+  function show(k,focus){
+    const d=D[k];if(!d)return;cur=k;
+    st.querySelectorAll('[data-k]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.k===k?'true':'false');b.classList.toggle('as-nb',d[4].includes(b.dataset.k))});
+    const i=keys.indexOf(k),pv=keys[i-1],nx=keys[i+1];
+    ex.innerHTML=`<span class="as-tag">${d[0]}</span><h4>${d[1]}</h4><p>${d[2]}</p><dl>${d[3].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}<dt>Talks to</dt><dd>${d[4].map(x=>D[x][1]).join(' · ')} <span class="small muted">(outlined in the diagram)</span></dd></dl><p class="as-ex"><b>Example.</b> ${d[5]}</p><div class="as-nav">${pv?`<button type="button" data-go="${pv}">← ${D[pv][1]}</button>`:'<span></span>'}${nx?`<button type="button" data-go="${nx}">${D[nx][1]} →</button>`:'<span></span>'}</div>`;
+    if(focus)blk(k).focus({preventScroll:true});
+  }
+  const reveal=()=>{const r=ex.getBoundingClientRect();if(r.top>innerHeight-120)ex.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})};
+  st.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){show(b.dataset.k);reveal()}});
+  st.addEventListener('keydown',e=>{const b=e.target.closest('[data-k]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(b.dataset.k);reveal()}});
+  ex.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go,true);const r=blk(g.dataset.go).getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)blk(g.dataset.go).scrollIntoView({block:'nearest'})}});
+  show('app');
+  })();
+  </script>
 
   <h2>Following a message through the stack</h2>
   <p>A signal crosses the whole stack twice: down through the sender's basic software and up through the receiver's. Each module only knows the one above and below it, and the data changes shape on the way — a <b>signal</b> in the application, an <b>I-PDU</b> in COM and PduR, an <b>L-PDU</b> in the bus interface, and a <b>frame</b> on the wire. Pick a bus and step through it.</p>
