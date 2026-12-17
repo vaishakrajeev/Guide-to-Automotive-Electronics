@@ -829,15 +829,24 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <div class="fig-b scroll"><div id="dg-hy"></div></div>
     <div class="fig-f" id="hy-desc"></div>
   </figure>
+  <p><b>Real cars by topology.</b> Manufacturers mix these principles, so some systems sit between two classes.</p>
   <div class="tbl"><table>
-    <thead><tr><th>Class</th><th>Start/stop</th><th>Regen braking</th><th>Electric boost</th><th>Electric driving</th><th>Typical system (2026)</th></tr></thead>
+    <thead><tr><th>Topology</th><th>How the engine reaches the wheels</th><th>Examples on sale</th></tr></thead>
     <tbody>
-      <tr><td><b>Micro</b></td><td>✓</td><td>Limited</td><td>–</td><td>–</td><td>12 V, enhanced starter, AGM/EFB battery</td></tr>
-      <tr><td><b>Mild</b></td><td>✓</td><td>✓</td><td>✓</td><td>Very limited</td><td>48 V belt starter-generator (P0), roughly 10–25 kW</td></tr>
-      <tr><td><b>Full (strong)</b></td><td>✓</td><td>✓</td><td>✓</td><td>✓ short range</td><td>200–400 V+, P2 or power-split / dedicated hybrid transmission</td></tr>
-      <tr><td><b>Plug-in</b></td><td>✓</td><td>✓</td><td>✓</td><td>✓ 50–100+ km</td><td>Full hybrid with a larger, grid-chargeable pack</td></tr>
+      <tr><td><b>Series</b></td><td>Never. The engine only drives a generator; one or two motors drive the wheels</td><td>Nissan Qashqai e-Power and X-Trail e-Power (the X-Trail adds a rear motor for e-4ORCE all-wheel drive)</td></tr>
+      <tr><td><b>Parallel</b></td><td>Through the normal gearbox; the motor sits on the same driveline and adds torque</td><td>Hyundai Tucson Hybrid and Kia Sportage Hybrid (motor inside a 6-speed automatic); BMW 330e (motor inside the 8-speed Steptronic)</td></tr>
+      <tr><td><b>Power-split</b></td><td>Partly mechanical, partly electrical, through a planetary gear (e-CVT)</td><td>Toyota Hybrid System: Prius, Camry, Toyota Innova Hycross, Urban Cruiser Hyryder, and the Maruti Grand Vitara and Invicto that share it</td></tr>
+      <tr><td><b>Series-parallel (two-motor)</b></td><td>Series at low and medium speed; a clutch locks the engine to the wheels for highway cruising</td><td>Honda e:HEV (City e:HEV, CR-V e:HEV); BYD DM-i plug-ins such as the Sealion 6 and Seal 6 DM-i</td></tr>
     </tbody></table></div>
-  <p><b>P0–P4</b> name where the motor sits in a parallel hybrid: P0 on the belt (replaces the alternator), P1 on the crankshaft, P2 between clutch and gearbox, P3 on the gearbox output, P4 on the other axle (electric all-wheel drive). <b>Regenerative braking</b> needs cooperation with the brake system: the brake ECU fills in the friction torque the motor cannot provide (at low speed, a full battery, or during ABS intervention) so the driver feels one consistent pedal. Today's brake-by-wire units do this blending without the driver noticing.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Class</th><th>Start/stop</th><th>Regen braking</th><th>Electric boost</th><th>Electric driving</th><th>Typical system (2026)</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td><b>Micro</b></td><td>✓</td><td>Limited</td><td>–</td><td>–</td><td>12 V, enhanced starter, AGM/EFB battery</td><td>Mahindra Micro Hybrid start-stop (Scorpio, Bolero); most new petrol and diesel cars with auto start-stop</td></tr>
+      <tr><td><b>Mild</b></td><td>✓</td><td>✓</td><td>✓</td><td>Very limited</td><td>48 V belt starter-generator (P0), roughly 10–25 kW</td><td>Ford Puma EcoBoost Hybrid (48 V, 11.5 kW belt starter-generator); Mercedes EQ Boost (48 V integrated starter-generator). 12 V versions: Maruti SHVS, Mahindra Intelli-Hybrid</td></tr>
+      <tr><td><b>Full (strong)</b></td><td>✓</td><td>✓</td><td>✓</td><td>✓ short range</td><td>200–400 V+, P2 or power-split / dedicated hybrid transmission</td><td>Toyota Innova Hycross and Urban Cruiser Hyryder, Maruti Grand Vitara, Honda City e:HEV, Hyundai Tucson Hybrid, Nissan Qashqai e-Power</td></tr>
+      <tr><td><b>Plug-in</b></td><td>✓</td><td>✓</td><td>✓</td><td>✓ 50–100+ km</td><td>Full hybrid with a larger, grid-chargeable pack</td><td>BMW 330e, Volvo XC90 T8, BYD Sealion 6 DM-i</td></tr>
+    </tbody></table></div>
+  <p><b>P0–P4</b> name where the motor sits in a parallel hybrid: P0 on the belt (replaces the alternator; Ford Puma EcoBoost Hybrid), P1 on the crankshaft (Mercedes EQ Boost starter-generator between engine and gearbox), P2 between clutch and gearbox (Hyundai Tucson Hybrid, BMW 330e), P3 on the gearbox output (rarely used alone in cars), P4 on the other axle for electric all-wheel drive (the rear-axle motor of the Volvo XC90 T8). Many systems combine two positions: Hyundai Motor Group's hybrids are moving from a P0+P2 to a P1+P2 layout, starting with the latest Palisade. <b>Regenerative braking</b> needs cooperation with the brake system: the brake ECU fills in the friction torque the motor cannot provide (at low speed, a full battery, or during ABS intervention) so the driver feels one consistent pedal. Today's brake-by-wire units do this blending without the driver noticing.</p>
 
   <h2>Battery and BMS</h2>
   <p>A pack is cells in series (to raise voltage) and parallel (to raise capacity). A 96S pack of NMC cells sits around 350 V nominal; 800 V platforms use roughly 192S. The BMS keeps every cell inside its safe window.</p>
