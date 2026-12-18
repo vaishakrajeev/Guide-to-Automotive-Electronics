@@ -1725,7 +1725,17 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p>Why the stuff count? In classical CAN two bit flips can create one stuff condition and remove another; the receiver then shifts its view of the frame and the CRC can miss it. Counting the dynamic stuff bits, and protecting that count with Gray code and parity, closes that hole. Faults that flip a bit (type A) are caught by the CRC (Hamming distance 6, so up to 5 random bit errors); faults that make a receiver drop or insert a bit through wrong resynchronisation (type B) are caught by the stuff count and the fixed stuff bits.</p>
 
   <h2>Error confinement: how CAN isolates a faulty node</h2>
-  <p>Every node keeps two counters: a transmit error counter (TEC) and a receive error counter (REC). Errors push them up, successful frames pull them down. A node that keeps causing errors first loses the right to destroy other nodes' frames (error-passive), and finally disconnects itself (bus-off). The bus stays usable for everyone else.</p>
+  <p>Every node keeps two counters: a transmit error counter (TEC) and a receive error counter (REC). Errors push them up (a transmit error adds 8, a receive error usually adds 1), and each successful frame pulls them down by 1. The counter values put the node in one of three states:</p>
+  <ul>
+    <li><b>Error-active</b> (TEC and REC both ≤ 127). The normal state. The node takes full part in communication. When it detects an error it sends an <b>active error flag</b>: six dominant bits that overwrite the bus and break the frame for every node, so all of them discard it and the sender retransmits.</li>
+    <li><b>Error-passive</b> (TEC or REC &gt; 127). The node is still on the bus: it sends and receives frames and <b>still takes part in arbitration</b> like any other node. Two things change:
+      <ul>
+        <li>When it detects an error it can only send a <b>passive error flag</b> of six recessive bits. Other nodes' dominant bits override it, so a node that may itself be the faulty one can no longer destroy frames that every other node received correctly.</li>
+        <li>After each frame it transmits, it must wait an extra 8 bit times (<i>suspend transmission</i>) before it may start another. Healthy nodes get the first chance at the bus.</li>
+      </ul></li>
+    <li><b>Bus-off</b> (TEC &gt; 255). The node disconnects itself: it no longer transmits, acknowledges frames or competes in arbitration. It may return only after it has seen 128 sequences of 11 recessive bits, and most ECUs also wait for their software to allow it.</li>
+  </ul>
+  <p>So a node that keeps causing errors is first stopped from disturbing other nodes' frames, and then removed from the bus. The bus stays usable for everyone else.</p>
   <figure class="fig">
     <div class="fig-h"><span class="cap"><b>Fig. 7.4</b> · Fault-confinement state machine (ISO 11898-1 counter rules, simplified)</span>
       <div class="ctrls"><button class="btn warn" id="ec-txe">Transmit error (+8 TEC)</button><button class="btn warn" id="ec-rxe">Receive error (+1 REC)</button><button class="btn" id="ec-txok">Frame sent OK (−1 TEC)</button><button class="btn" id="ec-rxok">Frame received OK (−1 REC)</button><button class="btn" id="ec-burst">Faulty transceiver: 10 × TX errors</button><button class="btn" id="ec-rec">Bus-off recovery</button><button class="btn" id="ec-reset">Reset</button></div></div>
