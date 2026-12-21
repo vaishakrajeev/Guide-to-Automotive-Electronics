@@ -6,7 +6,8 @@ A static, single-page website: no build step, no server code, no database. All d
 
 | File | Purpose |
 |---|---|
-| `index.html` | The whole site (HTML, CSS and JavaScript in one file) |
+| `index.html` | The main guide (HTML, CSS and JavaScript in one file) |
+| `diagnostics.html`, `ethernet.html`, `crypto.html` | Deep-dive pages, each opened only from its "Click here" link in the main guide |
 | `favicon.svg` | Browser-tab icon |
 | `robots.txt` | Allows search engines to index the site |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is |

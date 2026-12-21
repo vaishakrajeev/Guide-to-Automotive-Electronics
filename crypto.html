@@ -1,0 +1,1349 @@
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("ae-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script><title>Cryptography essentials · Vaishak Rajeev&#39;s Guide to Automotive Electronics</title><meta name="description" content="The cryptography behind automotive cybersecurity: AES, CMAC, SHA-256, RSA, ECC, signatures and PKI, TLS 1.3, side channels, post-quantum and SecOC, with simulators."><meta name="author" content="Vaishak Rajeev"><meta property="og:title" content="Cryptography essentials for automotive cybersecurity"><meta property="og:description" content="Simulators and diagrams for every core cryptographic algorithm, for students and working engineers."><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: engineering-notebook, matching the Guide to Automotive Electronics — chapter rail on the left, a reading column with figure panels */
+:root{
+  --paper:#edf0f3; --sheet:#fafbfc; --ink:#15202b; --ink-2:#4d5b69; --rule:#cfd6dd; --rule-2:#97a4b0;
+  --accent:#0b6b73; --accent-soft:#dbebed; --on-accent:#ffffff;
+  --signal:#d4520e; --signal-soft:#fbe7dc; --lv:#1f6fbf; --violet:#6a3fd1;
+  --good:#2b7a3b; --good-soft:#e0f0e3; --bad:#bf322b; --bad-soft:#f8e1df; --warn:#a86400; --warn-soft:#fbefd9;
+  --f-disp:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#10171e; --sheet:#17212b; --ink:#e2e8ee; --ink-2:#9aa9b7; --rule:#2b3947; --rule-2:#526476;
+  --accent:#45b9c1; --accent-soft:#15343a; --on-accent:#0b1a1d;
+  --signal:#ff8a47; --signal-soft:#3a2418; --lv:#5aa5f0; --violet:#a28bf5;
+  --good:#5ccf73; --good-soft:#173322; --bad:#ff7b72; --bad-soft:#3a1d1c; --warn:#f0b54a; --warn-soft:#3a2d14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#10171e; --sheet:#17212b; --ink:#e2e8ee; --ink-2:#9aa9b7; --rule:#2b3947; --rule-2:#526476;
+  --accent:#45b9c1; --accent-soft:#15343a; --on-accent:#0b1a1d;
+  --signal:#ff8a47; --signal-soft:#3a2418; --lv:#5aa5f0; --violet:#a28bf5;
+  --good:#5ccf73; --good-soft:#173322; --bad:#ff7b72; --bad-soft:#3a1d1c; --warn:#f0b54a; --warn-soft:#3a2d14; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.62 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+img{max-width:100%}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px;border-radius:4px}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;max-width:1300px;margin:0 auto}
+
+.theme-tg{position:fixed;top:14px;right:16px;z-index:1000;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border:1px solid var(--rule-2);border-radius:999px;background:var(--sheet);color:var(--ink);font:600 13px var(--f-body);cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.45)}
+.theme-tg:hover{border-color:var(--accent)}
+.theme-tg svg{width:20px;height:20px}
+.theme-tg .sun{display:none}
+:root[data-theme="dark"] .theme-tg .sun{display:block}
+:root[data-theme="dark"] .theme-tg .moon{display:none}
+@media (max-width:720px){.theme-tg{top:10px;right:10px;padding:0 10px}.theme-tg .lbl-t{display:none}}
+
+/* Rail */
+.side{position:sticky;top:0;height:100vh;overflow:auto;padding-block:28px 24px;display:flex;flex-direction:column;gap:28px}
+.brand{text-decoration:none;color:var(--ink);display:block}
+.brand .by{display:block;font:500 11px/1.2 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
+.brand .nm{display:block;font:700 29px/.95 var(--f-disp);text-transform:uppercase;letter-spacing:.005em}
+.brand .nm em{font-style:normal;color:var(--accent)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:grid;grid-template-columns:28px 1fr;align-items:baseline;padding:7px 10px;border-radius:6px;text-decoration:none;color:var(--ink-2);font-weight:500;font-size:14.5px}
+.nav a .n{font:700 11.5px var(--f-mono);color:var(--nc,var(--rule-2))}
+.nav a:hover{color:var(--ink);background:var(--sheet)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--ink)}
+.side .foot{margin-top:auto;font:12px/1.5 var(--f-mono);color:var(--ink-2)}
+.side .foot a{color:var(--ink-2)}
+
+main{padding-block:32px 96px;min-width:0}
+.view{max-width:980px}
+
+/* Type */
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+h1,h2{font-family:var(--f-disp);text-transform:uppercase;text-wrap:balance;letter-spacing:.005em;margin:0}
+h1{font-weight:700;font-size:clamp(40px,6vw,62px);line-height:.95}
+h2{font-weight:600;font-size:28px;line-height:1.05;margin-top:56px;margin-bottom:14px}
+h3{font-size:16.5px;font-weight:600;margin:28px 0 8px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:18px;color:var(--ink-2);max-width:62ch;margin-top:16px}
+ul.plain{margin:0 0 12px;padding-left:20px;max-width:68ch}
+ul.plain li{margin:4px 0}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+code{background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.muted{color:var(--ink-2)}
+.small{font-size:13px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 32px}
+.cols > *{min-width:0}
+.ref{font:12px/1.5 var(--f-mono);color:var(--ink-2);border-left:3px solid var(--accent);padding:4px 10px;margin:14px 0 0;max-width:80ch}
+.eq{font:14px/1.7 var(--f-mono);background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:10px 14px;margin:10px 0 16px;overflow-x:auto;max-width:68ch}
+.eq b{color:var(--ch-ink,var(--accent))}
+
+/* Figures */
+.fig{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;margin:22px 0 26px;overflow:hidden}
+.fig-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.fig-h .cap{font:500 12.5px/1.3 var(--f-mono);color:var(--ink-2)}
+.fig-h .cap b{color:var(--ink);font-weight:600}
+.fig-b{padding:18px 16px}
+.fig-f{padding:10px 16px 14px;border-top:1px dashed var(--rule);font-size:13.5px;color:var(--ink-2)}
+.scroll{overflow-x:auto}
+.scroll > svg{min-width:640px}
+svg.dg{width:100%;height:auto;display:block}
+
+/* Controls */
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctrls + .ctrls{margin-top:10px}
+.btn{font:500 12.5px/1 var(--f-mono);border:1px solid var(--rule-2);background:var(--paper);color:var(--ink);padding:8px 12px;border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{color:var(--on-accent);filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:500 12.5px/1 var(--f-mono);border:0;background:var(--paper);color:var(--ink-2);padding:8px 12px;cursor:pointer;border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+label.rng{display:flex;align-items:center;gap:8px;font:12.5px var(--f-mono);color:var(--ink-2)}
+input[type=range]{accent-color:var(--accent);width:130px}
+select,input[type=number],input[type=text],textarea{font:14px var(--f-mono);color:var(--ink);background:var(--paper);border:1px solid var(--rule-2);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
+textarea{resize:vertical;line-height:1.45}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.fld i{font-style:normal;font-family:var(--f-mono);font-size:11px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
+.chip{display:inline-block;font:600 11.5px/1 var(--f-mono);padding:5px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);letter-spacing:.03em}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.sig{background:var(--signal-soft);color:var(--signal)}
+.out{font:13px/1.55 var(--f-mono);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;word-break:break-all;margin-top:10px}
+.out b{color:var(--ch-ink,var(--accent))}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;font:13px/1.5 var(--f-mono);margin-top:10px}
+.kv dt{color:var(--ink-2)} .kv dd{margin:0;word-break:break-all}
+.kv dd b{color:var(--ch-ink,var(--accent))}
+.status{margin-top:12px;font-size:14px;min-height:1.6em}
+
+/* Tables */
+.tbl{overflow-x:auto;margin:14px 0 22px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:600 11px/1.3 var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);background:var(--paper);white-space:nowrap}
+td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:13px}
+td.mono{font-family:var(--f-mono);font-size:13px}
+
+/* SVG diagram vocabulary */
+.dg text{font-family:var(--f-body);fill:var(--ink);font-size:12px}
+.dg .t{font-weight:600;font-size:12.5px}
+.dg .s{fill:var(--ink-2);font-size:11px}
+.dg .lbl{font:500 10.5px var(--f-mono);fill:var(--ink-2);letter-spacing:.04em}
+.dg .blk{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2}
+.dg .blk.acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.dg .blk.hv{fill:var(--signal-soft);stroke:var(--signal);stroke-width:1.5}
+.dg .blk.ok{fill:var(--good-soft);stroke:var(--good);stroke-width:1.5}
+.dg .blk.dim{opacity:.35}
+.dg .grp{fill:none;stroke:var(--rule-2);stroke-dasharray:4 4;stroke-width:1}
+.dg .wire{stroke:var(--rule-2);stroke-width:1.6;fill:none}
+.dg .wire.hot{stroke:var(--signal);stroke-width:2.2}
+.dg .wire.acc{stroke:var(--accent);stroke-width:2}
+.dg .grid{stroke:var(--rule);stroke-width:1}
+.dg .axis{stroke:var(--rule-2);stroke-width:1.2}
+.dg .curve{fill:none;stroke:var(--accent);stroke-width:2.4}
+.dg .curve2{fill:none;stroke:var(--signal);stroke-width:2.2}
+.dg .pt{fill:var(--signal);stroke:var(--sheet);stroke-width:2}
+.dg .pt2{fill:var(--accent);stroke:var(--sheet);stroke-width:2}
+.dg .pt3{fill:var(--good);stroke:var(--sheet);stroke-width:2}
+.dg .dot{fill:var(--rule-2)}
+.dg .xor{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2}
+
+/* Home */
+.hero{position:relative;isolation:isolate;padding:28px 26px 26px;border-radius:18px;overflow:hidden;background:var(--sheet);border:1px solid var(--rule)}
+.hero::before{content:"";position:absolute;inset:-40%;z-index:-1;background:
+ radial-gradient(closest-side at 18% 30%,color-mix(in srgb,#4263eb 26%,transparent),transparent),
+ radial-gradient(closest-side at 80% 20%,color-mix(in srgb,#ae3ec9 22%,transparent),transparent),
+ radial-gradient(closest-side at 60% 85%,color-mix(in srgb,#0c8599 22%,transparent),transparent);opacity:.75}
+.hero .by{font:500 13px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);display:block;margin-bottom:14px}
+.hero h1{font-size:clamp(44px,7.6vw,90px);line-height:.88}
+.hero h1 span{color:var(--accent)}
+.hexrain{font:500 12px/1.5 var(--f-mono);color:var(--ink-2);margin-top:18px;white-space:nowrap;overflow:hidden;opacity:.9}
+.hexrain b{color:var(--accent)}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:20px}
+.idx a{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-top:3px solid var(--c,var(--accent));border-radius:10px;padding:16px 16px 14px;min-width:0}
+.idx a:hover{border-color:var(--c,var(--accent))}
+.idx .n{font:600 11.5px var(--f-mono);color:var(--c,var(--accent));letter-spacing:.1em}
+.idx .tt{font:600 22px/1.05 var(--f-disp);text-transform:uppercase}
+.idx .d{font-size:13.5px;color:var(--ink-2)}
+.idx .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.idx .tags span{font:500 10.5px var(--f-mono);color:var(--ink-2);border:1px solid var(--rule);border-radius:4px;padding:2px 6px}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:500 12.5px var(--f-mono)}
+.path a{padding:5px 9px;border-radius:6px;border:1px solid var(--rule-2);background:var(--sheet);text-decoration:none;color:var(--ink)}
+.path span{color:var(--rule-2)}
+
+/* Callouts */
+.car{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;border:1px solid var(--rule);border-left:4px solid #1098ad;border-radius:8px;background:color-mix(in srgb,#1098ad 8%,var(--sheet));padding:12px 14px;margin:18px 0;max-width:80ch}
+.car svg{width:34px;height:34px;color:#1098ad}
+.car b.h{display:block;font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#1098ad;margin-bottom:2px}
+.car p{margin:0 0 6px;font-size:14.5px}
+.car p:last-child{margin:0}
+.note{border-left:3px solid var(--warn);background:var(--warn-soft);padding:8px 12px;border-radius:0 6px 6px 0;font-size:14px;max-width:80ch;margin:12px 0}
+.lec{display:inline-block;font:600 10.5px/1 var(--f-mono);padding:4px 6px;border-radius:4px;background:var(--ch-soft,var(--accent-soft));color:var(--ch-ink,var(--accent));text-decoration:none;margin:0 2px}
+
+/* Revision box */
+.revise{margin-top:56px;border-top:3px solid var(--ink);padding-top:14px}
+.revise h2{margin-top:0;font-size:22px}
+.revise ol{padding-left:22px;max-width:70ch;margin:8px 0 0}
+.revise li{margin:6px 0}
+
+/* Byte grids (AES state, keystreams) */
+.st{display:grid;grid-template-columns:repeat(4,44px);gap:4px;font:600 13px var(--f-mono)}
+.st div{height:36px;display:grid;place-items:center;border-radius:5px;background:var(--paper);border:1px solid var(--rule-2);transition:background .25s}
+.st div.chg{background:var(--signal-soft);border-color:var(--signal)}
+.st div.k{background:var(--accent-soft);border-color:var(--accent)}
+.st-wrap{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.st-wrap h4{margin:0 0 6px;font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.rnd{display:flex;flex-wrap:wrap;gap:3px;margin:12px 0}
+.rnd button{font:500 11.5px var(--f-mono);border:1px solid var(--rule);background:var(--paper);color:var(--ink-2);border-radius:4px;padding:4px 6px;cursor:pointer}
+.rnd button[aria-current="true"]{background:var(--ch,var(--accent));border-color:var(--ch,var(--accent));color:#fff}
+.bitrow{display:flex;flex-wrap:wrap;gap:3px;font:600 12.5px var(--f-mono)}
+.bitrow span{width:24px;height:28px;display:grid;place-items:center;border:1px solid var(--rule-2);border-radius:4px;background:var(--paper)}
+.bitrow span.on{background:var(--ink);color:var(--paper)}
+.bitrow span.tap{box-shadow:inset 0 -3px 0 var(--signal)}
+.bitrow span.diff{background:var(--signal);color:#fff;border-color:var(--signal)}
+.hexbox{font:500 13px/1.6 var(--f-mono);word-break:break-all}
+.hexbox span.diff{background:var(--signal-soft);color:var(--signal);border-radius:2px}
+
+/* Frequency bars */
+.freq{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:3px;align-items:end;height:140px;margin-top:8px}
+.freq div{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.freq i{display:block;background:var(--ch,var(--accent));border-radius:3px 3px 0 0;min-height:1px}
+.freq em{position:absolute;left:0;right:0;bottom:0;border-top:2px dashed var(--ink-2);pointer-events:none}
+.freq-l{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:3px;font:500 11px var(--f-mono);text-align:center;color:var(--ink-2);margin-top:4px}
+
+/* Playfair */
+.pf{display:grid;grid-template-columns:repeat(5,40px);gap:4px;font:700 16px var(--f-mono)}
+.pf div{height:40px;display:grid;place-items:center;border:1px solid var(--rule-2);border-radius:6px;background:var(--paper)}
+.pf div.a{background:var(--signal-soft);border-color:var(--signal)}
+.pf div.b{background:var(--accent-soft);border-color:var(--accent)}
+.pf div.ca,.pf div.cb{outline:3px solid var(--good);outline-offset:-3px}
+
+/* Logs / sequence */
+.log{font:12.5px/1.45 var(--f-mono);max-height:340px;overflow:auto;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
+.log div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:7px 10px;border-bottom:1px solid var(--rule)}
+.log div:last-child{border-bottom:0}
+.log .who{font-weight:600}
+.log .c .who{color:var(--accent)} .log .s .who{color:var(--signal)} .log .x .who{color:var(--bad)}
+.log .why{color:var(--ink-2);font-family:var(--f-body);font-size:12.5px;display:block;margin-top:2px}
+
+/* Heat tables (DDT/LAT) */
+.heat{border-collapse:collapse;font:500 11.5px var(--f-mono);min-width:560px}
+.heat td,.heat th{border:1px solid var(--rule);text-align:center;padding:4px 0;width:30px;cursor:default}
+.heat th{background:var(--paper);font-size:10.5px;letter-spacing:0;text-transform:none;padding:4px}
+.heat td.sel{outline:2px solid var(--signal);outline-offset:-2px}
+.heat td{cursor:pointer}
+
+/* Trace (SPA) */
+.trace{display:flex;align-items:flex-end;gap:2px;height:80px;overflow-x:auto;padding:4px 0;border-bottom:1px solid var(--rule)}
+.trace i{flex:0 0 auto;width:12px;border-radius:2px 2px 0 0;background:var(--accent)}
+.trace i.m{background:var(--signal)}
+
+@media (max-width: 920px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0}
+  .side{position:sticky;height:auto;padding-block:12px 10px;gap:10px;background:var(--paper);z-index:5;border-bottom:1px solid var(--rule);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .brand .nm{font-size:21px;padding-right:56px}
+  .brand .by{font-size:10px;margin-bottom:3px}
+  .nav{flex-direction:row;overflow-x:auto;gap:4px;scrollbar-width:none}
+  .nav a{display:flex;gap:6px;white-space:nowrap;padding:6px 10px;font-size:13.5px}
+  .side .foot{display:none}
+  main{padding-top:24px}
+}
+@media (max-width: 600px){
+  .grid2,.grid3,.grid4{grid-template-columns:minmax(0,1fr)}
+  .st{grid-template-columns:repeat(4,38px)}
+  .pf{grid-template-columns:repeat(5,34px)}.pf div{height:34px}
+  .freq-l{font-size:9px}
+  h2{margin-top:44px}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Chapter colours ---------- */
+#classical{--ch:#e8590c}#maths{--ch:#7048e8}#block{--ch:#1c7ed6}#stream{--ch:#0c8599}#hash{--ch:#2f9e44}#pubkey{--ch:#ae3ec9}
+#sign{--ch:#f08c00}#attacks{--ch:#e03131}#protocols{--ch:#4263eb}#future{--ch:#66a80f}#vehicle{--ch:#1098ad}#timeline{--ch:#b5651d}#lectures{--ch:#d6336c}#about{--ch:#0ca678}#home{--ch:var(--accent)}
+section.view{--ch-soft:color-mix(in srgb,var(--ch) 12%,var(--sheet));--ch-ink:color-mix(in srgb,var(--ch) 82%,var(--ink))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) section.view{--ch-ink:color-mix(in srgb,var(--ch) 70%,white)}}
+:root[data-theme="dark"] section.view{--ch-ink:color-mix(in srgb,var(--ch) 70%,white)}
+section.view .eyebrow{color:var(--ch-ink)}
+section.view > h1{position:relative;padding-bottom:14px}
+section.view > h1::after{content:"";position:absolute;left:0;bottom:0;width:120px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--ch),color-mix(in srgb,var(--ch) 30%,transparent))}
+section.view h2{position:relative;padding-left:14px}
+section.view h2::before{content:"";position:absolute;left:0;top:.12em;bottom:.12em;width:5px;border-radius:3px;background:var(--ch)}
+section.view .revise h2::before{display:none}
+section.view .revise h2{padding-left:0}
+section.view .fig{border-top:3px solid var(--ch);box-shadow:0 1px 0 var(--rule),0 10px 30px -18px color-mix(in srgb,var(--ch) 45%,transparent)}
+section.view .fig-h{background:var(--ch-soft)}
+section.view .fig-h .cap b{color:var(--ch-ink)}
+section.view .revise{border-top-color:var(--ch);background:linear-gradient(180deg,var(--ch-soft),transparent 140px);padding:14px 16px 6px;border-radius:0 0 10px 10px}
+section.view .ref{border-left-color:var(--ch)}
+section.view .tbl th{background:var(--ch-soft)}
+section.view .btn.pri{background:var(--ch);border-color:var(--ch);color:#fff}
+section.view .lede{border-left:3px solid color-mix(in srgb,var(--ch) 40%,transparent);padding-left:14px}
+.nav a[href="#classical"]{--nc:#e8590c}.nav a[href="#maths"]{--nc:#7048e8}.nav a[href="#block"]{--nc:#1c7ed6}.nav a[href="#stream"]{--nc:#0c8599}.nav a[href="#hash"]{--nc:#2f9e44}.nav a[href="#pubkey"]{--nc:#ae3ec9}.nav a[href="#sign"]{--nc:#f08c00}.nav a[href="#attacks"]{--nc:#e03131}.nav a[href="#protocols"]{--nc:#4263eb}.nav a[href="#future"]{--nc:#66a80f}.nav a[href="#sources"]{--nc:#d6336c}.nav a[href="#vehicle"]{--nc:#1098ad}.nav a[href="#timeline"]{--nc:#b5651d}.nav a[href="#lectures"]{--nc:#d6336c}.nav a[href="#about"]{--nc:#0ca678}
+
+/* SecOC PDU */
+.pdu{display:flex;flex-wrap:wrap;gap:4px;font:500 12.5px var(--f-mono);margin:12px 0}
+.pdu span{padding:6px 9px;border-radius:5px;border:1px solid var(--rule-2)}
+.pdu .id{background:var(--paper)} .pdu .pl{background:var(--signal-soft);border-color:var(--signal)} .pdu .fv{background:var(--accent-soft);border-color:var(--accent)} .pdu .mac{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.xcp-opt{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.chips .btn[aria-pressed="true"]{background:var(--signal-soft);border-color:var(--signal)}
+
+/* Timeline */
+.tm-cat{display:inline-flex;align-items:center;gap:6px}
+.tm-cat i{width:10px;height:10px;border-radius:50%;background:var(--cc)}
+.tm-cat[aria-pressed="false"]{opacity:.45}
+.tm-cat[aria-pressed="true"]{border-color:var(--cc)}
+.tm{position:relative;margin-top:14px;padding-left:0}
+.tm-era{font:700 18px/1 var(--f-disp);text-transform:uppercase;letter-spacing:.04em;color:var(--ch-ink);margin:26px 0 10px 0;padding-left:118px}
+.tm-i{position:relative;border:1px solid var(--rule);border-left:4px solid var(--cc);border-radius:8px;background:var(--sheet);margin:0 0 8px 0;transition:box-shadow .3s}
+.tm-i.flash{box-shadow:0 0 0 3px var(--signal)}
+.tm-i summary{display:grid;grid-template-columns:96px 14px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;cursor:pointer;list-style:none}
+.tm-i summary::-webkit-details-marker{display:none}
+.tm-y{font:600 13px/1.4 var(--f-mono);color:var(--ink-2);text-align:right;padding-top:1px}
+.tm-dot{width:12px;height:12px;border-radius:50%;background:var(--cc);margin-top:4px;box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 22%,transparent)}
+.tm-b{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tm-n{font-weight:600;font-size:15.5px}
+.tm-w{font-size:13.5px;color:var(--ink-2)}
+.tm-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tm-i[open] summary{border-bottom:1px dashed var(--rule)}
+.tm-d{padding:10px 14px 14px 132px;font-size:14px}
+.tm-sw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px}
+.tm-sw ul{margin:4px 0 0;padding-left:18px}.tm-sw li{margin:2px 0}
+.tm-h{font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase}
+.tm-h.good{color:var(--good)}.tm-h.bad{color:var(--bad)}
+@media (max-width:600px){.tm-era{padding-left:0}.tm-i summary{grid-template-columns:62px 12px minmax(0,1fr);gap:8px}.tm-y{font-size:11.5px}.tm-d{padding-left:14px}.tm-sw{grid-template-columns:minmax(0,1fr)}}
+
+/* About */
+.me-card{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:center;background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:18px;margin-top:22px}
+.me-card img{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid var(--ch)}
+.me-name{font:700 30px/1 var(--f-disp);text-transform:uppercase;margin:0 0 6px}
+@media (max-width:600px){.me-card{grid-template-columns:minmax(0,1fr);text-align:center}.me-card img{margin:0 auto}}
+</style>
+  <script data-goatcounter="https://vaishakrajeev.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</head><body>
+<button type="button" class="theme-tg" id="theme-tg" aria-label="Switch to dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><span class="lbl-t">Dark</span></button>
+<script>
+(()=>{const r=document.documentElement,b=document.getElementById('theme-tg'),l=b.querySelector('.lbl-t');
+const sync=()=>{const d=r.getAttribute('data-theme')==='dark';l.textContent=d?'Light':'Dark';b.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme');b.title=b.getAttribute('aria-label')};
+b.addEventListener('click',()=>{const n=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('ae-theme',n)}catch(e){}sync();window.dispatchEvent(new Event('themechange'))});
+sync();})();
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--rule-2)"/></marker>
+<marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--signal)"/></marker>
+<marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker>
+<symbol id="i-car" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 16v-3.5l2-5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5l2 5V16a1 1 0 0 1-1 1h-1M3 16a1 1 0 0 0 1 1h1m0 0a2 2 0 1 0 4 0m-4 0a2 2 0 1 1 4 0m0 0h6m0 0a2 2 0 1 0 4 0m-4 0a2 2 0 1 1 4 0M4 12.5h16"/></symbol>
+</defs></svg>
+
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="#home"><span class="by">Vaishak Rajeev's Guide to Automotive Electronics</span><span class="nm"><em>Cryptography</em> essentials</span></a>
+    <nav class="nav" aria-label="Parts">
+      <a href="#home"><span class="n">00</span>Overview</a>
+      <a href="#block"><span class="n">01</span>Symmetric ciphers &amp; AES</a>
+      <a href="#hash"><span class="n">02</span>Hashes &amp; MACs</a>
+      <a href="#pubkey"><span class="n">03</span>Public-key cryptography</a>
+      <a href="#sign"><span class="n">04</span>Signatures &amp; PKI</a>
+      <a href="#attacks"><span class="n">05</span>Implementation attacks</a>
+      <a href="#protocols"><span class="n">06</span>Secure channels</a>
+      <a href="#future"><span class="n">07</span>Post-quantum</a>
+      <a href="#vehicle"><span class="n">08</span>Cryptography in the vehicle</a>
+      <a href="#sources"><span class="n">09</span>Standards &amp; sources</a>
+    </nav>
+    <div class="foot">A deep-dive page of the <a href="index.html#security">Guide to Automotive Electronics</a>.<br>← <a href="index.html#security">Back to Chapter 10, Cybersecurity</a></div>
+  </aside>
+  <main>
+<!-- ============ OVERVIEW ============ -->
+<section class="view" id="home">
+  <div class="hero">
+    <span class="by">Vaishak Rajeev's Guide to Automotive Electronics · deep dive</span>
+    <h1><span>Cryptography</span> essentials for automotive cybersecurity</h1>
+    <p class="lede">Chapter 10 of the guide explains what a vehicle must protect and which mechanisms do it: SecOC, secure boot, UDS 0x27 and 0x29, the HSM. This page explains the cryptography those mechanisms are built on, and only that. Each part pairs a short explanation with an algorithm you can step through, then shows where it sits in a car.</p>
+    <div class="hexrain" id="hexrain" aria-hidden="true"></div>
+  </div>
+
+  <h2 id="goals">What cryptography has to deliver in a car</h2>
+  <p>Vehicle security requirements come out of a TARA (ISO/SAE 21434) as security goals. Almost every goal reduces to one of a few cryptographic properties, and each property has a standard tool.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Property</th><th>Question it answers</th><th>Tool</th><th>Vehicle example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Integrity and authenticity</b> of messages</td><td>Did this frame come from a genuine ECU, unchanged?</td><td>MAC: AES-128-CMAC, HMAC (<a href="#mac">Part 2</a>)</td><td>SecOC on CAN, CAN FD and Ethernet</td></tr>
+      <tr><td><b>Freshness</b></td><td>Is this a recording being replayed?</td><td>Counters, nonces, timestamps inside the MAC</td><td>SecOC freshness value; the random challenge in UDS 0x27 and 0x29</td></tr>
+      <tr><td><b>Confidentiality</b></td><td>Can an eavesdropper read it?</td><td>AES-GCM or AES-CTR, inside TLS or IPsec (<a href="#block">Part 1</a>, <a href="#protocols">Part 6</a>)</td><td>Backend link, encrypted update packages, DoIP over TLS</td></tr>
+      <tr><td><b>Authenticity of software</b></td><td>Is this firmware genuine and unmodified?</td><td>Hash, then signature: SHA-256 with ECDSA or RSA (<a href="#sign">Part 4</a>)</td><td>Secure boot, secure flashing, OTA updates (UN R156)</td></tr>
+      <tr><td><b>Entity authentication</b> and authorisation</td><td>Who is this tester, charger or phone, and what may it do?</td><td>Certificates and challenge–response (<a href="#pki">Part 4</a>)</td><td>UDS 0x29, ISO 15118 Plug &amp; Charge, digital key, V2X</td></tr>
+      <tr><td><b>Key protection</b></td><td>Can someone read the key out of the ECU?</td><td>HSM or SHE, true random numbers (<a href="#trust-anchors">Part 8</a>, <a href="#randomness">Part 1</a>)</td><td>Key slots in an Infineon AURIX HSM</td></tr>
+    </tbody></table></div>
+
+  <h2 id="sym-asym">Symmetric or asymmetric?</h2>
+  <div class="cols">
+    <div><h3>Symmetric (one shared key)</h3><p>AES, CMAC, HMAC. Fast in hardware and small: a SecOC MAC truncated to 24–64 bits fits in a CAN FD frame next to the data. The weakness is distribution: every party holds the same secret, so one leaked key compromises every ECU that shares it. Keys must be unique per ECU or per communication group and loaded in a protected way.</p></div>
+    <div><h3>Asymmetric (a key pair)</h3><p>RSA, ECDSA, ECDH. Anyone can verify with the public key, only the owner can sign, so no shared secret has to sit in the field. The cost is size and speed: an ECDSA P-256 signature is 64 bytes, an RSA-3072 one 384 bytes, and both take milliseconds rather than microseconds. Used at the vehicle's boundaries: testers, backend, chargers, V2X and software signing.</p></div>
+  </div>
+  <p>Real systems combine the two. Public-key cryptography authenticates the parties and agrees or delivers a key; symmetric cryptography then protects the bulk traffic. TLS 1.3 works this way, and so does the provisioning of SecOC keys into ECUs.</p>
+
+  <h2 id="levels">Comparable strengths</h2>
+  <p>Standards express strength as a security level in bits: the work of a brute-force search over a key of that length. New vehicle designs should target 128 bits, since the car will still be in service in the 2040s.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Security level</th><th>Symmetric</th><th>Hash (collision)</th><th>RSA / DH modulus</th><th>Elliptic curve</th></tr></thead>
+    <tbody>
+      <tr><td>112 bits</td><td>(3DES, retired)</td><td>SHA-224</td><td>2048 bits</td><td>224 bits</td></tr>
+      <tr><td><b>128 bits</b></td><td><b>AES-128</b></td><td><b>SHA-256</b></td><td>3072 bits</td><td><b>P-256, Ed25519</b></td></tr>
+      <tr><td>192 bits</td><td>AES-192</td><td>SHA-384</td><td>7680 bits</td><td>P-384</td></tr>
+      <tr><td>256 bits</td><td>AES-256</td><td>SHA-512</td><td>15360 bits</td><td>P-521, Ed448</td></tr>
+    </tbody></table></div>
+  <p class="small muted">After NIST SP 800-57 Part 1. A large quantum computer would break RSA and elliptic curves at every size, and roughly halve the strength of AES against key search; see <a href="#future">Part 7</a>.</p>
+
+  <h2 id="classical">Kerckhoffs' principle and why secret algorithms fail</h2>
+  <p>In 1883 Auguste Kerckhoffs wrote that a cipher must stay secure even if everything about it except the key falls into enemy hands. Secrecy of the design adds little, because a design can be extracted from one device and then works against all of them. A <b>known-plaintext attack</b> makes this concrete: an attacker who records enough seed–key pairs from a UDS 0x27 exchange, or challenge–response pairs from a key fob, can often reconstruct a weak proprietary function without ever seeing its code.</p>
+
+  <h2 id="lessons">Lessons from fifty years of broken ciphers</h2>
+  <div class="cols">
+    <div><h3>Secret designs fail</h3><p>Enigma, A5/1, KeeLoq, DST40, Hitag2 and Megamos Crypto were all proprietary, and all fell once someone reverse-engineered them. Every algorithm on the "secure" list was published and attacked in the open for years before it was trusted. Kerckhoffs said this in 1883.</p></div>
+    <div><h3>Key length erodes with time</h3><p>DES's 56 bits were adequate in 1977 and searchable in days by 1998. Any fixed key length loses about one bit of margin every year or two as computing gets cheaper, which is why standards set a security level (112, 128 bits) and revise it.</p></div>
+    <div><h3>Warnings come long before breaks</h3><p>MD5 had theoretical weaknesses in 1996 and practical collisions in 2004; SHA-1 had warnings in 2005 and a collision in 2017. The time to migrate is when the first credible weakness appears, not when the demonstration lands.</p></div>
+    <div><h3>Protocols and implementations break more often</h3><p>AES and RSA have survived decades, but WEP, SSL 3.0, TLS 1.0's CBC mode, PKCS#1 v1.5 padding and countless implementations have not. Most real-world breaks come from how a sound algorithm is used.</p></div>
+    <div><h3>Migrations take a decade or more</h3><p>SHA-1 was deprecated by NIST in 2011 and will be fully retired only by 2030. TLS 1.0 lived 22 years. Post-quantum migration is starting now for systems, like cars, that must stay secure into the 2040s.</p></div>
+    <div><h3>Even new designs can fall suddenly</h3><p>SIKE reached the fourth round of the NIST post-quantum competition and was then broken in 2022 in about an hour on one laptop core. Diversity (lattices, hashes, codes) and hybrids with classical algorithms are the hedge.</p></div>
+  </div>
+
+  <div class="car"><svg aria-hidden="true"><use href="#i-car"/></svg><div><b class="h">In the vehicle</b>
+    <p>Automotive history tells the same story in miniature: proprietary immobiliser and keyless-entry ciphers from the 1990s were broken one after another between 2005 and 2015, and the industry moved to AES-based SHE and HSMs, published protocols (SecOC, ISO 15118, IEEE 1609.2) and regulation (UN R155). The next step is post-quantum readiness for vehicles still on the road in 2040.</p></div></div>
+
+  <h2>Parts</h2>
+  <div class="idx">
+    <a href="#block" style="--c:#1c7ed6"><span class="n">PART 01</span><span class="tt">Symmetric ciphers, AES &amp; randomness</span><span class="d">Confusion and diffusion, AES round by round, modes of operation and AES-GCM, and why keys and challenges need a true random source.</span><span class="tags"><span>AES round stepper</span><span>ECB penguin</span></span></a>
+    <a href="#hash" style="--c:#2f9e44"><span class="n">PART 02</span><span class="tt">Hashes &amp; MACs</span><span class="d">Hash properties, the birthday bound, SHA-2 and SHA-3, CMAC and HMAC.</span><span class="tags"><span>SHA-256 avalanche</span><span>birthday calculator</span></span></a>
+    <a href="#pubkey" style="--c:#ae3ec9"><span class="n">PART 03</span><span class="tt">Public-key cryptography</span><span class="d">The hard problems, Diffie–Hellman, RSA and elliptic curves.</span><span class="tags"><span>DH exchange</span><span>RSA lab</span><span>EC point adder</span></span></a>
+    <a href="#sign" style="--c:#f08c00"><span class="n">PART 04</span><span class="tt">Signatures &amp; PKI</span><span class="d">Hash then sign, ECDSA, key distribution, certificates and authenticated key exchange.</span><span class="tags"><span>sign &amp; verify</span></span></a>
+    <a href="#attacks" style="--c:#e03131"><span class="n">PART 05</span><span class="tt">Implementation attacks</span><span class="d">Brute force and time–memory trade-offs, then the attacks that actually hit ECUs: side channels and fault injection.</span><span class="tags"><span>power-trace attack</span></span></a>
+    <a href="#protocols" style="--c:#4263eb"><span class="n">PART 06</span><span class="tt">Secure channels</span><span class="d">Security at each network layer, TLS 1.3, IPsec and MACsec, firewalls and intrusion detection.</span><span class="tags"><span>TLS 1.2 vs 1.3 handshake</span></span></a>
+    <a href="#future" style="--c:#66a80f"><span class="n">PART 07</span><span class="tt">Post-quantum cryptography</span><span class="d">The quantum threat, ML-KEM, ML-DSA, SLH-DSA and hybrids, and why cars must plan for them now.</span><span class="tags"><span>LWE toy cipher</span></span></a>
+    <a href="#vehicle" style="--c:#1098ad"><span class="n">PART 08</span><span class="tt">Cryptography in the vehicle</span><span class="d">Where each algorithm appears in a car: SecOC, UDS 0x27/0x29, secure boot, HSM and SHE, DoIP over TLS, V2X and Plug &amp; Charge.</span><span class="tags"><span>SecOC MAC builder</span></span></a>
+  </div>
+
+  <p class="note"><b>Teaching code.</b> The simulators run entirely in your browser and use small parameters where that makes the idea visible. AES, SHA-256 and AES-CMAC are real implementations checked against the official test vectors (FIPS 197, FIPS 180-4, RFC 4493). Do not reuse them to protect real data: production ECUs use vetted libraries, constant-time code, full-size keys and an HSM.</p>
+</section>
+
+<!-- ============ 01 BLOCK ============ -->
+<section class="view" id="block" hidden>
+  <p class="eyebrow">Part 01</p>
+  <h1>Symmetric ciphers, AES &amp; randomness</h1>
+  <p class="lede">A block cipher is a keyed permutation: with a fixed key it maps every n-bit block to a different n-bit block, and only the key holder can run it backwards. Built well, it looks like a random permutation to anyone without the key. AES is now the default almost everywhere, from TLS to the hardware security module inside an ECU.</p>
+  <p class="ref">FIPS 197 (AES, updated 2023) · NIST SP 800-38A/B/D (modes, CMAC, GCM).</p>
+
+  <h2>Confusion and diffusion</h2>
+  <p>Shannon named the two properties a strong cipher needs. <b>Confusion</b>: each ciphertext bit depends on the key in a complicated, nonlinear way (S-boxes). <b>Diffusion</b>: flipping one plaintext bit changes about half of the ciphertext bits (permutations and linear mixing). A single round gives little of either; a block cipher repeats a simple round many times with different round keys derived from the master key.</p>
+  <div class="cols">
+    <div><h3>Feistel network (DES)</h3><p>Split the block into halves L and R. Each round: L′ = R, R′ = L ⊕ F(R, K<sub>i</sub>). Decryption is the same circuit with the round keys reversed, so F does not need to be invertible.</p></div>
+    <div><h3>Substitution–permutation network (AES)</h3><p>Every round transforms the whole block: substitute bytes through S-boxes, permute and mix them, add the round key. Every step must be invertible, and decryption uses the inverse steps.</p></div>
+  </div>
+  <figure class="fig">
+    <div class="fig-h"><span class="cap"><b>Fig. 1.1</b> · One Feistel round (left) and one AES round (right)</span></div>
+    <div class="fig-b scroll"><svg class="dg" viewBox="0 0 760 300" role="img" aria-label="Feistel round and AES round structure">
+      <rect class="blk" x="40" y="20" width="120" height="34" rx="6"/><text class="t" x="100" y="42" text-anchor="middle">L(i−1)</text>
+      <rect class="blk" x="220" y="20" width="120" height="34" rx="6"/><text class="t" x="280" y="42" text-anchor="middle">R(i−1)</text>
+      <rect class="blk hv" x="180" y="110" width="60" height="40" rx="6"/><text class="t" x="210" y="135" text-anchor="middle">F</text>
+            <circle class="xor" cx="100" cy="130" r="13"/><path class="wire" d="M90 130h20M100 120v20"/>
+      <path class="wire" d="M100 54v63" marker-end="url(#ah)"/>
+      <path class="wire" d="M280 54v76h-40" marker-end="url(#ah)"/>
+      <path class="wire hot" d="M180 130h-67" marker-end="url(#ahs)"/>
+      <text class="lbl" x="210" y="170" text-anchor="middle">Kᵢ ↑</text>
+      <path class="wire" d="M100 143v40l180 50v20" marker-end="url(#ah)"/>
+      <path class="wire" d="M280 130v53l-180 50v20" marker-end="url(#ah)"/>
+      <rect class="blk" x="40" y="256" width="120" height="34" rx="6"/><text class="t" x="100" y="278" text-anchor="middle">L(i) = R(i−1)</text>
+      <rect class="blk" x="220" y="256" width="120" height="34" rx="6"/><text class="t" x="280" y="278" text-anchor="middle">R(i)</text>
+      <line x1="390" y1="10" x2="390" y2="290" class="grid"/>
+      <rect class="blk" x="450" y="14" width="260" height="34" rx="6"/><text class="t" x="580" y="36" text-anchor="middle">State: 4×4 bytes (128 bits)</text>
+      <rect class="blk hv" x="450" y="70" width="260" height="34" rx="6"/><text class="t" x="580" y="92" text-anchor="middle">SubBytes — S-box, confusion</text>
+      <rect class="blk acc" x="450" y="122" width="260" height="34" rx="6"/><text class="t" x="580" y="144" text-anchor="middle">ShiftRows — rotate row r by r</text>
+      <rect class="blk acc" x="450" y="174" width="260" height="34" rx="6"/><text class="t" x="580" y="196" text-anchor="middle">MixColumns — mix each column</text>
+      <rect class="blk ok" x="450" y="226" width="260" height="34" rx="6"/><text class="t" x="580" y="248" text-anchor="middle">AddRoundKey — XOR Kᵢ</text>
+      <path class="wire" d="M580 48v20M580 104v16M580 156v16M580 208v16" marker-end="url(#ah)"/>
+      <text class="s" x="580" y="282" text-anchor="middle">×10 rounds for AES-128 (last round skips MixColumns)</text>
+    </svg></div>
+  </figure>
+
+  <h2 id="aes">AES, round by round</h2>
+  <p>AES-128 holds the 16-byte block as a 4×4 <b>state</b> filled column by column, and runs 10 rounds. The key schedule expands the 16-byte key into 11 round keys using the S-box, a byte rotation and round constants. Step through the full encryption below; the default inputs are the worked example in Appendix B of FIPS 197, so you can compare every intermediate state with the standard.</p>
+  <figure class="fig" id="aes-sim">
+    <div class="fig-h"><span class="cap"><b>Fig. 1.2</b> · AES-128 encryption, every step of every round. Changed bytes are highlighted.</span></div>
+    <div class="fig-b">
+      <div class="grid2"><label class="fld">Plaintext (16 bytes hex)<input type="text" id="aes-p" value="3243f6a8885a308d313198a2e0370734"></label><label class="fld">Key (16 bytes hex)<input type="text" id="aes-k" value="2b7e151628aed2a6abf7158809cf4f3c"></label></div>
+      <div class="rnd" id="aes-steps" aria-label="Steps"></div>
+      <div class="ctrls"><button class="btn" id="aes-prev">◀ Back</button><button class="btn pri" id="aes-next">Step ▶</button><button class="btn" id="aes-play">▶ Play</button></div>
+      <div class="st-wrap" style="margin-top:14px">
+        <div><h4 id="aes-sl">State</h4><div class="st" id="aes-st"></div></div>
+        <div id="aes-kw"><h4 id="aes-kl">Round key</h4><div class="st" id="aes-rk"></div></div>
+        <div style="flex:1;min-width:240px"><h4 id="aes-wt">What happened</h4><p class="small" id="aes-why" style="margin:0"></p></div>
+      </div>
+      <div class="out" id="aes-out"></div>
+    </div>
+    <div class="fig-f">Run the default to the end and the ciphertext is <code>3925841d02dc09fbdc118597196a0b32</code>, as in the standard. Change one plaintext bit and watch how many state bytes differ after two rounds: that is diffusion at work.</div>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Step</th><th>What it does</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td><b>SubBytes</b></td><td>Each byte → its inverse in GF(2⁸), then a fixed affine bit-mix (S-box)</td><td>The only nonlinear step. Designed for low differential and linear probability (Part 5).</td></tr>
+      <tr><td><b>ShiftRows</b></td><td>Row r rotates left by r positions</td><td>Moves bytes of one column into four different columns</td></tr>
+      <tr><td><b>MixColumns</b></td><td>Each column × the fixed matrix [2 3 1 1] (rotating) in GF(2⁸)</td><td>Every output byte of a column depends on all four inputs. With ShiftRows: full diffusion after two rounds.</td></tr>
+      <tr><td><b>AddRoundKey</b></td><td>XOR with the round key</td><td>The only step that uses the key</td></tr>
+    </tbody></table></div>
+
+  <h2>Modes of operation</h2>
+  <p>A block cipher encrypts exactly one block. A <b>mode</b> says how to encrypt longer messages, and the choice matters as much as the cipher itself.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Mode</th><th>Encryption</th><th>Properties</th></tr></thead>
+    <tbody>
+      <tr><td><b>ECB</b></td><td class="mono">Cᵢ = E(Pᵢ)</td><td>Equal plaintext blocks give equal ciphertext blocks. Leaks patterns; never use it for data.</td></tr>
+      <tr><td><b>CBC</b></td><td class="mono">Cᵢ = E(Pᵢ ⊕ Cᵢ₋₁), C₀ = IV</td><td>Needs an unpredictable IV and padding; serial encryption. Padding-oracle attacks if errors leak.</td></tr>
+      <tr><td><b>CFB / OFB</b></td><td>Block cipher used to make a keystream</td><td>Turn a block cipher into a stream cipher; no padding</td></tr>
+      <tr><td><b>CTR</b></td><td class="mono">Cᵢ = Pᵢ ⊕ E(nonce ‖ i)</td><td>Parallel, random access, no padding. The nonce/counter pair must never repeat under one key.</td></tr>
+      <tr><td><b>GCM</b></td><td>CTR encryption + GHASH authentication tag</td><td><b>Authenticated encryption (AEAD)</b>: confidentiality and integrity in one pass, plus unencrypted associated data. The default in TLS 1.3.</td></tr>
+      <tr><td><b>CCM</b></td><td>CTR encryption + CBC-MAC</td><td>AEAD with only the forward cipher; common in constrained devices and Bluetooth LE</td></tr>
+    </tbody></table></div>
+  <figure class="fig" id="modes">
+    <div class="fig-h"><span class="cap"><b>Fig. 1.3</b> · The same image encrypted with real AES-128 in three modes. Each 4×4-pixel tile is one 16-byte block.</span>
+      <div class="seg" id="md-m"><button aria-pressed="false" data-m="plain">Plaintext</button><button aria-pressed="true" data-m="ecb">ECB</button><button aria-pressed="false" data-m="cbc">CBC</button><button aria-pressed="false" data-m="ctr">CTR</button></div></div>
+    <div class="fig-b" style="display:flex;flex-wrap:wrap;gap:20px;align-items:center">
+      <canvas id="md-c" width="128" height="128" style="width:256px;height:256px;image-rendering:pixelated;border:1px solid var(--rule);border-radius:6px"></canvas>
+      <p class="small" id="md-why" style="flex:1;min-width:220px;margin:0"></p>
+    </div>
+    <div class="fig-f">This is the classic "ECB penguin" demonstration, drawn with a padlock instead. Each 4×4 tile of pixels is one 16-byte block, and after encryption each tile is coloured by the first three bytes of its ciphertext block. In ECB every block of flat colour encrypts to the same ciphertext block, so every flat region gets one solid colour and the outline survives encryption.</div>
+  </figure>
+
+  <h2 id="randomness">Randomness</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Source</th><th>How it works</th><th>Use in cryptography</th></tr></thead>
+    <tbody>
+      <tr><td><b>TRNG</b> (true random)</td><td>Samples physical noise: ring-oscillator jitter, thermal noise</td><td>Seeds, keys. Slow and needs health tests.</td></tr>
+      <tr><td><b>PRNG</b> (statistical)</td><td>Deterministic formula, e.g. a linear congruential generator</td><td>Simulation only. Predictable from a few outputs: never for keys.</td></tr>
+      <tr><td><b>CSPRNG / DRBG</b></td><td>A cipher or hash run in counter mode, seeded from a TRNG (CTR_DRBG, Hash_DRBG)</td><td>Keys, nonces, IVs, challenges. Output cannot be predicted even after seeing earlier output.</td></tr>
+    </tbody></table></div>
+  <p><b>Golomb's randomness postulates</b> describe what a good binary sequence looks like over one period: roughly equal numbers of 0s and 1s; runs of length <i>k</i> making up about 1/2<sup>k</sup> of all runs; and a two-valued autocorrelation. A maximal-length LFSR satisfies all three, and is still cryptographically useless on its own, as the next figure shows.</p>
+
+  <div class="car"><svg aria-hidden="true"><use href="#i-car"/></svg><div><b class="h">In the vehicle</b>
+    <p>AES-128 is the workhorse of automotive security. SecOC authenticates CAN and Ethernet PDUs with AES-128-CMAC (Part 8). The SHE specification and the hardware security modules in microcontrollers such as Infineon AURIX TC3xx have hardware AES engines, so keys never leave protected memory. Encrypted software update packages commonly use AES in CBC or GCM mode.</p></div></div>
+
+</section>
+
+<!-- ============ 02 HASH ============ -->
+<section class="view" id="hash" hidden>
+  <p class="eyebrow">Part 02</p>
+  <h1>Hashes &amp; MACs</h1>
+  <p class="lede">A hash function squeezes a message of any length into a short fixed-length fingerprint. A MAC adds a secret key, so the fingerprint can only be made, or checked, by someone who holds the key. Between them they provide integrity and authentication for almost every protocol in this guide.</p>
+  <p class="ref">FIPS 180-4 (SHA-2) · FIPS 202 (SHA-3) · RFC 2104 (HMAC) · NIST SP 800-38B / RFC 4493 (CMAC).</p>
+
+  <h2 id="hash-properties">What a cryptographic hash must resist</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Property</th><th>Hard to…</th><th>Generic cost for an n-bit hash</th></tr></thead>
+    <tbody>
+      <tr><td><b>Preimage resistance</b> (one-way)</td><td>Given h, find any m with H(m) = h</td><td class="num">2ⁿ</td></tr>
+      <tr><td><b>Second-preimage resistance</b></td><td>Given m₁, find m₂ ≠ m₁ with the same hash</td><td class="num">2ⁿ</td></tr>
+      <tr><td><b>Collision resistance</b></td><td>Find any pair m₁ ≠ m₂ with the same hash</td><td class="num">2<sup>n/2</sup> (birthday bound)</td></tr>
+    </tbody></table></div>
+  <p>The birthday bound is why a 256-bit hash gives only 128-bit collision security. With 23 people in a room, the chance two share a birthday is already above 50%, because the number of <i>pairs</i> grows with the square of the number of people.</p>
+  <figure class="fig" id="bday">
+    <div class="fig-h"><span class="cap"><b>Fig. 2.1</b> · Birthday bound: probability of at least one collision among k random values from N possibilities, P ≈ 1 − e<sup>−k²/2N</sup></span></div>
+    <div class="fig-b">
+      <div class="grid2"><label class="fld">Output size<select id="bd-n"><option value="birthday">Birthdays (N = 365)</option><option value="32">32-bit (CRC-32)</option><option value="64">64-bit block (3DES, Sweet32)</option><option value="128">128-bit (MD5)</option><option value="160">160-bit (SHA-1)</option><option value="256" selected>256-bit (SHA-256)</option></select></label>
+      <label class="fld">Number of values k = 2<sup>x</sup> (or people)<input type="range" id="bd-k" min="1" max="140" value="128" style="width:100%"></label></div>
+      <div class="kv" id="bd-o"></div>
+    </div>
+    <div class="fig-f">SHA-1 (160 bits) should need about 2⁸⁰ work for a collision; cryptanalysis cut it to about 2⁶³, and the SHAttered team published two different PDFs with the same SHA-1 hash in 2017. MD5 collisions take seconds on a laptop.</div>
+  </figure>
+
+  <h2 id="hash-construction">How hashes are built</h2>
+  <div class="cols">
+    <div><h3>Merkle–Damgård (MD5, SHA-1, SHA-2)</h3><p>Pad the message, split it into blocks, and chain a <b>compression function</b> f: H<sub>i</sub> = f(H<sub>i−1</sub>, M<sub>i</sub>). If f is collision resistant, so is the hash. The final state <i>is</i> the output, which allows <b>length-extension</b> attacks: from H(k‖m) anyone can compute H(k‖m‖pad‖x). That is why H(key ‖ message) is not a safe MAC.</p></div>
+    <div><h3>Sponge (SHA-3 / Keccak)</h3><p>A large state (1600 bits) is split into a <b>rate</b> part that absorbs message blocks and a hidden <b>capacity</b> part. After absorbing, the state is permuted and output is "squeezed" from the rate. Because the capacity is never output, length extension is impossible. SHA-3 was standardised in 2015 as a structurally different backup to SHA-2, not because SHA-2 was broken.</p></div>
+  </div>
+  <figure class="fig">
+    <div class="fig-h"><span class="cap"><b>Fig. 2.2</b> · Merkle–Damgård chaining</span></div>
+    <div class="fig-b scroll"><svg class="dg" viewBox="0 0 720 150" role="img" aria-label="Merkle-Damgard construction">
+      <rect class="blk" x="10" y="60" width="60" height="34" rx="6"/><text class="t" x="40" y="82" text-anchor="middle">IV</text>
+      <g><rect class="blk acc" x="120" y="55" width="70" height="44" rx="6"/><text class="t" x="155" y="82" text-anchor="middle">f</text><rect class="blk" x="120" y="6" width="70" height="28" rx="6"/><text class="s" x="155" y="25" text-anchor="middle">M₁</text></g>
+      <g><rect class="blk acc" x="260" y="55" width="70" height="44" rx="6"/><text class="t" x="295" y="82" text-anchor="middle">f</text><rect class="blk" x="260" y="6" width="70" height="28" rx="6"/><text class="s" x="295" y="25" text-anchor="middle">M₂</text></g>
+      <text class="t" x="390" y="82" text-anchor="middle">…</text>
+      <g><rect class="blk acc" x="440" y="55" width="70" height="44" rx="6"/><text class="t" x="475" y="82" text-anchor="middle">f</text><rect class="blk" x="420" y="6" width="110" height="28" rx="6"/><text class="s" x="475" y="25" text-anchor="middle">Mₙ ‖ pad ‖ length</text></g>
+      <rect class="blk hv" x="590" y="60" width="110" height="34" rx="6"/><text class="t" x="645" y="82" text-anchor="middle">H(M)</text>
+      <path class="wire" d="M70 77h48M190 77h68M330 77h30M415 77h23M510 77h78" marker-end="url(#ah)"/>
+      <path class="wire" d="M155 34v19M295 34v19M475 34v19" marker-end="url(#ah)"/>
+      <text class="lbl" x="225" y="120" text-anchor="middle">chaining value H₁</text><text class="lbl" x="545" y="120" text-anchor="middle">final state = output</text>
+    </svg></div>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Hash</th><th>Output</th><th>Structure</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><b>MD5</b></td><td class="num">128</td><td>Merkle–Damgård</td><td><span class="chip bad">Broken</span> practical collisions (2004)</td></tr>
+      <tr><td><b>SHA-1</b></td><td class="num">160</td><td>Merkle–Damgård</td><td><span class="chip bad">Broken</span> collision 2017; NIST plans to retire it by 2030</td></tr>
+      <tr><td><b>SHA-256 / SHA-384 / SHA-512</b></td><td class="num">256–512</td><td>Merkle–Damgård</td><td><span class="chip good">Secure</span> the default choice</td></tr>
+      <tr><td><b>SHA3-256, SHAKE128/256</b></td><td class="num">any</td><td>Sponge (Keccak)</td><td><span class="chip good">Secure</span> SHAKE is used inside ML-KEM and ML-DSA</td></tr>
+    </tbody></table></div>
+
+  <figure class="fig" id="aval">
+    <div class="fig-h"><span class="cap"><b>Fig. 2.3</b> · SHA-256 avalanche: change one character and about half of the 256 output bits flip</span></div>
+    <div class="fig-b">
+      <div class="grid2"><label class="fld">Message A<input type="text" id="av-a" value="Unlock door: driver"></label><label class="fld">Message B<input type="text" id="av-b" value="Unlock door: drivEr"></label></div>
+      <p class="small muted" style="margin:12px 0 2px">SHA-256(A)</p><div class="hexbox" id="av-ha"></div>
+      <p class="small muted" style="margin:10px 0 2px">SHA-256(B), differing hex digits highlighted</p><div class="hexbox" id="av-hb"></div>
+      <div class="status" id="av-o"></div>
+    </div>
+    <div class="fig-f">Computed by this page's own SHA-256 implementation, checked against the FIPS 180-4 examples. A good hash behaves like a random function: the two outputs should differ in about 128 bits, whatever the size of the input change.</div>
+  </figure>
+
+  <h2 id="mac">Message authentication codes</h2>
+  <p>A hash alone proves nothing about the sender: anyone can recompute it. A <b>MAC</b> takes a key: tag = MAC<sub>K</sub>(m). The receiver recomputes the tag with the same key and compares. A forger who has seen many valid pairs still cannot produce a new one (<b>existential unforgeability</b>).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>MAC</th><th>Built from</th><th>Construction</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><b>CBC-MAC</b></td><td>Block cipher</td><td>Last block of CBC encryption with IV = 0</td><td>Secure only for fixed-length messages</td></tr>
+      <tr><td><b>CMAC</b></td><td>Block cipher</td><td>CBC-MAC with the last block XORed with a derived subkey K1 or K2</td><td>Fixes variable length. AES-CMAC is the SecOC default.</td></tr>
+      <tr><td><b>HMAC</b></td><td>Hash function</td><td class="mono">H((K⊕opad) ‖ H((K⊕ipad) ‖ m))</td><td>Immune to length extension. HMAC-SHA-256 is everywhere (TLS, JWT, key derivation).</td></tr>
+      <tr><td><b>GMAC / Poly1305</b></td><td>Universal hash + cipher</td><td>Polynomial evaluation at a secret point, masked by a one-time value</td><td>Very fast; the tag halves of AES-GCM and ChaCha20-Poly1305</td></tr>
+    </tbody></table></div>
+  <p><b>Universal hashing</b> is the idea behind the last row: pick a hash function at random from a family where any two inputs collide with probability at most 1/|range|. With a fresh one-time key per message this gives provable, information-theoretic authentication (the Wegman–Carter construction), and is very cheap to compute.</p>
+  <p><b>Encrypt and authenticate correctly.</b> The safe order is encrypt-then-MAC: compute the tag over the ciphertext, and verify it before decrypting anything. AEAD modes do this for you.</p>
+
+  <div class="car"><svg aria-hidden="true"><use href="#i-car"/></svg><div><b class="h">In the vehicle</b>
+    <p>SecOC appends a truncated AES-CMAC (often 24–64 bits) and a freshness value to CAN and Ethernet messages, because CAN frames are short. Truncation is a deliberate trade: a 24-bit MAC can be guessed with probability 2⁻²⁴ per attempt, which is acceptable only because a wrong guess is detected and each message is short-lived. Secure boot and software updates hash the image with SHA-256 and verify a signature over the hash. Try the MAC builder in <a href="#secoc">Part 8</a>.</p></div></div>
+
+</section>
+
+<!-- ============ 03 PUBKEY ============ -->
+<section class="view" id="pubkey" hidden>
+  <p class="eyebrow">Part 03</p>
+  <h1>Public-key cryptography</h1>
+  <p class="lede">Symmetric ciphers need both sides to share a secret first, and with n parties that is n(n−1)/2 keys. Public-key cryptography splits the key in two: a public key anyone can use to encrypt or verify, and a private key only its owner can use to decrypt or sign. It rests on <b>trapdoor one-way functions</b>: easy to compute, infeasible to invert unless you hold the trapdoor.</p>
+  <p class="ref">RFC 8017 (PKCS #1 RSA) · NIST SP 800-56A, SP 800-186 (curves).</p>
+
+  <h2>The hard problems</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Problem</th><th>Easy direction</th><th>Hard direction</th><th>Schemes</th></tr></thead>
+    <tbody>
+      <tr><td><b>Integer factorisation</b></td><td>n = p·q</td><td>Find p, q from n</td><td>RSA, Rabin</td></tr>
+      <tr><td><b>Discrete logarithm (DLP)</b></td><td>y = g<sup>x</sup> mod p</td><td>Find x from y</td><td>Diffie–Hellman, ElGamal, DSA</td></tr>
+      <tr><td><b>Elliptic-curve DLP</b></td><td>Q = k·P</td><td>Find k from Q</td><td>ECDH, ECDSA, EdDSA</td></tr>
+      <tr><td><b>Subset sum (knapsack)</b></td><td>Sum a chosen subset</td><td>Find the subset from the sum</td><td>Merkle–Hellman: <span class="chip bad">broken</span> (Shamir, 1982), because the trapdoor leaves exploitable structure</td></tr>
+      <tr><td><b>Lattice problems (LWE)</b></td><td>b = A·s + e</td><td>Find s from (A, b)</td><td>ML-KEM, ML-DSA (Part 7)</td></tr>
+    </tbody></table></div>
+
+  <h2>Diffie–Hellman key exchange</h2>
+  <p>Published in 1976, Diffie–Hellman lets two parties who have never met agree on a shared secret over an open channel. Both know a prime <i>p</i> and a generator <i>g</i>. Alice picks a secret <i>a</i> and sends <i>A</i> = <i>g<sup>a</sup></i>; Bob picks <i>b</i> and sends <i>B</i> = <i>g<sup>b</sup></i>. Each raises the other's value to their own secret: <i>B<sup>a</sup></i> = <i>A<sup>b</sup></i> = <i>g<sup>ab</sup></i>. Eve sees <i>g</i>, <i>A</i> and <i>B</i>, but getting <i>g<sup>ab</sup></i> from them (the computational Diffie–Hellman problem) is believed to be as hard as the discrete log.</p>
+  <figure class="fig" id="dh">
+    <div class="fig-h"><span class="cap"><b>Fig. 3.1</b> · Diffie–Hellman with small numbers you can follow by hand</span></div>
+    <div class="fig-b">
+      <div class="grid4"><label class="fld">Prime p<input type="text" id="dh-p" value="23"></label><label class="fld">Generator g<input type="text" id="dh-g" value="5"></label><label class="fld">Alice's secret a<input type="text" id="dh-a" value="6"></label><label class="fld">Bob's secret b<input type="text" id="dh-b" value="15"></label></div>
+      <div class="ctrls" style="margin-top:10px"><button class="btn" id="dh-rand">Random 64-bit example</button><label class="xcp-opt small"><input type="checkbox" id="dh-mitm"> Mallory in the middle</label></div>
+      <div class="log" id="dh-log" style="margin-top:12px"></div>
+    </div>
+    <div class="fig-f">Plain Diffie–Hellman has no authentication. Tick "Mallory in the middle": she runs one exchange with Alice and another with Bob, and reads everything. Real protocols sign the exchanged values (TLS 1.3, station-to-station) or use certificates. The ephemeral form (a fresh <i>a</i>, <i>b</i> per session) gives <b>forward secrecy</b>: stealing a long-term key later does not reveal past sessions.</div>
+  </figure>
+
+  <h2 id="rsa">RSA</h2>
+  <div class="eq"><b>Key generation:</b> pick large primes p, q;  n = p·q;  φ(n) = (p−1)(q−1);  choose e with gcd(e, φ(n)) = 1 (usually 65537);  d = e<sup>−1</sup> mod φ(n)<br><b>Public key</b> (n, e)   <b>Private key</b> d<br><b>Encrypt:</b> c = m<sup>e</sup> mod n     <b>Decrypt:</b> m = c<sup>d</sup> mod n</div>
+  <figure class="fig" id="rsa-sim">
+    <div class="fig-h"><span class="cap"><b>Fig. 3.2</b> · RSA lab: generate keys, encrypt and decrypt with real big-integer arithmetic</span>
+      <div class="seg" id="rs-bits"><button data-b="32" aria-pressed="false">32-bit n</button><button data-b="128" aria-pressed="true">128-bit</button><button data-b="512" aria-pressed="false">512-bit</button><button data-b="1024" aria-pressed="false">1024-bit</button></div></div>
+    <div class="fig-b">
+      <div class="ctrls"><button class="btn pri" id="rs-gen">Generate new key pair</button></div>
+      <dl class="kv" id="rs-keys"></dl>
+      <div class="grid2" style="margin-top:14px"><label class="fld">Message (short text)<input type="text" id="rs-m" value="ECU key 42"></label><div class="fld">As an integer m (must be &lt; n)<div class="out" id="rs-mi" style="margin-top:0"></div></div></div>
+      <dl class="kv" id="rs-out"></dl>
+    </div>
+    <div class="fig-f">Primes are found by testing random odd numbers with Miller–Rabin. This is <b>textbook RSA</b>: deterministic, so the same message always gives the same ciphertext, and malleable, since c·2<sup>e</sup> decrypts to 2m. Real systems pad first: <b>OAEP</b> for encryption, <b>PSS</b> for signatures (RFC 8017). Current guidance is n ≥ 2048 bits; 3072 bits matches 128-bit security.</div>
+  </figure>
+
+  <h2 id="ecc">Elliptic curves</h2>
+  <p>An elliptic curve is the set of points satisfying <i>y</i>² = <i>x</i>³ + <i>ax</i> + <i>b</i>, plus a "point at infinity" 𝒪 that acts as zero. To add P and Q: draw the line through them, find the third point where it meets the curve, and reflect it in the x-axis. With this addition the points form an abelian group. Over a prime field the curve becomes a scatter of points, but the same formulas hold, and repeated addition kP = P + P + … + P is easy while recovering <i>k</i> from kP is the elliptic-curve discrete log problem.</p>
+  <div class="eq"><b>Addition</b> (P ≠ Q): λ = (y<sub>Q</sub>−y<sub>P</sub>)/(x<sub>Q</sub>−x<sub>P</sub>)    <b>Doubling</b>: λ = (3x<sub>P</sub>² + a)/(2y<sub>P</sub>)<br>x<sub>R</sub> = λ² − x<sub>P</sub> − x<sub>Q</sub>    y<sub>R</sub> = λ(x<sub>P</sub> − x<sub>R</sub>) − y<sub>P</sub>     (mod p over a finite field)</div>
+  <figure class="fig" id="ecr">
+    <div class="fig-h"><span class="cap"><b>Fig. 3.3</b> · Point addition on y² = x³ + ax + b over the real numbers. Drag P and Q along the curve.</span></div>
+    <div class="fig-b">
+      <div class="ctrls"><label class="rng">a <input type="range" id="er-a" min="-5" max="3" step="1" value="-2"><b id="er-av">−2</b></label><label class="rng">b <input type="range" id="er-b" min="-2" max="5" step="1" value="2"><b id="er-bv">2</b></label><label class="xcp-opt small"><input type="checkbox" id="er-dbl"> Double P (Q = P)</label></div>
+      <div style="touch-action:none"><svg class="dg" id="er-svg" viewBox="0 0 600 400" role="img" aria-label="Elliptic curve point addition"></svg></div>
+      <div class="status" id="er-o"></div>
+    </div>
+  </figure>
+  <figure class="fig" id="ecp">
+    <div class="fig-h"><span class="cap"><b>Fig. 3.4</b> · The same group over a finite field: y² ≡ x³ + 2x + 2 (mod 17). Step through multiples kP.</span></div>
+    <div class="fig-b">
+      <div class="ctrls"><button class="btn" id="ep-reset">k = 1</button><button class="btn pri" id="ep-next">k → k+1 (add P)</button><button class="btn" id="ep-dbl">k → 2k (double)</button></div>
+      <svg class="dg" id="ep-svg" viewBox="0 0 520 380" role="img" aria-label="Elliptic curve points modulo 17" style="max-width:560px;margin-top:10px"></svg>
+      <div class="status" id="ep-o"></div>
+    </div>
+    <div class="fig-f">This small curve has 19 points including 𝒪, so P = (5, 1) generates all of them and 19P = 𝒪. The multiples jump around the grid with no visible pattern: that is the intuition for why finding k from kP is hard. Real curves such as P-256 and Curve25519 have about 2²⁵⁶ points. Scalar multiplication uses double-and-add, the elliptic-curve version of square-and-multiply.</div>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Security level</th><th>Symmetric key</th><th>RSA / DH modulus</th><th>Elliptic-curve key</th></tr></thead>
+    <tbody>
+      <tr><td class="num">112 bits</td><td>3DES (three-key)</td><td class="num">2048</td><td class="num">224</td></tr>
+      <tr><td class="num">128 bits</td><td>AES-128</td><td class="num">3072</td><td class="num">256 (P-256, Curve25519)</td></tr>
+      <tr><td class="num">192 bits</td><td>AES-192</td><td class="num">7680</td><td class="num">384</td></tr>
+      <tr><td class="num">256 bits</td><td>AES-256</td><td class="num">15360</td><td class="num">512+</td></tr>
+    </tbody></table></div>
+  <p class="small muted">Equivalent strengths from NIST SP 800-57 Part 1. ECC keys grow linearly with security; RSA keys grow much faster, which is why ECC fits constrained ECUs better.</p>
+
+  <div class="car"><svg aria-hidden="true"><use href="#i-car"/></svg><div><b class="h">In the vehicle</b>
+    <p>Elliptic curves dominate because the keys and signatures are short and the operations fit a microcontroller's HSM. V2X messages are signed with ECDSA on P-256 or brainpool curves (IEEE 1609.2, ETSI TS 103 097). ISO 15118 Plug &amp; Charge uses an ECC certificate chain so the car can authenticate itself to the charger. UDS service 0x29 authenticates the tester with X.509 certificates and a challenge, typically ECC-based. RSA still appears in older secure-boot and code-signing chains.</p></div></div>
+
+</section>
+
+<!-- ============ 04 SIGN ============ -->
+<section class="view" id="sign" hidden>
+  <p class="eyebrow">Part 04</p>
+  <h1>Signatures, keys &amp; PKI</h1>
+  <p class="lede">A digital signature is the public-key counterpart of a MAC: only the private-key holder can create it, and anyone with the public key can check it. That gives non-repudiation, and it lets a vehicle check software from its manufacturer without holding any secret. The hard part is not the mathematics but the keys: getting the right public key to the right party, and keeping private keys private.</p>
+  <p class="ref">FIPS 186-5 (DSS, 2023) · RFC 8032 (EdDSA) · RFC 5280 (X.509) · RFC 4120 (Kerberos).</p>
+
+  <h2 id="signatures">Hash, then sign</h2>
+  <p>Signatures are always computed over a hash of the message, H(m): it makes the input a fixed size, it is faster, and it stops algebraic forgeries. The signature is then only as strong as the hash's collision resistance, which is why SHA-1 signatures were retired.</p>
+  <figure class="fig" id="sig">
+    <div class="fig-h"><span class="cap"><b>Fig. 4.1</b> · RSA signature on a SHA-256 hash, then verification. Tamper with the message or the signature.</span></div>
+    <div class="fig-b">
+      <div class="ctrls"><button class="btn pri" id="sg-gen">New 512-bit signing key</button></div>
+      <label class="fld" style="margin-top:12px">Message<input type="text" id="sg-m" value="Firmware v4.2.1 for ECU 0x7E0, image hash attached"></label>
+      <div class="ctrls" style="margin-top:10px"><button class="btn" id="sg-sign">Sign</button><button class="btn" id="sg-tm">Tamper with message after signing</button><button class="btn" id="sg-ts">Flip one bit of the signature</button></div>
+      <dl class="kv" id="sg-o"></dl>
+      <div class="status" id="sg-v"></div>
+    </div>
+    <div class="fig-f">Signing: s = H(m)<sup>d</sup> mod n. Verifying: compute H(m′) for the received message and check that s<sup>e</sup> mod n equals it. For clarity the hash is used directly as the integer; real RSA signatures add PSS or PKCS#1 v1.5 padding around it, and keys are at least 2048 bits.</div>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Scheme</th><th>Hard problem</th><th>Signature size (128-bit security)</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><b>RSA-PSS</b></td><td>Factoring</td><td class="num">384 bytes</td><td>Verification is very fast (small e); signing is slow</td></tr>
+      <tr><td><b>DSA</b> (DSS, 1994)</td><td>DLP in ℤ<sub>p</sub>*</td><td class="num">~64 bytes</td><td>Removed from FIPS 186-5 for new signatures</td></tr>
+      <tr><td><b>ECDSA</b></td><td>ECDLP</td><td class="num">64 bytes</td><td>Needs a fresh secret nonce k per signature. Reusing k leaks the private key: this is how the PlayStation 3 signing key was extracted in 2010. RFC 6979 derives k deterministically.</td></tr>
+      <tr><td><b>EdDSA</b> (Ed25519)</td><td>ECDLP (Edwards curve)</td><td class="num">64 bytes</td><td>Deterministic nonces, fast and simple to implement in constant time</td></tr>
+      <tr><td><b>ML-DSA, SLH-DSA</b></td><td>Lattices, hashes</td><td class="num">2.4 kB, 7.9 kB+</td><td>Post-quantum (Part 7)</td></tr>
+    </tbody></table></div>
+
+  <h2 id="pki">Distributing keys</h2>
+  <div class="cols">
+    <div><h3>Symmetric: key distribution centres</h3><p>Each user shares one long-term key with a trusted <b>KDC</b>, which issues fresh session keys on request. The <b>Needham–Schroeder</b> protocol (1978) does this, but its original form allowed replay of an old session key; adding timestamps or nonces fixes it. <b>Kerberos</b> builds on the fixed version: you log in once to get a ticket-granting ticket, and then present tickets to services without sending your password again. It is still the basis of Windows domain login.</p></div>
+    <div><h3>Public: certificates and PKI</h3><p>A public key is only useful if you know whose it is. An <b>X.509 certificate</b> binds a name to a public key and is signed by a <b>certificate authority</b>. The verifier walks the chain up to a root it already trusts, and checks validity dates, intended usage and revocation status (CRL or OCSP). PGP replaces the CA hierarchy with a <b>web of trust</b> in which users sign each other's keys.</p></div>
+  </div>
+  <figure class="fig">
+    <div class="fig-h"><span class="cap"><b>Fig. 4.2</b> · A certificate chain: each certificate is signed by the private key of the one above</span></div>
+    <div class="fig-b scroll"><svg class="dg" viewBox="0 0 720 170" role="img" aria-label="Certificate chain from root CA to end entity">
+      <rect class="blk hv" x="10" y="40" width="190" height="90" rx="8"/><text class="t" x="105" y="64" text-anchor="middle">Root CA</text><text class="s" x="105" y="84" text-anchor="middle">self-signed</text><text class="s" x="105" y="100" text-anchor="middle">stored in the trust store</text><text class="s" x="105" y="116" text-anchor="middle">key kept offline</text>
+      <rect class="blk acc" x="265" y="40" width="190" height="90" rx="8"/><text class="t" x="360" y="64" text-anchor="middle">Intermediate CA</text><text class="s" x="360" y="84" text-anchor="middle">e.g. OEM backend CA</text><text class="s" x="360" y="100" text-anchor="middle">signed by root</text>
+      <rect class="blk ok" x="520" y="40" width="190" height="90" rx="8"/><text class="t" x="615" y="64" text-anchor="middle">End entity</text><text class="s" x="615" y="84" text-anchor="middle">ECU, server, charger</text><text class="s" x="615" y="100" text-anchor="middle">subject · public key</text><text class="s" x="615" y="116" text-anchor="middle">validity · key usage</text>
+      <path class="wire hot" d="M200 85h63" marker-end="url(#ahs)"/><path class="wire hot" d="M455 85h63" marker-end="url(#ahs)"/>
+      <text class="lbl" x="232" y="76" text-anchor="middle">signs</text><text class="lbl" x="487" y="76" text-anchor="middle">signs</text>
+      <path class="wire acc" d="M615 140v14H105v-12" marker-end="url(#aha)"/><text class="lbl" x="360" y="166" text-anchor="middle">verifier checks signatures upward until it reaches a trusted root</text>
+    </svg></div>
+  </figure>
+
+  <h3>Authenticated key exchange</h3>
+  <p>Part 3 showed that Diffie–Hellman alone falls to a man in the middle. <b>Station-to-station</b> (STS) fixes it: each side signs both exchanged DH values and encrypts that signature under the new key, proving it holds both its private key and the session key. TLS 1.3 does essentially the same thing with its CertificateVerify and Finished messages.</p>
+
+  <div class="car"><svg aria-hidden="true"><use href="#i-car"/></svg><div><b class="h">In the vehicle</b>
+    <p>Each OEM runs a PKI. ECUs receive certificates and keys at end-of-line programming, and the OEM's signing keys sit in hardware security modules in the backend, often split between several officers with threshold schemes. Software updates are signed (UN R156, ISO 24089) and secure boot verifies the signature before the code runs. UDS 0x29 lets a workshop tester prove its identity with a certificate issued by the OEM's PKI, replacing the shared secrets of 0x27.</p></div></div>
+
+</section>
+
+<!-- ============ 05 ATTACKS ============ -->
+<section class="view" id="attacks" hidden>
+  <p class="eyebrow">Part 05</p>
+  <h1>Attacks on keys and implementations</h1>
+  <p class="lede">A cipher is called secure until someone finds a way to do better than trying every key. Cryptanalysis looks for that shortcut in the mathematics; implementation attacks ignore the mathematics and read the secret from the timing, power or faults of the device running it. Embedded systems are exposed to the second kind most of all.</p>
+  <p class="ref">Biham &amp; Shamir (1990), Matsui (1993), Kocher (1996, 1999).</p>
+
+  <h2>Generic attacks</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Key size</th><th>Keys to try</th><th>At 10¹² keys/s (a large GPU cluster)</th></tr></thead>
+    <tbody>
+      <tr><td class="num">40 bits (1990s export ciphers)</td><td class="num">1.1 × 10¹²</td><td>About 1 second</td></tr>
+      <tr><td class="num">56 bits (DES)</td><td class="num">7.2 × 10¹⁶</td><td>About 20 hours</td></tr>
+      <tr><td class="num">80 bits</td><td class="num">1.2 × 10²⁴</td><td>About 38,000 years</td></tr>
+      <tr><td class="num">128 bits (AES-128)</td><td class="num">3.4 × 10³⁸</td><td>About 10¹⁹ years, a billion times the age of the universe</td></tr>
+    </tbody></table></div>
+  <p><b>Time–memory trade-off</b> (Hellman, 1980). Precompute long chains of encryptions of a fixed plaintext under successive keys, store only the start and end of each chain, and an attacker later recovers a key in about N<sup>2/3</sup> time with N<sup>2/3</sup> memory. <b>Rainbow tables</b> (Oechslin, 2003) refine this and were used to reverse unsalted password hashes; a random <b>salt</b> per password makes the precomputation useless. <b>Meet-in-the-middle</b> trades memory for time in the same way, and is the reason double encryption adds only one bit of security.</p>
+
+  <h2 id="implementation-attacks">Implementation attacks</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Attack</th><th>What leaks</th><th>Classic result</th><th>Countermeasure</th></tr></thead>
+    <tbody>
+      <tr><td><b>Timing</b></td><td>Execution time depends on secret data (early-exit compare, cache lookups)</td><td>Kocher 1996: RSA keys from timing; Bernstein 2005: AES key from cache timing</td><td>Constant-time code, hardware AES</td></tr>
+      <tr><td><b>Simple power analysis (SPA)</b></td><td>One power trace shows which operations ran</td><td>Square-and-multiply reveals each exponent bit (Fig. 5.1)</td><td>Montgomery ladder, always-multiply</td></tr>
+      <tr><td><b>Differential power analysis (DPA)</b></td><td>Statistics over thousands of traces correlate with intermediate values</td><td>Kocher, Jaffe, Jun 1999: smart-card keys</td><td>Masking, hiding, shuffling</td></tr>
+      <tr><td><b>Electromagnetic</b></td><td>Like power, measured with a probe near the chip</td><td>Localised leakage from one core</td><td>Shielding, masking</td></tr>
+      <tr><td><b>Fault injection</b></td><td>Wrong outputs after voltage or clock glitches, laser pulses</td><td>Bellcore 1997: one faulty RSA-CRT signature factors n</td><td>Verify before output, redundancy, glitch sensors</td></tr>
+    </tbody></table></div>
+  <figure class="fig" id="spa">
+    <div class="fig-h"><span class="cap"><b>Fig. 5.1</b> · A simulated power trace of square-and-multiply. Read the private exponent off the trace.</span></div>
+    <div class="fig-b">
+      <div class="ctrls"><button class="btn pri" id="sp-new">New secret exponent</button><label class="xcp-opt small"><input type="checkbox" id="sp-ladder"> Use a Montgomery ladder (constant pattern)</label></div>
+      <div class="trace" id="sp-tr" style="margin-top:12px" aria-label="Simulated power trace"></div>
+      <p class="small muted" style="margin:6px 0 10px">Blue: square (shorter, lower power). Orange: multiply. Noise added.</p>
+      <div class="ctrls"><label class="fld" style="flex:1;min-width:220px">Your guess of the exponent bits<input type="text" id="sp-g" placeholder="e.g. 1011…"></label><button class="btn" id="sp-chk" style="align-self:flex-end">Check</button><button class="btn" id="sp-show" style="align-self:flex-end">Reveal</button></div>
+      <div class="status" id="sp-o"></div>
+    </div>
+    <div class="fig-f">Rule: the leading bit is 1. After that, each S followed by M is a 1, and an S followed by another S is a 0. A Montgomery ladder does one square and one multiply for every bit, so the trace no longer depends on the key. Real attacks need more care, but the principle is the one used against early smart cards.</div>
+  </figure>
+
+  <div class="car"><svg aria-hidden="true"><use href="#i-car"/></svg><div><b class="h">In the vehicle</b>
+    <p>A car is a device the attacker can own, open and probe at leisure, so implementation attacks matter more than in a data centre. Published work includes power analysis of keyless-entry transponders and voltage-glitching ECUs to skip the secure-boot signature check. ISO/SAE 21434 TARA rates these as physical-access attacks with high expertise needed; the usual countermeasures are an HSM with side-channel-hardened AES and ECC, glitch detectors, and keys unique to each ECU so one extracted key does not unlock the whole fleet.</p></div></div>
+
+</section>
+
+<!-- ============ 06 PROTOCOLS ============ -->
+<section class="view" id="protocols" hidden>
+  <p class="eyebrow">Part 06</p>
+  <h1>Secure channels: TLS, IPsec and MACsec</h1>
+  <p class="lede">Protocols combine the earlier building blocks: key exchange for a fresh session key, signatures and certificates to prove who is on the other end, and authenticated encryption for the data itself. Where a protocol sits in the network stack decides what it protects and what it leaves exposed.</p>
+  <p class="ref">RFC 8446 (TLS 1.3) · RFC 5246 (TLS 1.2) · RFC 9580 (OpenPGP, 2024) · RFC 4301–4303, 7296 (IPsec, IKEv2) · IEEE 802.1AE (MACsec).</p>
+
+  <h2>Security at every layer</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Layer</th><th>Protocol</th><th>Protects</th><th>Leaves visible</th></tr></thead>
+    <tbody>
+      <tr><td><b>Application</b></td><td>PGP, S/MIME, SSH, application-level signatures</td><td>A message end to end, even through untrusted servers</td><td>Metadata, such as who emailed whom</td></tr>
+      <tr><td><b>Transport</b></td><td>TLS, DTLS (over UDP), QUIC</td><td>One connection between two applications</td><td>IP addresses and ports</td></tr>
+      <tr><td><b>Network</b></td><td>IPsec (AH, ESP)</td><td>All IP traffic between two hosts or networks (VPN)</td><td>Outer IP header in tunnel mode</td></tr>
+      <tr><td><b>Link</b></td><td>MACsec (802.1AE), WPA3</td><td>Each hop on a LAN segment</td><td>Data is in clear inside every switch</td></tr>
+    </tbody></table></div>
+
+  <h2 id="tls13">From SSL to TLS 1.3</h2>
+  <p>Netscape's SSL (1995) became TLS in 1999. Every version up to 1.2 accumulated optional features that later became attacks: export ciphers (FREAK, Logjam), CBC padding oracles (POODLE, Lucky 13), RC4 biases, RSA key transport without forward secrecy. SSL 2.0 and 3.0 are prohibited, and TLS 1.0 and 1.1 were formally deprecated in 2021 (RFC 8996). <b>TLS 1.3</b> (2018) was a clean-up: only AEAD ciphers, only ephemeral (EC)DHE key exchange, the handshake encrypted after the first message, and one round trip instead of two.</p>
+  <figure class="fig" id="tls">
+    <div class="fig-h"><span class="cap"><b>Fig. 6.1</b> · TLS handshake, message by message</span>
+      <div class="seg" id="tl-v"><button aria-pressed="false" data-v="12">TLS 1.2 (ECDHE-RSA)</button><button aria-pressed="true" data-v="13">TLS 1.3</button></div></div>
+    <div class="fig-b">
+      <div class="ctrls"><button class="btn" id="tl-back">◀ Back</button><button class="btn pri" id="tl-next">Next message ▶</button><button class="btn" id="tl-all">Show all</button><span class="chip" id="tl-rtt"></span></div>
+      <svg class="dg" id="tl-svg" viewBox="0 0 700 420" role="img" aria-label="TLS handshake sequence diagram" style="margin-top:12px"></svg>
+      <div class="status" id="tl-o"></div>
+    </div>
+    <div class="fig-f">In TLS 1.3 the client guesses the key-exchange group and sends its key share in the very first message, so the server can derive keys immediately. Everything after ServerHello, including the certificate, is encrypted. A returning client can send data in its first flight (0-RTT), at the cost of replay protection for that data.</div>
+  </figure>
+  <h3>TLS 1.3 key schedule, in brief</h3>
+  <p>Secrets are derived with HKDF (HMAC-based extract-and-expand). The (EC)DHE shared secret, mixed with an optional pre-shared key, yields a handshake secret; separate client and server keys are expanded from it with a hash of the transcript so far. The Finished messages are HMACs over the whole transcript, so any tampering with earlier messages is caught. Only five cipher suites remain, for example <code>TLS_AES_128_GCM_SHA256</code> and <code>TLS_CHACHA20_POLY1305_SHA256</code>.</p>
+
+  <h2 id="ipsec">IPsec</h2>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>AH (Authentication Header, IP proto 51)</th><th>ESP (Encapsulating Security Payload, IP proto 50)</th></tr></thead>
+    <tbody>
+      <tr><td>Integrity and authentication</td><td>Yes, including the immutable outer IP header fields</td><td>Yes, of the ESP payload</td></tr>
+      <tr><td>Confidentiality</td><td>No</td><td>Yes (usually AES-GCM)</td></tr>
+      <tr><td>Works through NAT</td><td>No, because NAT changes the authenticated header</td><td>Yes, with UDP encapsulation</td></tr>
+      <tr><td>Use today</td><td>Rare</td><td>Almost all IPsec deployments</td></tr>
+    </tbody></table></div>
+  <p><b>Transport mode</b> protects the payload of an IP packet between two hosts. <b>Tunnel mode</b> wraps the whole original packet inside a new one between two gateways: a site-to-site VPN. Each direction is a <b>security association</b> (SA) identified by an SPI, and <b>IKEv2</b> negotiates SAs and keys with an authenticated Diffie–Hellman exchange. Sequence numbers in ESP give anti-replay protection.</p>
+
+  <h2>Beyond cryptography: network defences</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><b>Packet-filter firewall</b></td><td>Allows or drops packets by address, port and protocol</td></tr>
+      <tr><td><b>Stateful firewall</b></td><td>Tracks connections and allows replies only to sessions started from inside</td></tr>
+      <tr><td><b>Application gateway / proxy</b></td><td>Understands the protocol (HTTP, UDS) and filters by content</td></tr>
+      <tr><td><b>IDS / IPS</b></td><td>Detects (or blocks) attacks by signature or by anomaly against normal behaviour</td></tr>
+      <tr><td><b>VPN</b></td><td>An encrypted tunnel (IPsec, TLS or WireGuard) that extends a trusted network</td></tr>
+      <tr><td><b>Zero trust</b></td><td>Authenticates every request, whatever network it comes from</td></tr>
+    </tbody></table></div>
+
+  <div class="car"><svg aria-hidden="true"><use href="#i-car"/></svg><div><b class="h">In the vehicle</b>
+    <p>DoIP (ISO 13400-2) added a TLS option, on TCP port 3496, so diagnostic sessions over Ethernet can be encrypted and the tester authenticated. ISO 15118-20 requires TLS 1.3 between the car and the charger. Telematics units use TLS to reach the OEM backend, often with mutual authentication. Inside the car, zonal Ethernet backbones are adopting MACsec, the central gateway acts as a firewall between domains, and an in-vehicle IDS reports anomalies to a vehicle security operations centre, as UN R155 expects. See the <a href="https://vaishakrajeev.github.io/Guide-to-Automotive-Electronics/#networks" target="_blank" rel="noopener">networks</a> and <a href="https://vaishakrajeev.github.io/Guide-to-Automotive-Electronics/#security" target="_blank" rel="noopener">cybersecurity</a> chapters of the automotive guide.</p></div></div>
+
+</section>
+
+<!-- ============ 07 FUTURE ============ -->
+<section class="view" id="future" hidden>
+  <p class="eyebrow">Part 07</p>
+  <h1>Post-quantum cryptography</h1>
+  <p class="lede">Two threads run beyond the classical toolkit. One gives encryption richer semantics: keys derived from an identity, from a set of attributes, or limited to computing one function of the data. The other replaces RSA and elliptic curves before a large quantum computer can break them. NIST published the first post-quantum standards in August 2024.</p>
+  <p class="ref">Extended with FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), NIST SP 800-208 (LMS/XMSS), NIST IR 8547 (draft transition plan).</p>
+
+  <h2 id="quantum-threat">The quantum threat</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Algorithm</th><th>What it does</th><th>Impact</th></tr></thead>
+    <tbody>
+      <tr><td><b>Shor (1994)</b></td><td>Finds the period of a function in polynomial time, which solves factoring and discrete logs</td><td><span class="chip bad">Breaks</span> RSA, DH, DSA, ECDH, ECDSA completely, at any key size</td></tr>
+      <tr><td><b>Grover (1996)</b></td><td>Searches N items in about √N steps</td><td><span class="chip warn">Weakens</span> symmetric keys and hashes: AES-128 drops to about 64-bit security in theory. AES-256 and SHA-256/384 remain adequate.</td></tr>
+    </tbody></table></div>
+  <p>No machine today can run Shor's algorithm at cryptographic sizes. The urgency comes from <b>harvest now, decrypt later</b>: traffic recorded today can be decrypted once such a machine exists. Anything that must stay secret, or be verifiable, for 10–20 years needs to move first.</p>
+
+  <h2 id="pqc">The NIST post-quantum standards</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Standard</th><th>Type</th><th>Based on</th><th>Public key / output size (level 1–3)</th></tr></thead>
+    <tbody>
+      <tr><td><b>FIPS 203 ML-KEM</b> (Kyber)</td><td>Key encapsulation</td><td>Module learning with errors (lattices)</td><td>Public key 1184 B, ciphertext 1088 B (ML-KEM-768)</td></tr>
+      <tr><td><b>FIPS 204 ML-DSA</b> (Dilithium)</td><td>Signature</td><td>Module lattices</td><td>Public key 1312 B, signature 2420 B (ML-DSA-44)</td></tr>
+      <tr><td><b>FIPS 205 SLH-DSA</b> (SPHINCS+)</td><td>Signature</td><td>Hash functions only (stateless)</td><td>Public key 32 B, signature 7856 B or more</td></tr>
+      <tr><td><b>SP 800-208 LMS, XMSS</b></td><td>Signature</td><td>Hash functions (stateful)</td><td>Small; signer must never reuse a one-time key. Suited to firmware signing.</td></tr>
+      <tr><td><b>FN-DSA</b> (Falcon), <b>HQC</b></td><td>Signature, KEM</td><td>NTRU lattices; error-correcting codes</td><td>Being standardised. HQC was chosen in March 2025 as a backup KEM built on different mathematics.</td></tr>
+    </tbody></table></div>
+  <p><b>Hybrid</b> deployments combine a classical and a post-quantum algorithm, so that the result stays secure if either one survives. Chrome, Firefox and major servers already negotiate <code>X25519MLKEM768</code> in TLS 1.3 by default. NIST's draft transition plan (IR 8547) proposes deprecating 112-bit RSA and ECC after 2030 and disallowing them after 2035.</p>
+
+  <figure class="fig" id="lwe">
+    <div class="fig-h"><span class="cap"><b>Fig. 7.1</b> · Learning with errors: a toy encryption of one bit (Regev-style), the idea under ML-KEM</span></div>
+    <div class="fig-b">
+      <div class="ctrls"><label class="rng">Noise size ±<input type="range" id="lw-e" min="0" max="20" value="2"><b id="lw-ev">2</b></label><label class="rng">Bit to send<select id="lw-m" style="width:auto"><option>0</option><option selected>1</option></select></label><button class="btn pri" id="lw-go">Encrypt &amp; decrypt</button><button class="btn" id="lw-many">Run 1000 trials</button></div>
+      <dl class="kv" id="lw-o"></dl>
+      <div class="status" id="lw-s"></div>
+    </div>
+    <div class="fig-f">Parameters: q = 97, secret s of length 4, 8 public samples. Public key: (A, b = A·s + e mod q) with small random errors e. To encrypt bit m, add a random subset of the samples and add m·⌊q/2⌋ to the b-part. To decrypt, subtract the subset sum of A times s: what remains is m·⌊q/2⌋ plus the accumulated noise, so the result is near 0 for m = 0 and near q/2 for m = 1. Without e, s falls out by Gaussian elimination; with e, recovering s is a hard lattice problem. Raise the noise and decryption starts to fail, which is the balance real parameter sets are tuned for.</div>
+  </figure>
+
+  <div class="car"><svg aria-hidden="true"><use href="#i-car"/></svg><div><b class="h">In the vehicle</b>
+    <p>A car developed now will be on the road into the 2040s, and its secure-boot root keys are often fused into silicon. That makes vehicles one of the most urgent cases for <b>crypto agility</b>: designing ECUs, HSMs and PKIs so algorithms can be replaced by a software update. Hash-based signatures (LMS, XMSS, SLH-DSA) are the natural first step for secure boot and update verification, because they rely only on SHA-256 security and verification is cheap. The larger ML-DSA signatures and ML-KEM ciphertexts are a challenge on CAN, which carries 8 or 64 bytes per frame, so post-quantum key exchange will first appear on Ethernet and in backend connections.</p></div></div>
+
+</section>
+
+<!-- ============ 08 VEHICLE ============ -->
+<section class="view" id="vehicle" hidden>
+  <p class="eyebrow">Part 08</p>
+  <h1>Cryptography in the vehicle</h1>
+  <p class="lede">A modern car has a hundred or more ECUs, several networks, and connections to phones, chargers, workshops and the manufacturer's cloud. Each of those links uses the algorithms in this guide under tight limits: small CAN frames, millisecond deadlines, cheap microcontrollers and a lifetime of fifteen years or more.</p>
+  <p class="ref">Part of Chapter 10, Cybersecurity, of the <a href="index.html#security">Guide to Automotive Electronics</a>, which covers ISO/SAE 21434, UN R155/R156, TARA and the UDS security simulators.</p>
+
+  <h2 id="vehicle-algorithms">Where each algorithm is used</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Use case</th><th>Cryptography</th><th>Standard</th><th>Background here</th></tr></thead>
+    <tbody>
+      <tr><td><b>Message authentication on CAN / Ethernet</b></td><td>AES-128-CMAC, truncated MAC + freshness counter</td><td>AUTOSAR SecOC</td><td><a href="#hash">Part 2</a>, <a href="#secoc">Fig. 8.1</a></td></tr>
+      <tr><td><b>Diagnostic access, legacy</b></td><td>Seed–key challenge-response; should be AES-CMAC with per-ECU keys</td><td>ISO 14229-1 service 0x27</td><td><a href="#classical">Overview</a>, <a href="#randomness">Part 1</a></td></tr>
+      <tr><td><b>Diagnostic access, certificate-based</b></td><td>X.509 certificates, ECDSA challenge, optional session key</td><td>ISO 14229-1:2020 service 0x29</td><td><a href="#sign">Part 4</a></td></tr>
+      <tr><td><b>Diagnostics over IP</b></td><td>TLS (port 3496)</td><td>ISO 13400-2</td><td><a href="#protocols">Part 6</a></td></tr>
+      <tr><td><b>Secure boot</b></td><td>SHA-256 + RSA/ECDSA signature, or AES-CMAC over the image (SHE)</td><td>OEM-specific, SHE, HSM firmware</td><td><a href="#hash">Part 2</a>, <a href="#sign">Part 4</a></td></tr>
+      <tr><td><b>Software updates (OTA)</b></td><td>Signed packages and metadata, often AES-encrypted</td><td>UN R156, ISO 24089, Uptane</td><td><a href="#sign">Part 4</a></td></tr>
+      <tr><td><b>Key provisioning</b></td><td>SHE M1–M5 protocol (AES-CMAC wrapped keys), or PKI enrolment</td><td>SHE, AUTOSAR KeyM</td><td><a href="#block">Part 1</a></td></tr>
+      <tr><td><b>Vehicle-to-everything (V2X)</b></td><td>ECDSA P-256 / brainpool signatures, pseudonym certificates</td><td>IEEE 1609.2, ETSI TS 103 097</td><td><a href="#pubkey">Part 3</a></td></tr>
+      <tr><td><b>EV charging (Plug &amp; Charge)</b></td><td>X.509 PKI, ECDSA, TLS 1.2 / TLS 1.3</td><td>ISO 15118-2 / -20</td><td><a href="#protocols">Part 6</a></td></tr>
+      <tr><td><b>Digital key</b></td><td>ECDH + ECDSA between phone secure element and car; UWB distance bounding</td><td>CCC Digital Key 3.0</td><td><a href="#pubkey">Part 3</a></td></tr>
+      <tr><td><b>In-vehicle Ethernet links</b></td><td>AES-GCM per hop</td><td>IEEE 802.1AE MACsec</td><td><a href="#block">Part 1</a></td></tr>
+    </tbody></table></div>
+
+  <h2 id="secoc">SecOC, step by step</h2>
+  <p>A SecOC-protected message carries the original payload, a (truncated) freshness value and a truncated MAC. The MAC is computed over the Data ID, the payload and the full freshness value, so a receiver rejects forged messages, modified messages and replayed old ones.</p>
+  <figure class="fig" id="secoc-sim">
+    <div class="fig-h"><span class="cap"><b>Fig. 8.1</b> · Build and verify a SecOC-style secured PDU with real AES-128-CMAC</span></div>
+    <div class="fig-b">
+      <div class="grid3"><label class="fld">Data ID (hex, 2 bytes)<input type="text" id="so-id" value="0123"></label><label class="fld">Payload (hex)<input type="text" id="so-p" value="1F40A3000000"></label><label class="fld">Freshness counter<input type="number" id="so-fv" value="1000" min="0"></label></div>
+      <div class="grid3" style="margin-top:10px"><label class="fld">Key (16 bytes hex)<input type="text" id="so-k" value="2b7e151628aed2a6abf7158809cf4f3c"></label><label class="fld">Truncated MAC length<select id="so-ml"><option value="24" selected>24 bits</option><option value="32">32 bits</option><option value="64">64 bits</option><option value="128">128 bits</option></select></label><label class="fld">Freshness bits sent<select id="so-fl"><option value="8" selected>8 bits</option><option value="16">16 bits</option><option value="0">0 (implicit)</option></select></label></div>
+      <dl class="kv" id="so-o"></dl>
+      <div class="pdu" id="so-pdu"></div>
+      <h3 style="margin-top:16px">Receiver</h3>
+      <div class="ctrls"><button class="btn pri" id="so-send">Send next message</button><button class="btn" id="so-replay">Replay the last message</button><button class="btn" id="so-flip">Flip a payload bit in transit</button><button class="btn" id="so-guess">Forge a random MAC</button></div>
+      <div class="log" id="so-log" style="margin-top:12px"></div>
+    </div>
+    <div class="fig-f">The MAC input is Data ID ‖ payload ‖ full freshness value, which follows the AUTOSAR SecOC profile in outline. The receiver keeps its own counter, rebuilds the full freshness value from the transmitted low bits, and accepts only values larger than the last accepted one. Exact layouts, profiles and counter handling are defined per OEM, so treat this as a model of the principle.</div>
+  </figure>
+
+  <h2 id="trust-anchors">Hardware trust anchors</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Anchor</th><th>What it provides</th><th>Typical place</th></tr></thead>
+    <tbody>
+      <tr><td><b>SHE</b> (Secure Hardware Extension, HIS 2009)</td><td>AES-128 engine, CMAC, a few protected key slots, secure boot by CMAC, TRNG; keys loaded with the M1–M5 protocol</td><td>Body and chassis microcontrollers</td></tr>
+      <tr><td><b>HSM</b> (EVITA light / medium / full)</td><td>Separate security core with its own memory, AES, SHA, true random numbers, ECC/RSA acceleration on higher variants, secure boot, key store</td><td>Infineon AURIX, NXP S32, Renesas RH850 families</td></tr>
+      <tr><td><b>TPM 2.0 / secure element</b></td><td>Certified key storage, attestation, ECC and RSA</td><td>Telematics units, gateways, digital key</td></tr>
+      <tr><td><b>TEE</b> (Arm TrustZone)</td><td>Isolated execution on an application processor</td><td>Infotainment, high-performance computers</td></tr>
+    </tbody></table></div>
+
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section class="view" id="sources" hidden>
+  <p class="eyebrow">Part 09</p>
+  <h1>Standards &amp; sources</h1>
+  <p class="lede">The standards and books behind this page. Content is adapted from the author's fuller notes on cryptography and network security, which follow the NPTEL course <i>Cryptography and Network Security</i> (Prof. Sourav Mukhopadhyay, IIT Kharagpur), trimmed to what automotive security work needs.</p>
+  <h2>Standards and references</h2>
+  <ul class="plain">
+    <li>D. R. Stinson and M. B. Paterson, <i>Cryptography: Theory and Practice</i>, 4th ed., CRC Press, 2018.</li>
+    <li>W. Stallings, <i>Cryptography and Network Security: Principles and Practice</i>, Pearson. Network-security chapters.</li>
+    <li>NIST FIPS 197 (AES), FIPS 180-4 (SHA-2), FIPS 202 (SHA-3), FIPS 186-5 (DSS), FIPS 203/204/205 (ML-KEM, ML-DSA, SLH-DSA).</li>
+    <li>NIST SP 800-38A/B/D (modes, CMAC, GCM), SP 800-57 Pt. 1 (key sizes), SP 800-90A/B (random bits), SP 800-131A (transitions), SP 800-208 (LMS/XMSS), IR 8547 (draft PQC transition).</li>
+    <li>IETF RFC 2104 (HMAC), RFC 4493 (AES-CMAC), RFC 8017 (RSA), RFC 8032 (EdDSA), RFC 8439 (ChaCha20-Poly1305), RFC 8446 (TLS 1.3), RFC 8996 (TLS 1.0/1.1 deprecation), RFC 9580 (OpenPGP), RFC 4301/7296 (IPsec, IKEv2).</li>
+    <li>Automotive: AUTOSAR SecOC and Crypto Stack specifications, ISO 14229-1 (UDS), ISO 13400-2 (DoIP), ISO 15118-2/-20, IEEE 1609.2, ISO/SAE 21434, UN R155/R156.</li>
+  </ul>
+  <p class="note">All simulators are original code written for this guide. AES, SHA-256 and AES-CMAC are checked against the official test vectors when the page loads; the result appears in the browser console.</p>
+
+  </main>
+</div>
+
+<script>
+/* ================= Crypto library (teaching implementations; not for production use) ================= */
+const CL=(()=>{
+const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+const unhex=h=>{h=h.replace(/[^0-9a-f]/gi,'');if(h.length%2)h='0'+h;const o=new Uint8Array(h.length/2);for(let i=0;i<o.length;i++)o[i]=parseInt(h.substr(i*2,2),16);return o};
+const utf8=s=>new TextEncoder().encode(s);
+
+/* --- GF(2^8) with the AES polynomial x^8+x^4+x^3+x+1 (0x11B) --- */
+const xtime=a=>((a<<1)^(a&0x80?0x1b:0))&0xff;
+const gmul=(a,b)=>{let p=0;for(let i=0;i<8;i++){if(b&1)p^=a;a=xtime(a);b>>=1}return p};
+/* S-box built from the definition: multiplicative inverse in GF(2^8), then the affine map */
+const SBOX=new Uint8Array(256),INV=new Uint8Array(256);
+for(let a=1;a<256;a++)for(let b=1;b<256;b++)if(gmul(a,b)===1){INV[a]=b;break}
+const rotl8=(x,s)=>((x<<s)|(x>>(8-s)))&0xff;
+for(let a=0;a<256;a++){const i=INV[a];SBOX[a]=i^rotl8(i,1)^rotl8(i,2)^rotl8(i,3)^rotl8(i,4)^0x63}
+
+/* --- AES-128 --- state is 16 bytes, column-major as in FIPS 197 (s[r+4c]) --- */
+function expandKey(key){
+  const w=[];for(let i=0;i<4;i++)w.push([key[4*i],key[4*i+1],key[4*i+2],key[4*i+3]]);
+  let rc=1;
+  for(let i=4;i<44;i++){let t=w[i-1].slice();
+    if(i%4===0){t=[t[1],t[2],t[3],t[0]].map(x=>SBOX[x]);t[0]^=rc;rc=xtime(rc)}
+    w.push(w[i-4].map((x,j)=>x^t[j]))}
+  const rk=[];for(let r=0;r<11;r++){const k=new Uint8Array(16);for(let c=0;c<4;c++)for(let j=0;j<4;j++)k[4*c+j]=w[4*r+c][j];rk.push(k)}
+  return rk;
+}
+const subBytes=s=>s.map(x=>SBOX[x]);
+const shiftRows=s=>{const o=new Uint8Array(16);for(let r=0;r<4;r++)for(let c=0;c<4;c++)o[r+4*c]=s[r+4*((c+r)%4)];return o};
+const mixColumns=s=>{const o=new Uint8Array(16);for(let c=0;c<4;c++){const a=s.slice(4*c,4*c+4);
+  o[4*c]=gmul(a[0],2)^gmul(a[1],3)^a[2]^a[3];o[4*c+1]=a[0]^gmul(a[1],2)^gmul(a[2],3)^a[3];
+  o[4*c+2]=a[0]^a[1]^gmul(a[2],2)^gmul(a[3],3);o[4*c+3]=gmul(a[0],3)^a[1]^a[2]^gmul(a[3],2)}return o};
+const addRK=(s,k)=>s.map((x,i)=>x^k[i]);
+/* encrypt one block; if trace is an array, every intermediate state is pushed to it */
+function aesEnc(block,rk,trace){
+  if(!Array.isArray(rk))rk=expandKey(rk);
+  const T=(r,step,s)=>{if(trace)trace.push({r,step,s:Uint8Array.from(s)})};
+  let s=Uint8Array.from(block);T(0,'Input',s);
+  s=addRK(s,rk[0]);T(0,'AddRoundKey',s);
+  for(let r=1;r<=10;r++){
+    s=subBytes(s);T(r,'SubBytes',s);
+    s=shiftRows(s);T(r,'ShiftRows',s);
+    if(r<10){s=mixColumns(s);T(r,'MixColumns',s)}
+    s=addRK(s,rk[r]);T(r,'AddRoundKey',s);
+  }
+  return s;
+}
+
+/* --- AES-CMAC (RFC 4493) --- */
+function cmac(key,msg){
+  const rk=expandKey(key);const L=aesEnc(new Uint8Array(16),rk);
+  const dbl=b=>{const o=new Uint8Array(16);for(let i=0;i<16;i++)o[i]=((b[i]<<1)|(i<15?b[i+1]>>7:0))&0xff;if(b[0]&0x80)o[15]^=0x87;return o};
+  const K1=dbl(L),K2=dbl(K1);
+  const n=Math.max(1,Math.ceil(msg.length/16)),full=msg.length>0&&msg.length%16===0;
+  let x=new Uint8Array(16);
+  for(let i=0;i<n;i++){let blk=new Uint8Array(16);const part=msg.slice(16*i,16*i+16);blk.set(part);
+    if(i===n-1){if(full)blk=blk.map((v,j)=>v^K1[j]);else{blk[part.length]=0x80;blk=blk.map((v,j)=>v^K2[j])}}
+    x=aesEnc(x.map((v,j)=>v^blk[j]),rk)}
+  return x;
+}
+
+/* --- SHA-256 (FIPS 180-4) --- */
+const K256=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256(msg){
+  const l=msg.length,bl=Math.ceil((l+9)/64)*64,m=new Uint8Array(bl);m.set(msg);m[l]=0x80;
+  const bits=l*8;const dv=new DataView(m.buffer);dv.setUint32(bl-4,bits>>>0);dv.setUint32(bl-8,Math.floor(bits/2**32));
+  const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const W=new Uint32Array(64);const ro=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<bl;o+=64){
+    for(let i=0;i<16;i++)W[i]=dv.getUint32(o+4*i);
+    for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];W[i]=(W[i-16]+(ro(a,7)^ro(a,18)^(a>>>3))+W[i-7]+(ro(b,17)^ro(b,19)^(b>>>10)))>>>0}
+    let [a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){
+      const t1=(h+(ro(e,6)^ro(e,11)^ro(e,25))+((e&f)^(~e&g))+K256[i]+W[i])>>>0;
+      const t2=((ro(a,2)^ro(a,13)^ro(a,22))+((a&b)^(a&c)^(b&c)))>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}
+    H[0]+=a;H[1]+=b;H[2]+=c;H[3]+=d;H[4]+=e;H[5]+=f;H[6]+=g;H[7]+=h;
+  }
+  const out=new Uint8Array(32);const ov=new DataView(out.buffer);H.forEach((v,i)=>ov.setUint32(4*i,v));return out;
+}
+
+/* --- BigInt number theory --- */
+const mod=(a,n)=>((a%n)+n)%n;
+function modpow(b,e,n,trace){b=mod(b,n);let r=1n;const bits=e.toString(2);
+  for(const bit of bits){r=r*r%n;if(trace)trace.push({op:'S',bit,r});if(bit==='1'){r=r*b%n;if(trace)trace.push({op:'M',bit,r})}}return r}
+function egcd(a,b){/* returns rows of the extended Euclidean table and [g,x,y] with ax+by=g */
+  const rows=[];let [r0,r1,s0,s1,t0,t1]=[a,b,1n,0n,0n,1n];rows.push({q:null,r:r0,s:s0,t:t0});rows.push({q:null,r:r1,s:s1,t:t1});
+  while(r1!==0n){const q=r0/r1;[r0,r1]=[r1,r0-q*r1];[s0,s1]=[s1,s0-q*s1];[t0,t1]=[t1,t0-q*t1];rows.push({q,r:r1,s:s1,t:t1})}
+  return {rows,g:r0,x:s0,y:t0};
+}
+const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a<0n?-a:a};
+const modinv=(a,n)=>{const {g,x}=egcd(mod(a,n),n);return g===1n?mod(x,n):null};
+function isPrime(n){/* Miller–Rabin; deterministic for n < 3.3e24 with these bases */
+  if(n<2n)return false;for(const p of [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n,41n]){if(n===p)return true;if(n%p===0n)return false}
+  let d=n-1n,s=0;while(d%2n===0n){d/=2n;s++}
+  for(const a of [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n,41n]){let x=modpow(a,d,n);if(x===1n||x===n-1n)continue;let ok=false;
+    for(let i=1;i<s;i++){x=x*x%n;if(x===n-1n){ok=true;break}}if(!ok)return false}
+  return true;
+}
+function randBig(bits){const by=Math.ceil(bits/8),b=new Uint8Array(by);crypto.getRandomValues(b);let x=0n;for(const v of b)x=(x<<8n)|BigInt(v);x&=(1n<<BigInt(bits))-1n;return x|(1n<<BigInt(bits-1))}
+function randPrime(bits){for(;;){const c=randBig(bits)|1n;if(isPrime(c))return c}}
+
+return {hex,unhex,utf8,xtime,gmul,SBOX,INV,expandKey,subBytes,shiftRows,mixColumns,addRK,aesEnc,cmac,sha256,mod,modpow,egcd,gcd,modinv,isPrime,randPrime,randBig};
+})();
+
+
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const H=CL.hex;
+const segInit=(id,fn)=>{const g=$(id);g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...g.children].forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset)})};
+const segVal=(id,k)=>$(id+' [aria-pressed="true"]').dataset[k];
+const big=s=>{try{return BigInt(String(s).trim())}catch(e){return null}};
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const bytesToBig=b=>{let x=0n;for(const v of b)x=(x<<8n)|BigInt(v);return x};
+const bigToBytes=x=>{const o=[];while(x>0n){o.unshift(Number(x&255n));x>>=8n}return Uint8Array.from(o)};
+const short=(x,n=48)=>{const s=x.toString();return s.length>n?s.slice(0,n/2)+'…'+s.slice(-n/2)+` (${s.length} digits)`:s};
+
+/* ---------- self-test against official vectors ---------- */
+(function(){const t=[
+ ['AES-128 FIPS 197 App. B',H(CL.aesEnc(CL.unhex('3243f6a8885a308d313198a2e0370734'),CL.unhex('2b7e151628aed2a6abf7158809cf4f3c'))),'3925841d02dc09fbdc118597196a0b32'],
+ ['SHA-256 "abc"',H(CL.sha256(CL.utf8('abc'))),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'],
+ ['AES-CMAC RFC 4493 ex. 2',H(CL.cmac(CL.unhex('2b7e151628aed2a6abf7158809cf4f3c'),CL.unhex('6bc1bee22e409f96e93d7e117393172a'))),'070a16b46b4d4144f79bdd9dd04a287c']];
+ t.forEach(([n,a,b])=>console[a===b?'log':'error'](`[self-test] ${n}: ${a===b?'PASS':'FAIL'}`));})();
+
+/* ---------- Home: hash ticker ---------- */
+(function(){const el=$('#hexrain');const words=['SecOC','AES-128-CMAC','Secure boot','UDS 0x29','ECDSA P-256','TLS 1.3','HSM','ML-DSA-65'];let i=0;
+ const tick=()=>{const w=words[i++%words.length];el.innerHTML=`SHA-256("${w}") = <b>${H(CL.sha256(CL.utf8(w)))}</b>`};tick();if(!reduce)setInterval(tick,2600);})();
+
+/* ---------- 3.2 AES stepper ---------- */
+(function(){let tr=[],rk=[],i=0,timer=null;
+ const WHY={Input:'The 16 plaintext bytes fill the state column by column: byte 0 to row 0 of column 0, byte 1 to row 1, and so on.',
+  AddRoundKey:'Every byte is XORed with the matching byte of the round key. This is the only step that involves the key.',
+  SubBytes:'Every byte is replaced through the S-box: its inverse in GF(2⁸), then a fixed affine transformation. This is the only nonlinear step.',
+  ShiftRows:'Row 0 stays, row 1 rotates left by one, row 2 by two, row 3 by three. Bytes from one column now sit in four different columns.',
+  MixColumns:'Each column is multiplied by the fixed matrix [2 3 1 1; 1 2 3 1; 1 1 2 3; 3 1 1 2] in GF(2⁸). Each output byte now depends on all four input bytes of its column.'};
+ const grid=(s,prev,cls)=>{let o='';for(let r=0;r<4;r++)for(let c=0;c<4;c++){const k=r+4*c;o+=`<div class="${cls||''}${prev&&prev[k]!==s[k]?' chg':''}">${s[k].toString(16).padStart(2,'0')}</div>`}return o};
+ function build(){const p=CL.unhex($('#aes-p').value),k=CL.unhex($('#aes-k').value);
+  if(p.length!==16||k.length!==16){$('#aes-out').innerHTML='<span class="chip bad">Need exactly 16 bytes (32 hex digits) for each field.</span>';tr=[];$('#aes-steps').innerHTML='';return}
+  rk=CL.expandKey(k);tr=[];CL.aesEnc(p,rk,tr);
+  const ab={Input:'In',AddRoundKey:'ARK',SubBytes:'SB',ShiftRows:'SR',MixColumns:'MC'};
+  $('#aes-steps').innerHTML=tr.map((t,j)=>`<button data-i="${j}" title="Round ${t.r}: ${t.step}">${t.r}·${ab[t.step]}</button>`).join('');i=Math.min(i,tr.length-1);show()}
+ function show(){if(!tr.length)return;const t=tr[i],prev=i?tr[i-1].s:null;
+  $$('#aes-steps button').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));
+  $('#aes-sl').textContent=`State after round ${t.r} · ${t.step}`;$('#aes-st').innerHTML=grid(t.s,prev);
+  const ark=t.step==='AddRoundKey';$('#aes-kw').style.opacity=ark?1:.35;$('#aes-kl').textContent=`Round key ${ark?t.r:''}`;$('#aes-rk').innerHTML=grid(ark?rk[t.r]:new Uint8Array(16),null,'k');
+  let why=WHY[t.step];if(t.r===10&&t.step==='ShiftRows')why+=' In the final round MixColumns is skipped, which makes decryption structurally symmetric.';
+  if(t.step==='Input')why+=` The key schedule expands the key into 11 round keys.`;
+  $('#aes-why').textContent=why;
+  const last=i===tr.length-1;$('#aes-out').innerHTML=`${last?'<b>Ciphertext</b>':'State'}: ${H(t.s)}${last?' <span class="chip good">done</span>':''}  ·  step ${i+1} of ${tr.length}`;}
+ const stop=()=>{clearInterval(timer);timer=null;$('#aes-play').textContent='▶ Play'};
+ $('#aes-steps').onclick=e=>{const b=e.target.closest('button');if(b){stop();i=+b.dataset.i;show()}};
+ $('#aes-next').onclick=()=>{stop();if(i<tr.length-1){i++;show()}};$('#aes-prev').onclick=()=>{stop();if(i>0){i--;show()}};
+ $('#aes-play').onclick=()=>{if(timer){stop();return}if(i>=tr.length-1)i=0;$('#aes-play').textContent='❚❚ Pause';timer=setInterval(()=>{if(i>=tr.length-1){stop();return}i++;show()},reduce?1500:650)};
+ $('#aes-p').oninput=$('#aes-k').oninput=()=>{stop();build()};build();})();
+
+/* ---------- 3.3 Modes image ---------- */
+(function(){const W=128,cv=$('#md-c'),cx=cv.getContext('2d');
+ const PAL=[[230,236,242],[33,49,71],[214,96,30],[250,196,60]];
+ /* draw a padlock as palette indices */
+ const img=new Uint8Array(W*W);
+ for(let y=0;y<W;y++)for(let x=0;x<W;x++){let v=0;
+   const inBody=x>=26&&x<102&&y>=58&&y<114;const dx=x-64,dy=y-58;const r=Math.hypot(dx,dy);
+   const shackle=y<=58&&y>=14&&r>=26&&r<=38;const legs=(x>=26&&x<38||x>=90&&x<102)&&y>=50&&y<62;
+   if(shackle||legs)v=1;if(inBody)v=2;
+   const kh=Math.hypot(x-64,y-78)<8||(x>=60&&x<68&&y>=78&&y<100);if(inBody&&kh)v=1;
+   if(inBody&&y>=106)v=3;img[y*W+x]=v}
+ const key=new Uint8Array(16);crypto.getRandomValues(key);const rk=CL.expandKey(key);const iv=new Uint8Array(16);crypto.getRandomValues(iv);
+ const T=4,NB=W/T;
+ const blockAt=(bx,by,src)=>{const b=new Uint8Array(16);for(let j=0;j<4;j++)for(let i=0;i<4;i++)b[j*4+i]=src[(by*T+j)*W+bx*T+i];return b};
+ /* pixel bytes: map palette index to a byte value per channel-free scheme */
+ const pbytes=img.map(v=>[0x20,0x9c,0x5a,0xe1][v]);
+ function render(mode){const out=new Uint16Array(W*W),blk=[];let prev=iv,ctr=0n;
+  for(let by=0;by<NB;by++)for(let bx=0;bx<NB;bx++){let p=blockAt(bx,by,pbytes),c;
+   if(mode==='plain')c=p;else if(mode==='ecb')c=CL.aesEnc(p,rk);else if(mode==='cbc'){c=CL.aesEnc(p.map((v,k)=>v^prev[k]),rk);prev=c}
+   else{const nb=iv.slice();let x=ctr++;for(let k=15;k>=8&&x>0n;k--){nb[k]^=Number(x&255n);x>>=8n}const ks=CL.aesEnc(nb,rk);c=p.map((v,k)=>v^ks[k])}
+   for(let j=0;j<4;j++)for(let i=0;i<4;i++)out[(by*T+j)*W+bx*T+i]=(by*NB+bx);blk[by*NB+bx]=c}
+  const id=cx.createImageData(W,W);
+  for(let k=0;k<W*W;k++){let r,g,b;if(mode==='plain'){[r,g,b]=PAL[img[k]]}else{const c=blk[out[k]];r=c[0];g=c[1];b=c[2]}
+   id.data.set([r,g,b,255],k*4)}
+  cx.putImageData(id,0,0);
+  $('#md-why').innerHTML={plain:'<b>Plaintext.</b> Four flat colours, so many 16-byte blocks are identical.',
+   ecb:'<b>ECB.</b> Every identical plaintext block becomes the same ciphertext block, so the padlock is still plainly visible, just in different colours. The encryption is strong; the mode leaks the structure.',
+   cbc:'<b>CBC.</b> Each block is XORed with the previous ciphertext block before encryption, so identical plaintext blocks encrypt differently. The image is indistinguishable from noise.',
+   ctr:'<b>CTR.</b> A keystream from encrypting nonce ‖ counter is XORed with the data. Also noise-like, parallel and with no padding; but reuse a nonce and XORing the two ciphertexts cancels the keystream, leaking both plaintexts.'}[mode]}
+ segInit('#md-m',d=>render(d.m));render('ecb');})();
+
+/* ---------- 5.1 Birthday ---------- */
+(function(){function run(){const v=$('#bd-n').value,sl=$('#bd-k');let lnN,kTxt,ex,P;
+  if(v==='birthday'){sl.max=100;const k=+sl.value;let q=1;for(let i=0;i<k;i++)q*=(365-i)/365;P=1-q;kTxt=`${k} people`;ex=`50% is reached at 23 people.`}
+  else{const n=+v;sl.max=Math.min(140,n+8);const x=Math.min(+sl.value,+sl.max);const e=2*x-n-1;const t=e>60?Infinity:Math.pow(2,e);P=-Math.expm1(-t);kTxt=`2<sup>${x}</sup> values`;ex=`50% is reached near 1.18 · 2<sup>${n/2}</sup> values: collision security is ${n/2} bits.`}
+  $('#bd-o').innerHTML=`<dt>Drawn</dt><dd>${kTxt}</dd><dt>P(collision)</dt><dd><b>${P<1e-12?P.toExponential(2):P>0.999999?'≈ 1':(P*100).toFixed(P<0.01?4:1)+' %'}</b></dd><dt>Rule of thumb</dt><dd>${ex}</dd>`}
+ $('#bd-n').onchange=()=>{const v=$('#bd-n').value;$('#bd-k').value=v==='birthday'?23:Math.round(+v/2);run()};$('#bd-k').oninput=run;$('#bd-n').onchange();})();
+
+/* ---------- 5.3 Avalanche ---------- */
+(function(){function run(){const a=CL.sha256(CL.utf8($('#av-a').value)),b=CL.sha256(CL.utf8($('#av-b').value));const ha=H(a),hb=H(b);
+  $('#av-ha').textContent=ha;$('#av-hb').innerHTML=[...hb].map((c,i)=>c===ha[i]?c:`<span class="diff">${c}</span>`).join('');
+  let d=0;a.forEach((v,i)=>{let x=v^b[i];while(x){d+=x&1;x>>=1}});
+  $('#av-o').innerHTML=ha===hb?'Identical inputs, identical hashes.':`<b>${d}</b> of 256 output bits differ (${(d/2.56).toFixed(1)}%). Expected for a random function: 128 ± 8.`}
+ $('#av-a').oninput=$('#av-b').oninput=run;run();})();
+
+/* ---------- 6.1 Diffie-Hellman ---------- */
+(function(){function row(cls,who,txt,why){return `<div class="${cls}"><span class="who">${who}</span><span>${txt}${why?`<span class="why">${why}</span>`:''}</span></div>`}
+ function run(){const p=big($('#dh-p').value),g=big($('#dh-g').value),a=big($('#dh-a').value),b=big($('#dh-b').value);
+  if([p,g,a,b].some(v=>v===null)||p<3n){$('#dh-log').innerHTML=row('x','Error','Enter integers, p ≥ 3.');return}
+  const A=CL.modpow(g,a,p),B=CL.modpow(g,b,p);let o='';
+  o+=row('','Public',`p = ${short(p)}, g = ${g}`,CL.isPrime(p)?'p is prime.':'Warning: p is not prime, so this is not a proper group.');
+  if(!$('#dh-mitm').checked){
+   o+=row('c','Alice',`picks secret a = ${short(a)}, sends A = g<sup>a</sup> mod p = <b>${short(A)}</b>`);
+   o+=row('s','Bob',`picks secret b = ${short(b)}, sends B = g<sup>b</sup> mod p = <b>${short(B)}</b>`);
+   const ka=CL.modpow(B,a,p),kb=CL.modpow(A,b,p);
+   o+=row('c','Alice',`computes B<sup>a</sup> mod p = <b>${short(ka)}</b>`);o+=row('s','Bob',`computes A<sup>b</sup> mod p = <b>${short(kb)}</b>`);
+   o+=row('x','Eve sees',`p, g, A = ${short(A)}, B = ${short(B)}`,`To get the key she must solve a discrete log: find a with g^a ≡ A. ${p<100000n?'With a prime this small she can just try every a.':'For a 2048-bit p (or a 256-bit curve) that is infeasible.'}`);
+   o+=row(ka===kb?'s':'x','Result',ka===kb?`<span class="chip good">Shared key ${short(ka)}</span>`:'Keys differ.');
+  }else{const m=CL.mod(a+b+3n,p-1n)||2n,Mv=CL.modpow(g,m,p);
+   o+=row('c','Alice',`sends A = <b>${short(A)}</b>`,'Mallory intercepts it.');o+=row('x','Mallory',`sends her own M = g<sup>m</sup> = <b>${short(Mv)}</b> to Bob and to Alice`);
+   o+=row('s','Bob',`sends B = <b>${short(B)}</b>`,'Mallory intercepts it.');
+   const k1=CL.modpow(Mv,a,p),k2=CL.modpow(Mv,b,p);
+   o+=row('c','Alice',`key = M<sup>a</sup> = <b>${short(k1)}</b>`,'She thinks she shares it with Bob.');o+=row('s','Bob',`key = M<sup>b</sup> = <b>${short(k2)}</b>`,'He thinks he shares it with Alice.');
+   o+=row('x','Mallory',`knows both: A<sup>m</sup> = ${short(CL.modpow(A,m,p))}, B<sup>m</sup> = ${short(CL.modpow(B,m,p))}`,'She decrypts, reads and re-encrypts everything. Fix: sign the exchanged values with certified keys.')}
+  $('#dh-log').innerHTML=o}
+ ['#dh-p','#dh-g','#dh-a','#dh-b'].forEach(s=>$(s).oninput=run);$('#dh-mitm').onchange=run;
+ $('#dh-rand').onclick=()=>{$('#dh-p').value=(2n**64n-59n).toString();$('#dh-g').value='5';$('#dh-a').value=CL.randBig(62).toString();$('#dh-b').value=CL.randBig(62).toString();run()};run();})();
+
+/* ---------- 6.2 RSA ---------- */
+(function(){let K=null;
+ function gen(){const bits=+segVal('#rs-bits','b');$('#rs-keys').innerHTML='<dt>Status</dt><dd>Searching for primes…</dd>';
+  setTimeout(()=>{const t0=performance.now();let p,q,n,phi,e;
+   for(;;){p=CL.randPrime(bits/2);q=CL.randPrime(bits/2);if(p===q)continue;n=p*q;if(n.toString(2).length!==bits)continue;phi=(p-1n)*(q-1n);e=65537n;if(e>=phi)e=17n;if(CL.gcd(e,phi)===1n)break}
+   const d=CL.modinv(e,phi);K={p,q,n,phi,e,d};
+   $('#rs-keys').innerHTML=`<dt>p</dt><dd>${short(p,80)}</dd><dt>q</dt><dd>${short(q,80)}</dd><dt>n = p·q</dt><dd><b>${short(n,80)}</b> (${bits} bits)</dd><dt>φ(n)</dt><dd>${short(phi,80)}</dd><dt>e</dt><dd><b>${e}</b></dd><dt>d = e⁻¹ mod φ</dt><dd><b>${short(d,80)}</b></dd><dt>Time</dt><dd>${(performance.now()-t0).toFixed(0)} ms</dd>`;run()},30)}
+ function run(){const mb=CL.utf8($('#rs-m').value),m=bytesToBig(mb);$('#rs-mi').textContent=short(m,60);if(!K)return;
+  if(m>=K.n){$('#rs-out').innerHTML=`<dt>Error</dt><dd><span class="chip bad">m ≥ n</span> The message is too long for this modulus: shorten it or choose a larger key. Real systems encrypt a short symmetric key, not the message (hybrid encryption).</dd>`;return}
+  const c=CL.modpow(m,K.e,K.n),m2=CL.modpow(c,K.d,K.n);let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(bigToBytes(m2))}catch(e){txt='(not text)'}
+  $('#rs-out').innerHTML=`<dt>c = m<sup>e</sup> mod n</dt><dd><b>${short(c,80)}</b></dd><dt>c<sup>d</sup> mod n</dt><dd>${short(m2,80)}</dd><dt>Decrypted</dt><dd>${esc(txt)} ${m2===m?'<span class="chip good">matches</span>':'<span class="chip bad">mismatch</span>'}</dd>`}
+ segInit('#rs-bits',gen);$('#rs-gen').onclick=gen;$('#rs-m').oninput=run;gen();})();
+
+/* ---------- 6.3 EC over reals ---------- */
+(function(){const svg=$('#er-svg'),W=600,Hh=400,X0=-3.2,X1=4,Y0=-7,Y1=7;
+ const sx=x=>(x-X0)/(X1-X0)*W,sy=y=>Hh-(y-Y0)/(Y1-Y0)*Hh,ix=px=>X0+px/W*(X1-X0);
+ let a=-2,b=2,P={x:-1,s:1},Q={x:1,s:-1},drag=null;
+ const f=x=>x*x*x+a*x+b,yOf=pt=>pt.s*Math.sqrt(Math.max(0,f(pt.x)));
+ const snap=x=>{if(f(x)>=0)return x;let best=null;for(let d=0.005;d<8;d+=0.005){if(f(x+d)>=0){best=x+d;break}if(f(x-d)>=0){best=x-d;break}}return best??x};
+ const add=(p,q)=>{if(!p)return q;if(!q)return p;let l;if(Math.abs(p.x-q.x)<1e-9){if(Math.abs(p.y+q.y)<1e-9)return null;l=(3*p.x*p.x+a)/(2*p.y)}else l=(q.y-p.y)/(q.x-p.x);const x=l*l-p.x-q.x;return {x,y:l*(p.x-x)-p.y,l}};
+ function draw(){const dbl=$('#er-dbl').checked;P.x=snap(P.x);Q.x=snap(Q.x);
+  const p={x:P.x,y:yOf(P)},q=dbl?{...p}:{x:Q.x,y:yOf(Q)};
+  let s='';for(let x=-3;x<=4;x++)s+=`<line class="grid" x1="${sx(x)}" x2="${sx(x)}" y1="0" y2="${Hh}"/>`;for(let y=-6;y<=6;y+=2)s+=`<line class="grid" y1="${sy(y)}" y2="${sy(y)}" x1="0" x2="${W}"/>`;
+  s+=`<line class="axis" x1="0" x2="${W}" y1="${sy(0)}" y2="${sy(0)}"/><line class="axis" y1="0" y2="${Hh}" x1="${sx(0)}" x2="${sx(0)}"/>`;
+  const segs=[];let cur=null;for(let px=0;px<=W;px+=1){const x=ix(px),v=f(x);if(v>=0){const y=Math.sqrt(v);(cur||(cur=[],segs.push(cur),cur)).push([x,y])}else cur=null}
+  segs.forEach(sg=>{/* refine edge to root */const top=sg.map(([x,y])=>`${sx(x).toFixed(1)},${sy(y).toFixed(1)}`),bot=sg.slice().reverse().map(([x,y])=>`${sx(x).toFixed(1)},${sy(-y).toFixed(1)}`);s+=`<path class="curve" d="M${bot.join('L')}L${top.join('L')}${sg[sg.length-1][0]<X1-0.02?'Z':''}"/>`});
+  const singular=Math.abs(4*a**3+27*b**2)<1e-9;
+  const r=singular?null:add(p,q);let msg='';
+  if(r){const neg={x:r.x,y:-r.y};const xs=[p.x,q.x,r.x],lo=Math.min(...xs)-1,hi=Math.max(...xs)+1;const yl=x=>p.y+r.l*(x-p.x);
+   s+=`<line class="curve2" x1="${sx(lo)}" y1="${sy(yl(lo))}" x2="${sx(hi)}" y2="${sy(yl(hi))}" style="stroke-dasharray:6 5"/>`;
+   s+=`<line class="wire" x1="${sx(r.x)}" y1="${sy(neg.y)}" x2="${sx(r.x)}" y2="${sy(r.y)}" style="stroke-dasharray:3 4"/>`;
+   s+=`<circle class="dot" cx="${sx(neg.x)}" cy="${sy(neg.y)}" r="5"/><text class="lbl" x="${sx(neg.x)+8}" y="${sy(neg.y)-8}">−R</text>`;
+   s+=`<circle class="pt3" cx="${sx(r.x)}" cy="${sy(r.y)}" r="7"/><text class="t" x="${sx(r.x)+10}" y="${sy(r.y)+4}">R = P${dbl?' + P':' + Q'}</text>`;
+   msg=`λ = ${r.l.toFixed(3)}. ${dbl?'2P':'P + Q'} = (<b>${r.x.toFixed(3)}</b>, <b>${r.y.toFixed(3)}</b>). The line meets the curve a third time at −R; reflecting gives R.`}
+  else msg=singular?'<span class="chip bad">Singular curve</span> 4a³ + 27b² = 0: the curve has a cusp or self-intersection and is not an elliptic curve.':'The line is vertical, so it never meets the curve a third time: P + Q = 𝒪, the point at infinity. Q is −P.';
+  s+=`<circle class="pt" cx="${sx(p.x)}" cy="${sy(p.y)}" r="8" style="cursor:grab"/><text class="t" x="${sx(p.x)-24}" y="${sy(p.y)-10}">P</text>`;
+  if(!dbl)s+=`<circle class="pt2" cx="${sx(q.x)}" cy="${sy(q.y)}" r="8" style="cursor:grab"/><text class="t" x="${sx(q.x)+10}" y="${sy(q.y)-10}">Q</text>`;
+  svg.innerHTML=s;$('#er-o').innerHTML=msg}
+ const loc=e=>{const r=svg.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*Hh}};
+ svg.addEventListener('pointerdown',e=>{const l=loc(e);const dp=Math.hypot(l.x-sx(P.x),l.y-sy(yOf(P))),dq=$('#er-dbl').checked?1e9:Math.hypot(l.x-sx(Q.x),l.y-sy(yOf(Q)));drag=dp<dq?P:Q;svg.setPointerCapture(e.pointerId);move(e)});
+ const move=e=>{if(!drag)return;const l=loc(e);drag.x=ix(l.x);drag.s=l.y<sy(0)?1:-1;draw()};
+ svg.addEventListener('pointermove',move);svg.addEventListener('pointerup',()=>drag=null);
+ $('#er-a').oninput=()=>{a=+$('#er-a').value;$('#er-av').textContent=a<0?'−'+(-a):a;draw()};$('#er-b').oninput=()=>{b=+$('#er-b').value;$('#er-bv').textContent=b<0?'−'+(-b):b;draw()};$('#er-dbl').onchange=draw;draw();})();
+
+/* ---------- 6.4 EC mod p ---------- */
+(function(){const p=17,A=2,B=2,G=[5,1];const md=x=>((x%p)+p)%p,inv=x=>{for(let i=1;i<p;i++)if(md(x*i)===1)return i};
+ const add=(P,Q)=>{if(!P)return Q;if(!Q)return P;if(P[0]===Q[0]&&md(P[1]+Q[1])===0)return null;const l=P[0]===Q[0]?md((3*P[0]*P[0]+A)*inv(2*P[1])):md((Q[1]-P[1])*inv(md(Q[0]-P[0])));const x=md(l*l-P[0]-Q[0]);return [x,md(l*(P[0]-x)-P[1])]};
+ const mul=k=>{let R=null;for(let i=0;i<k;i++)R=add(R,G);return R};
+ const pts=[];for(let x=0;x<p;x++)for(let y=0;y<p;y++)if(md(y*y-(x*x*x+A*x+B))===0)pts.push([x,y]);
+ let k=1;const S=20,ox=50,oy=350;
+ function draw(){const R=mul(k);let s='';
+  for(let i=0;i<p;i++){s+=`<text class="lbl" x="${ox+i*S}" y="${oy+18}" text-anchor="middle">${i}</text><text class="lbl" x="${ox-16}" y="${oy-i*S+4}" text-anchor="end">${i}</text>`;s+=`<line class="grid" x1="${ox+i*S}" x2="${ox+i*S}" y1="${oy}" y2="${oy-(p-1)*S}"/><line class="grid" y1="${oy-i*S}" y2="${oy-i*S}" x1="${ox}" x2="${ox+(p-1)*S}"/>`}
+  const trail=[];for(let j=1;j<=k;j++){const q=mul(j);if(q)trail.push(q)}
+  if(trail.length>1)s+=`<path d="M${trail.map(q=>`${ox+q[0]*S},${oy-q[1]*S}`).join('L')}" style="fill:none;stroke:var(--signal);stroke-width:1;opacity:.35"/>`;
+  pts.forEach(q=>{const isG=q[0]===G[0]&&q[1]===G[1],isR=R&&q[0]===R[0]&&q[1]===R[1];s+=`<circle class="${isR?'pt':isG?'pt2':'dot'}" cx="${ox+q[0]*S}" cy="${oy-q[1]*S}" r="${isR||isG?8:4.5}"/>`});
+  s+=`<text class="t" x="${ox+G[0]*S+10}" y="${oy-G[1]*S-10}">P</text>`;if(R)s+=`<text class="t" x="${ox+R[0]*S+10}" y="${oy-R[1]*S+16}">${k}P</text>`;
+  s+=`<text class="lbl" x="${ox+170}" y="${oy+38}" text-anchor="middle">x</text>`;
+  $('#ep-svg').innerHTML=s;
+  $('#ep-o').innerHTML=R?`k = <b>${k}</b>: ${k}P = (<b>${R[0]}</b>, <b>${R[1]}</b>). The curve has ${pts.length} affine points + 𝒪 = ${pts.length+1}.`:`k = <b>${k}</b>: ${k}P = <b>𝒪</b>, the point at infinity. The order of P is ${k}: the next step starts the cycle again.`}
+ $('#ep-next').onclick=()=>{k=k%(pts.length+1)+1;draw()};$('#ep-dbl').onclick=()=>{k=(2*k-1)%(pts.length+1)+1;draw()};$('#ep-reset').onclick=()=>{k=1;draw()};draw();})();
+
+/* ---------- 7.1 Signatures ---------- */
+(function(){let K=null,s=null,signed=null;
+ const h=m=>bytesToBig(CL.sha256(CL.utf8(m)));
+ function gen(){$('#sg-o').innerHTML='<dt>Status</dt><dd>Generating…</dd>';setTimeout(()=>{let p,q,phi,e=65537n;do{p=CL.randPrime(256);q=CL.randPrime(256);phi=(p-1n)*(q-1n)}while(CL.gcd(e,phi)!==1n||p===q);K={n:p*q,e,d:CL.modinv(e,phi)};s=null;signed=null;show()},30)}
+ function show(){if(!K)return;const m=$('#sg-m').value,hm=h(m);let o=`<dt>Public key</dt><dd>n = ${short(K.n,60)}, e = ${K.e}</dd><dt>H(m)</dt><dd>${hm.toString(16).padStart(64,'0')}</dd>`;
+  if(s!==null){o+=`<dt>Signature s</dt><dd>${short(s,60)}</dd>`;const v=CL.modpow(s,K.e,K.n);o+=`<dt>s<sup>e</sup> mod n</dt><dd>${v.toString(16).padStart(64,'0')}</dd>`;$('#sg-o').innerHTML=o;
+   const ok=v===hm;$('#sg-v').innerHTML=ok?'<span class="chip good">Signature valid</span> s<sup>e</sup> mod n equals the hash of the message received.':`<span class="chip bad">Signature invalid</span> ${m!==signed?'The message was changed after signing, so its hash no longer matches.':'The signature was altered, so it no longer decrypts to the message hash.'}`}
+  else{$('#sg-o').innerHTML=o;$('#sg-v').textContent='Press Sign.'}}
+ $('#sg-gen').onclick=gen;$('#sg-sign').onclick=()=>{if(!K)return;signed=$('#sg-m').value;s=CL.modpow(h(signed),K.d,K.n);show()};
+ $('#sg-tm').onclick=()=>{const v=$('#sg-m').value;$('#sg-m').value=v.replace(/\d/,d=>String((+d+1)%10))===v?v+'!':v.replace(/\d/,d=>String((+d+1)%10));show()};
+ $('#sg-ts').onclick=()=>{if(s!==null){s^=1n<<BigInt(rint(0,200));show()}};$('#sg-m').oninput=show;gen();})();
+
+/* ---------- 8.2 SPA ---------- */
+(function(){let bits='';
+ function gen(){bits='1'+[...Array(15)].map(()=>rint(0,1)).join('');$('#sp-g').value='';$('#sp-o').textContent='';draw()}
+ function draw(){const ladder=$('#sp-ladder').checked;const ops=[];
+  for(let i=0;i<bits.length;i++){if(ladder){ops.push('M','S')}else{if(i===0){ops.push('S');continue}ops.push('S');if(bits[i]==='1')ops.push('M')}}
+  $('#sp-tr').innerHTML=ops.map(o=>{const h=(o==='M'?62:38)+rint(-6,6),w=o==='M'?16:11;return `<i class="${o==='M'?'m':''}" style="height:${h}%;width:${ladder?14:w}px;${ladder?'background:var(--rule-2)':''}"></i>`}).join('');
+  if(ladder)$('#sp-o').innerHTML='Every bit costs one multiply and one square, so every step looks alike (drawn grey: an attacker cannot tell them apart). The key bits no longer show in the trace.';}
+ $('#sp-new').onclick=gen;$('#sp-ladder').onchange=()=>{$('#sp-o').textContent='';draw()};
+ $('#sp-chk').onclick=()=>{const g=$('#sp-g').value.replace(/[^01]/g,'');$('#sp-o').innerHTML=g===bits?'<span class="chip good">Correct</span> You recovered the full 16-bit exponent from one trace.':`<span class="chip bad">Not yet</span> ${[...g].filter((c,i)=>c===bits[i]).length} of ${bits.length} bits right in place. Hint: start with 1, then read S-M as 1 and S-S as 0.`};
+ $('#sp-show').onclick=()=>{$('#sp-o').innerHTML=`Exponent: <b class="mono">${bits}</b> (= ${parseInt(bits,2)})`};gen();})();
+
+/* ---------- 9.1 TLS ---------- */
+(function(){const C='Client',S='Server';
+ const T12=[[1,'ClientHello','random, supported cipher suites, extensions',0,1],[0,'ServerHello','chosen suite (e.g. ECDHE-RSA-AES128-GCM-SHA256), server random',0,1],[0,'Certificate','server\'s X.509 chain',0,1],[0,'ServerKeyExchange','ephemeral ECDH public key, signed with the certificate key',0,1],[0,'ServerHelloDone','',0,1],
+  [1,'ClientKeyExchange','client\'s ephemeral ECDH public key; both sides now derive the master secret',0,2],[1,'ChangeCipherSpec','switch to the negotiated keys',0,2],[1,'Finished','MAC over the whole handshake',1,2],[0,'ChangeCipherSpec','',0,2],[0,'Finished','MAC over the whole handshake',1,2],[1,'Application data','first request, after two round trips',1,3]];
+ const T13=[[1,'ClientHello + key_share','supported_versions, cipher suites and the client\'s X25519 (or hybrid X25519MLKEM768) public key, guessed in advance',0,1],[0,'ServerHello + key_share','server\'s key share; both sides compute the (EC)DHE secret and derive handshake keys with HKDF',0,1],[0,'EncryptedExtensions','first encrypted message',1,1],[0,'Certificate','encrypted, so an eavesdropper cannot see which certificate',1,1],[0,'CertificateVerify','signature over the transcript hash, proving possession of the private key',1,1],[0,'Finished','HMAC over the transcript',1,1],[1,'Finished','HMAC over the transcript',1,2],[1,'Application data','first request, after one round trip',1,2]];
+ let i=0;const L=()=>segVal('#tl-v','v')==='13'?T13:T12;
+ function draw(){const M=L();const cx=110,sx=590;let s=`<rect class="blk acc" x="${cx-70}" y="6" width="140" height="32" rx="6"/><text class="t" x="${cx}" y="27" text-anchor="middle">${C}</text><rect class="blk hv" x="${sx-70}" y="6" width="140" height="32" rx="6"/><text class="t" x="${sx}" y="27" text-anchor="middle">${S}</text>`;
+  s+=`<line class="wire" x1="${cx}" x2="${cx}" y1="38" y2="415"/><line class="wire" x1="${sx}" x2="${sx}" y1="38" y2="415"/>`;
+  M.forEach((m,j)=>{if(j>i)return;const y=60+j*32,[c2s,name,,enc]=m;const x1=c2s?cx:sx,x2=c2s?sx-4:cx+4;
+   s+=`<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y+14}" style="stroke:${enc?'var(--good)':'var(--ink-2)'};stroke-width:${j===i?2.6:1.6};${enc?'stroke-dasharray:6 4':''}" marker-end="url(#ah)"/>`;
+   s+=`<text class="${j===i?'t':'s'}" x="${(cx+sx)/2}" y="${y+2}" text-anchor="middle">${name}${enc?'  · encrypted':''}</text>`});
+  $('#tl-svg').innerHTML=s;const m=M[i];
+  $('#tl-o').innerHTML=`<b>${m[0]?'Client → Server':'Server → Client'}: ${m[1]}</b>${m[2]?' — '+m[2]+'.':''}`;
+  $('#tl-rtt').textContent=segVal('#tl-v','v')==='13'?'1 round trip before application data':'2 round trips before application data';}
+ $('#tl-next').onclick=()=>{if(i<L().length-1){i++;draw()}};$('#tl-back').onclick=()=>{if(i>0){i--;draw()}};$('#tl-all').onclick=()=>{i=L().length-1;draw()};
+ segInit('#tl-v',()=>{i=0;draw()});draw();})();
+
+/* ---------- 10.1 LWE ---------- */
+(function(){const q=97,n=4,m=8,half=Math.floor(q/2);const md=x=>((x%q)+q)%q;
+ function trial(E,bit){const s=[...Array(n)].map(()=>rint(0,q-1)),A=[...Array(m)].map(()=>[...Array(n)].map(()=>rint(0,q-1))),e=[...Array(m)].map(()=>rint(-E,E));
+  const b=A.map((r,i)=>md(r.reduce((a,v,j)=>a+v*s[j],0)+e[i]));let S=[];while(!S.length)S=[...Array(m).keys()].filter(()=>Math.random()<.5);
+  const u=[...Array(n)].map((_,j)=>md(S.reduce((a,i)=>a+A[i][j],0))),v=md(S.reduce((a,i)=>a+b[i],0)+bit*half);
+  const d=md(v-u.reduce((a,x,j)=>a+x*s[j],0));const dec=Math.min(d,q-d)>Math.abs(d-half)?1:0;return {s,A,e,b,S,u,v,d,dec,noise:S.reduce((a,i)=>a+e[i],0)}}
+ $('#lw-e').oninput=()=>{$('#lw-ev').textContent=$('#lw-e').value};
+ $('#lw-go').onclick=()=>{const E=+$('#lw-e').value,bit=+$('#lw-m').value,t=trial(E,bit);
+  $('#lw-o').innerHTML=`<dt>Secret s</dt><dd>[${t.s.join(', ')}]</dd><dt>Errors e</dt><dd>[${t.e.join(', ')}]</dd><dt>Public b = A·s + e</dt><dd>[${t.b.join(', ')}] (A is an 8 × 4 random matrix)</dd><dt>Subset chosen</dt><dd>rows {${t.S.map(i=>i+1).join(', ')}}</dd><dt>Ciphertext</dt><dd>u = [${t.u.join(', ')}], v = ${t.v}</dd><dt>v − u·s mod 97</dt><dd><b>${t.d}</b> = ${bit}·48 + noise (${t.noise>=0?'+':''}${t.noise})</dd>`;
+  $('#lw-s').innerHTML=`Decrypted bit: <b>${t.dec}</b> ${t.dec===bit?'<span class="chip good">correct</span>':'<span class="chip bad">decryption error</span> the accumulated noise pushed the value past the q/4 boundary.'}`};
+ $('#lw-many').onclick=()=>{const E=+$('#lw-e').value;let bad=0;for(let k=0;k<1000;k++){const bit=k&1;if(trial(E,bit).dec!==bit)bad++}
+  $('#lw-s').innerHTML=`Noise ±${E}: <b>${bad}</b> errors in 1000 trials (${(bad/10).toFixed(1)}%). ${bad===0?'Small noise always decrypts, but too little noise makes s easy to find.':bad>50?'Too much noise: the receiver can no longer tell 0 from 1. ML-KEM picks parameters so the failure rate is below 2⁻¹³⁸.':'Rare failures: real schemes push this far lower with larger q and dimension.'}`};
+ $('#lw-go').onclick();})();
+
+/* ---------- 11.1 SecOC ---------- */
+(function(){let rxLast=null,last=null;
+ const fvBytes=v=>{const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,v>>>0);return b};
+ const cfg=()=>({id:CL.unhex($('#so-id').value),p:CL.unhex($('#so-p').value),fv:Math.max(0,+$('#so-fv').value|0),k:CL.unhex($('#so-k').value),ml:+$('#so-ml').value,fl:+$('#so-fl').value});
+ const mac=(c,payload,fv)=>{const inp=new Uint8Array([...c.id,...payload,...fvBytes(fv)]);return {inp,full:CL.cmac(c.k,inp)}};
+ const trunc=(b,bits)=>H(b.slice(0,bits/8));
+ function build(){const c=cfg();if(c.k.length!==16){$('#so-o').innerHTML='<dt>Error</dt><dd>Key must be 16 bytes.</dd>';return null}
+  const {inp,full}=mac(c,c.p,c.fv);const tf=c.fl?(c.fv&((1<<c.fl)-1)).toString(16).padStart(c.fl/4,'0'):'';
+  $('#so-o').innerHTML=`<dt>MAC input</dt><dd>${H(c.id)} ‖ ${H(c.p)} ‖ ${H(fvBytes(c.fv))}</dd><dt>AES-CMAC</dt><dd>${H(full)}</dd><dt>Truncated MAC</dt><dd><b>${trunc(full,c.ml)}</b> (${c.ml} bits)</dd><dt>Truncated FV</dt><dd><b>${tf||'(not sent)'}</b> (low ${c.fl} bits of ${c.fv})</dd>`;
+  $('#so-pdu').innerHTML=`<span class="id">ID ${H(c.id)}</span><span class="pl">${H(c.p)}</span>${tf?`<span class="fv">FV ${tf}</span>`:''}<span class="mac">MAC ${trunc(full,c.ml)}</span>`;
+  return {c,payload:c.p,tfv:c.fl?c.fv&((1<<c.fl)-1):null,tmac:trunc(full,c.ml)}}
+ const logEl=$('#so-log');const log=(cls,who,t,why)=>{logEl.insertAdjacentHTML('afterbegin',`<div class="${cls}"><span class="who">${who}</span><span>${t}${why?`<span class="why">${why}</span>`:''}</span></div>`)};
+ function receive(pdu,label){const c=cfg();if(rxLast===null)rxLast=c.fv-1;
+  let cand;if(c.fl===0)cand=rxLast+1;else{const mod=1<<c.fl,base=rxLast-(rxLast%mod);cand=base+pdu.tfv;if(cand<=rxLast)cand+=mod}
+  const {full}=mac(c,pdu.payload,cand);const ok=trunc(full,c.ml)===pdu.tmac;
+  if(ok&&cand>rxLast){rxLast=cand;log('s','Accept',`${label}: freshness ${cand}, MAC verified`)}
+  else log('x','Reject',`${label}: rebuilt freshness ${cand}, MAC mismatch`,label.startsWith('Replay')?'The old message carries an old counter. The receiver assumes a newer one, so the MAC no longer matches.':label.startsWith('Forged')?`A random ${c.ml}-bit guess is right with probability 2^-${c.ml}.`:'Any change to ID, payload or freshness changes the CMAC.')}
+ $('#so-send').onclick=()=>{const b=build();if(!b)return;last=b;receive(b,`Message (counter ${b.c.fv})`);$('#so-fv').value=b.c.fv+1;build()};
+ $('#so-replay').onclick=()=>{if(!last){log('x','—','Send a message first.');return}receive(last,'Replay of last message')};
+ $('#so-flip').onclick=()=>{const b=build();if(!b)return;const p=b.payload.slice();p[0]^=0x01;$('#so-fv').value=b.c.fv+1;receive({...b,payload:p},`Tampered message (counter ${b.c.fv}, payload bit flipped)`);build()};
+ $('#so-guess').onclick=()=>{const b=build();if(!b)return;const r=new Uint8Array(b.c.ml/8);crypto.getRandomValues(r);$('#so-fv').value=b.c.fv+1;receive({...b,tmac:H(r)},`Forged message (counter ${b.c.fv})`);build()};
+ $$('#secoc-sim input,#secoc-sim select').forEach(e=>e.addEventListener('input',()=>{if(e.id!=='so-fv'){rxLast=null}build()}));
+ build();log('c','Receiver','Ready. Last accepted freshness value = counter − 1.');})();
+
+/* ---------- Router ---------- */
+const views=$$('section.view');
+function route(){const h=decodeURIComponent((location.hash||'#home').slice(1));const sub=views.some(x=>x.id===h)?null:document.getElementById(h);const v=views.find(x=>x.id===h)||(sub&&views.find(x=>x.contains(sub)))||views[0];
+ views.forEach(x=>x.hidden=x!==v);$$('.nav a').forEach(a=>a.getAttribute('href')==='#'+v.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(sub&&v.contains(sub))requestAnimationFrame(()=>sub.scrollIntoView());else window.scrollTo(0,0);
+ const cur=$('.nav a[aria-current]');if(cur&&cur.scrollIntoView&&matchMedia('(max-width:920px)').matches)cur.scrollIntoView({block:'nearest',inline:'center'});}
+addEventListener('hashchange',route);route();
+})();
+
+</script>
+</body></html>
