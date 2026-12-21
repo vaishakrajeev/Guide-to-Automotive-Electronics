@@ -1,0 +1,1758 @@
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("ae-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script><title>Automotive Ethernet · Vaishak Rajeev&#39;s Guide to Automotive Electronics</title><meta name="description" content="Automotive Ethernet in depth: PHYs from 10BASE-T1S to 25GBASE-T1, PAM3/PAM4, SOME/IP, gPTP, TSN, PLCA, security and testing, with interactive figures."><meta name="author" content="Vaishak Rajeev"><meta property="og:title" content="Vaishak Rajeev&#39;s Guide to Automotive Electronics"><meta property="og:description" content="Diagrams, simulations and calculators for students and working engineers."><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>  <script data-goatcounter="https://vaishakrajeev.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</head><body><style>
+.theme-tg{position:fixed;top:14px;right:16px;z-index:1000;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border:1px solid var(--rule-2);border-radius:999px;background:var(--sheet);color:var(--ink);font:600 13px var(--f-body);cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.45)}
+.theme-tg:hover{border-color:var(--accent)}
+.theme-tg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme-tg svg{width:20px;height:20px}
+.theme-tg .sun{display:none}
+:root[data-theme="dark"] .theme-tg .sun{display:block}
+:root[data-theme="dark"] .theme-tg .moon{display:none}
+@media (max-width:720px){.theme-tg{top:10px;right:10px;padding:0 10px}.theme-tg .lbl-t{display:none}}
+</style>
+<button type="button" class="theme-tg" id="theme-tg" aria-label="Switch to dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><span class="lbl-t">Dark</span></button>
+<script>
+(()=>{const r=document.documentElement,b=document.getElementById('theme-tg'),l=b.querySelector('.lbl-t');
+const sync=()=>{const d=r.getAttribute('data-theme')==='dark';l.textContent=d?'Light':'Dark';b.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme');b.title=b.getAttribute('aria-label')};
+b.addEventListener('click',()=>{const n=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('ae-theme',n)}catch(e){}sync();window.dispatchEvent(new Event('themechange'))});
+sync();})();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: engineering-notebook — fixed chapter rail on the left, a single reading column with figure panels (Fig. n.m) for diagrams and simulations */
+:root{
+  --paper:#edf0f3; --sheet:#fafbfc; --ink:#15202b; --ink-2:#4d5b69; --rule:#cfd6dd; --rule-2:#97a4b0;
+  --accent:#0b6b73; --accent-soft:#dbebed; --on-accent:#ffffff;
+  --signal:#d4520e; --signal-soft:#fbe7dc; --lv:#1f6fbf; --violet:#6a3fd1;
+  --good:#2b7a3b; --good-soft:#e0f0e3; --bad:#bf322b; --bad-soft:#f8e1df; --warn:#a86400; --warn-soft:#fbefd9;
+  --f-disp:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#10171e; --sheet:#17212b; --ink:#e2e8ee; --ink-2:#9aa9b7; --rule:#2b3947; --rule-2:#526476;
+  --accent:#45b9c1; --accent-soft:#15343a; --on-accent:#0b1a1d;
+  --signal:#ff8a47; --signal-soft:#3a2418; --lv:#5aa5f0; --violet:#a28bf5;
+  --good:#5ccf73; --good-soft:#173322; --bad:#ff7b72; --bad-soft:#3a1d1c; --warn:#f0b54a; --warn-soft:#3a2d14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#10171e; --sheet:#17212b; --ink:#e2e8ee; --ink-2:#9aa9b7; --rule:#2b3947; --rule-2:#526476;
+  --accent:#45b9c1; --accent-soft:#15343a; --on-accent:#0b1a1d;
+  --signal:#ff8a47; --signal-soft:#3a2418; --lv:#5aa5f0; --violet:#a28bf5;
+  --good:#5ccf73; --good-soft:#173322; --bad:#ff7b72; --bad-soft:#3a1d1c; --warn:#f0b54a; --warn-soft:#3a2d14; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15.5px/1.62 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px;border-radius:4px}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;max-width:1300px;margin:0 auto}
+
+/* Rail */
+.side{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;overflow:auto;padding-block:28px 24px;display:flex;flex-direction:column;gap:28px}
+.brand{text-decoration:none;color:var(--ink);display:block}
+.brand .by{display:block;font:500 11px/1.2 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
+.brand .nm{display:block;font:700 30px/.95 var(--f-disp);text-transform:uppercase;letter-spacing:.005em}
+.brand .nm em{font-style:normal;color:var(--accent)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:grid;grid-template-columns:28px 1fr;align-items:baseline;padding:7px 10px;border-radius:6px;text-decoration:none;color:var(--ink-2);font-weight:500;font-size:14.5px}
+.nav a .n{font:500 11.5px var(--f-mono);color:var(--rule-2)}
+.nav a:hover{color:var(--ink);background:var(--sheet)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--ink)}
+.nav a[aria-current="page"] .n{color:var(--accent)}
+.side .foot{margin-top:auto;font:12px/1.5 var(--f-mono);color:var(--ink-2)}
+
+main{padding-block:32px 96px;min-width:0}
+.view{max-width:980px}
+
+/* Type */
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+h1,h2{font-family:var(--f-disp);text-transform:uppercase;text-wrap:balance;letter-spacing:.005em;margin:0}
+h1{font-weight:700;font-size:clamp(40px,6vw,62px);line-height:.95}
+h2{font-weight:600;font-size:28px;line-height:1.05;margin-top:56px;margin-bottom:14px}
+h3{font-size:16.5px;font-weight:600;margin:28px 0 8px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:18px;color:var(--ink-2);max-width:62ch;margin-top:16px}
+ul.plain{margin:0 0 12px;padding-left:20px;max-width:68ch}
+ul.plain li{margin:4px 0}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+code{background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.muted{color:var(--ink-2)}
+.small{font-size:13px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 32px}
+.cols > *{min-width:0}
+
+/* Figures */
+.fig{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;margin:22px 0 26px;overflow:hidden}
+.fig-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.fig-h .cap{font:500 12.5px/1.3 var(--f-mono);color:var(--ink-2)}
+.fig-h .cap b{color:var(--ink);font-weight:600}
+.fig-b{padding:18px 16px}
+.fig-f{padding:10px 16px 14px;border-top:1px dashed var(--rule);font-size:13.5px;color:var(--ink-2)}
+.scroll{overflow-x:auto}
+.scroll > svg{min-width:640px}
+svg.dg{width:100%;height:auto;display:block}
+
+/* Controls */
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:500 12.5px/1 var(--f-mono);border:1px solid var(--rule-2);background:var(--paper);color:var(--ink);padding:8px 12px;border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{color:var(--on-accent);filter:brightness(1.08)}
+.btn.warn{border-color:var(--bad);color:var(--bad)}
+.seg{display:inline-flex;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden}
+.seg button{font:500 12.5px/1 var(--f-mono);border:0;background:var(--paper);color:var(--ink-2);padding:8px 12px;cursor:pointer;border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+label.rng{display:flex;align-items:center;gap:8px;font:12.5px var(--f-mono);color:var(--ink-2)}
+input[type=range]{accent-color:var(--accent);width:130px}
+select,input[type=number],input[type=text]{font:14px var(--f-mono);color:var(--ink);background:var(--paper);border:1px solid var(--rule-2);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
+.chip{display:inline-block;font:600 11.5px/1 var(--f-mono);padding:5px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);letter-spacing:.03em}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.sig{background:var(--signal-soft);color:var(--signal)}
+
+/* Tables */
+.tbl{overflow-x:auto;margin:14px 0 22px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:600 11px/1.3 var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);background:var(--paper);white-space:nowrap}
+td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:13px}
+
+/* SVG diagram vocabulary */
+.dg text{font-family:var(--f-body);fill:var(--ink);font-size:12px}
+.dg .t{font-weight:600;font-size:12.5px}
+.dg .s{fill:var(--ink-2);font-size:11px}
+.dg .lbl{font:500 10.5px var(--f-mono);fill:var(--ink-2);letter-spacing:.06em}
+.dg .blk{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2}
+.dg .blk.acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.dg .blk.hv{fill:var(--signal-soft);stroke:var(--signal);stroke-width:1.5}
+.dg .blk.sel{stroke:var(--signal);stroke-width:2.4}
+.dg .grp{fill:none;stroke:var(--rule-2);stroke-dasharray:4 4;stroke-width:1}
+.dg .wire{stroke:var(--rule-2);stroke-width:1.6;fill:none}
+.dg .bus{stroke:var(--ink);stroke-width:3;fill:none}
+.dg .can{stroke:var(--accent);stroke-width:1.4;stroke-dasharray:3 4;fill:none}
+.dg .flow{stroke:var(--signal);stroke-width:2.6;fill:none;stroke-dasharray:7 7;animation:flow .9s linear infinite}
+.dg .flow.rev{animation-direction:reverse;stroke:var(--good)}
+.dg .flow.off{opacity:0}
+.dg .ah{fill:var(--rule-2)} .dg .ahs{fill:var(--signal)}
+@keyframes flow{to{stroke-dashoffset:-14}}
+#dg-ems .sn{cursor:pointer}
+#dg-ems .sn:focus{outline:none}
+#dg-ems .sn:hover .blk,#dg-ems .sn:focus-visible .blk{stroke:var(--signal);stroke-width:2}
+#dg-ems .sn.sel .blk{fill:var(--signal-soft);stroke:var(--signal);stroke-width:2.4}
+.sn-d{padding:16px;border-top:1px solid var(--rule);background:var(--paper)}
+.sn-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.sn-hd h3{margin:0;font-size:17px}
+.sn-ty{font:500 11.5px var(--f-mono);color:var(--ink-2);letter-spacing:.04em}
+.sn-x{margin-left:auto}
+.sn-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 24px;margin-top:10px}
+.sn-g h4{margin:6px 0 4px;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ch-ink,var(--ink-2))}
+.sn-g p{margin:0;font-size:14.5px}
+.sn-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 24px;margin-top:14px}
+.sn-m div{border-left:3px solid var(--ch,var(--accent));padding:4px 0 4px 10px;font-size:13.5px;color:var(--ink-2)}
+.sn-m b{display:block;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ink);margin-bottom:2px}
+.sn-more{margin:12px 0 0}
+.vstage{cursor:pointer}
+.vstage:hover rect{stroke:var(--signal)}
+
+/* Home */
+.hero{padding-top:12px}
+.hero .by{font:500 13px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);display:block;margin-bottom:14px}
+.hero h1{font-size:clamp(48px,8.5vw,96px);line-height:.88}
+.hero h1 span{color:var(--accent)}
+.wave{margin-top:28px}
+.wave .scan{animation:scan 6s linear infinite}
+@keyframes scan{from{transform:translateX(0)}to{transform:translateX(650px)}}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:20px}
+.idx a{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0}
+.idx a:hover{border-color:var(--accent)}
+.idx .n{font:500 11.5px var(--f-mono);color:var(--accent);letter-spacing:.1em}
+.idx .tt{font:600 22px/1.05 var(--f-disp);text-transform:uppercase}
+.idx .d{font-size:13.5px;color:var(--ink-2)}
+.idx .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.idx .tags span{font:500 10.5px var(--f-mono);color:var(--ink-2);border:1px solid var(--rule);border-radius:4px;padding:2px 6px}
+
+/* Revision box */
+.revise{margin-top:56px;border-top:3px solid var(--ink);padding-top:14px}
+.revise h2{margin-top:0;font-size:22px}
+.revise ol{padding-left:22px;max-width:70ch;margin:8px 0 0}
+.revise li{margin:6px 0}
+
+/* Engine & PMSM */
+.engine-wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+.engine-wrap canvas{width:100%;max-width:340px;aspect-ratio:340/400;height:auto;display:block}
+.strokes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 14px}
+.strokes div{border:1px solid var(--rule);border-radius:6px;padding:8px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.strokes div b{display:block;font:600 15px var(--f-disp);text-transform:uppercase;color:var(--ink)}
+.strokes div.on{border-color:var(--signal);background:var(--signal-soft)}
+.readout{font:500 13px var(--f-mono);color:var(--ink-2);display:flex;gap:18px;flex-wrap:wrap}
+.readout b{color:var(--ink)}
+#pmsm{width:100%;height:auto;display:block;aspect-ratio:700/270}
+
+/* ECU catalogue */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.ecugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ecu{border:1px solid var(--rule);background:var(--paper);border-radius:8px;padding:10px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;min-width:0}
+.ecu b{display:block;font:600 13px var(--f-mono)}
+.ecu span{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.35;margin-top:2px}
+.ecu:hover{border-color:var(--accent)}
+.ecu[aria-pressed="true"]{border-color:var(--signal);background:var(--signal-soft)}
+.ecu-detail{margin-top:16px;border-top:1px dashed var(--rule);padding-top:16px}
+.io{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:12px 0}
+.io .col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.io .col span{border:1px solid var(--rule-2);border-radius:6px;padding:6px 9px;font-size:13px;background:var(--sheet)}
+.io .core{border:2px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:14px 12px;text-align:center;font:600 14px var(--f-mono);min-width:110px}
+.io .core small{display:block;font:400 11.5px var(--f-body);color:var(--ink-2);margin-top:4px}
+.io .arr{font:16px var(--f-mono);color:var(--signal)}
+.io-wrap{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(110px,auto) 22px minmax(0,1fr);gap:8px;align-items:center}
+.io-wrap .arr{text-align:center;color:var(--signal);font:600 18px var(--f-mono)}
+.io-h{font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--ink-2)}
+.meta b{color:var(--ink)}
+
+/* AUTOSAR stack */
+.rf-main{border-left:4px solid var(--accent);background:var(--sheet);border-radius:8px;padding:12px 16px;margin:8px 0 18px}
+.rf-main p{margin:0 0 6px}
+.rf-ch{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px;padding:12px 0;border-top:1px solid var(--rule)}
+.rf-ch h3{margin:0;font-size:17px}
+.rf-n{font:600 12px var(--f-mono);color:var(--accent);margin-right:10px}
+.rf-go{font:500 12px var(--f-mono);text-decoration:none;white-space:nowrap}
+.rf-ch ul{grid-column:1/-1;margin:4px 0 0;padding-left:20px}
+.rf-ch li,.rf-std li{margin:3px 0;line-height:1.5}
+.rf-std{padding-left:20px;margin:6px 0 16px}
+.rf-std b{font-weight:600;margin-right:4px}
+.ecu-more{margin-top:18px;padding-top:14px;border-top:1px dashed var(--rule)}
+.ecu-more h4{margin:0 0 6px;font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.ecu-more p{margin:0 0 14px}
+.ecu-links{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 16px}
+.ecu-links li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start;font-size:14px;line-height:1.45}
+.ecu-links b{font-weight:600}
+.ecu-lk{font:600 12.5px var(--f-mono);padding:4px 0;border:1px solid var(--accent);border-radius:6px;background:var(--accent-soft);color:var(--accent);cursor:pointer;touch-action:manipulation}
+.ecu-lk:hover{background:var(--accent);color:var(--on-accent)}
+@media (max-width:600px){.ecu-links{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:6px;font-size:13.5px}
+.stack > div{border:1px solid var(--rule-2);border-radius:6px;padding:10px 12px;background:var(--paper);min-width:0}
+.stack .app{background:var(--accent-soft);border-color:var(--accent)}
+.stack .rte{background:var(--ink);color:var(--paper);border-color:var(--ink);text-align:center;font:600 13px var(--f-mono)}
+.stack .bsw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;background:transparent;border-style:dashed}
+.stack .bsw > div{border:1px solid var(--rule-2);border-radius:5px;padding:8px;background:var(--sheet);min-width:0}
+.stack .bsw .cdd{grid-row:span 3}
+.stack .mc{background:var(--signal-soft);border-color:var(--signal)}
+.stack b{font-weight:600}
+.stack .hw{text-align:center;font:600 12.5px var(--f-mono);background:var(--paper)}
+
+/* CAN */
+.frame{display:flex;min-width:680px;border:1px solid var(--ink);border-radius:6px;overflow:hidden;font:500 11px var(--f-mono)}
+.frame div{padding:8px 4px;text-align:center;border-right:1px solid var(--ink);min-width:28px;line-height:1.3}
+.frame div:last-child{border-right:0}
+.frame div small{display:block;color:var(--ink-2);font-size:10px}
+.frame .arb{background:var(--accent-soft)} .frame .ctl{background:var(--paper)} .frame .dat{background:var(--signal-soft)} .frame .crc{background:var(--sheet)}
+.can-nodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.can-nodes label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}
+.bits{border-collapse:collapse;font:500 12.5px var(--f-mono);width:100%;min-width:560px}
+.bits th,.bits td{border:1px solid var(--rule);text-align:center;padding:6px 2px;white-space:nowrap}
+.bits th{background:var(--paper);font-size:10.5px;letter-spacing:0;text-transform:none}
+.bits td.nm{text-align:left;padding-left:8px;font-weight:600}
+.bits td.d{background:var(--ink);color:var(--paper)}
+.bits td.r{background:var(--sheet)}
+.bits td.lost{background:var(--bad-soft);color:var(--bad)}
+.bits td.gone{color:var(--rule-2)}
+.bits td.cur{outline:2px solid var(--signal);outline-offset:-2px}
+.bits th.race{background:var(--good-soft);color:var(--good);font-weight:700;box-shadow:inset 0 -3px 0 var(--good)}
+.bits td.race{outline:2px solid var(--good);outline-offset:-2px;animation:racein .35s ease-out}
+.bits td.r.race{background:var(--good-soft);color:var(--good);font-weight:700}
+.bits td.d.race{background:var(--good);color:var(--paper)}
+.bits td.lost.cur{outline-color:var(--bad)}
+.bits td.nm.in{box-shadow:inset 4px 0 0 var(--good)}
+.bits td.nm.out{opacity:.55}
+@keyframes racein{from{box-shadow:0 0 0 4px var(--good-soft)}to{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.bits td.race{animation:none}}
+.bits tr.busrow td{font-weight:700}
+.status{margin-top:12px;font-size:14px;min-height:1.6em}
+
+/* Calculators */
+.calcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:18px}
+.calc{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;display:flex;flex-direction:column;min-width:0}
+.calc header{padding:14px 16px 10px;border-bottom:1px solid var(--rule)}
+.calc header .tag{font:500 10.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.calc header h3{margin:4px 0 0;font:600 21px/1.05 var(--f-disp);text-transform:uppercase}
+.calc .ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:14px 16px}
+.calc .ins label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.calc .ins label i{font-style:normal;font-family:var(--f-mono);font-size:11px}
+.calc .outs{padding:10px 16px 14px;border-top:1px dashed var(--rule);display:grid;gap:2px}
+.calc .outs div{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:3px 0;border-bottom:1px dotted var(--rule)}
+.calc .outs div:last-child{border-bottom:0}
+.calc .outs b{font:600 14px var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+.calc .outs .key b{color:var(--accent);font-size:16px}
+.calc .eq{padding:0 16px 14px;font:12px/1.5 var(--f-mono);color:var(--ink-2)}
+
+/* Process */
+.vdetail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 28px;margin-top:6px}
+.vdetail h3{margin-top:0;grid-column:1/-1}
+.xil{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.xil div{border:1px solid var(--rule-2);border-radius:6px;padding:10px;font-size:13px;background:var(--sheet);min-width:0}
+.xil div b{display:block;font:600 16px var(--f-disp);text-transform:uppercase}
+.asil-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.asil-in label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}
+.asil-out{display:flex;align-items:center;gap:16px;margin:16px 0 6px;flex-wrap:wrap}
+.badge{font:700 40px/1 var(--f-disp);padding:8px 16px;border-radius:8px;border:2px solid currentColor;min-width:96px;text-align:center}
+.asil-t td,.asil-t th{text-align:center;font-family:var(--f-mono);font-size:12.5px;padding:6px}
+.asil-t td.hit{outline:2px solid var(--signal);outline-offset:-2px;background:var(--signal-soft);font-weight:700}
+
+/* Security */
+.layers{display:grid;gap:8px}
+.layers > div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:start;border:1px solid var(--rule);border-radius:8px;padding:12px 14px;background:var(--sheet)}
+.layers > div:nth-child(1){margin-inline:0}
+.layers > div:nth-child(2){margin-inline:14px}
+.layers > div:nth-child(3){margin-inline:28px}
+.layers > div:nth-child(4){margin-inline:42px;border-color:var(--accent)}
+.layers > div:nth-child(5){margin-inline:56px;border-color:var(--signal);background:var(--signal-soft)}
+.layers b{font:600 17px/1.1 var(--f-disp);text-transform:uppercase}
+.layers .ms{display:flex;flex-wrap:wrap;gap:6px}
+.layers .ms span{font-size:12.5px;border:1px solid var(--rule-2);border-radius:4px;padding:2px 7px;background:var(--paper)}
+.flowlist{counter-reset:s;list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;max-width:none}
+.flowlist li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px dotted var(--rule)}
+.flowlist li::before{content:counter(s,decimal-leading-zero);font:600 13px var(--f-mono);color:var(--accent)}
+.log{font:12.5px/1.45 var(--f-mono);max-height:300px;overflow:auto;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
+.log div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;padding:7px 10px;border-bottom:1px solid var(--rule)}
+.log div:last-child{border-bottom:0}
+.log .who{font-weight:600}
+.log .req .who{color:var(--accent)} .log .res .who{color:var(--signal)}
+.log .bytes{font-weight:600}
+.log .why{color:var(--ink-2);font-family:var(--f-body);font-size:12.5px}
+.log .neg .bytes{color:var(--bad)}
+.log .pos .bytes{color:var(--good)}
+.log .empty{display:block;color:var(--ink-2);font-family:var(--f-body)}
+.state{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+.xcp-opt{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:4px}
+.xcp-pk,.xcp-daq{margin:10px 0}
+.xcp-pk .lbl,.xcp-daq .lbl{display:block;font-size:11.5px;color:var(--ink-2);margin:6px 0 4px}
+.xb-row{display:flex;flex-wrap:wrap;gap:4px}
+.xb{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--rule-2);border-radius:5px;padding:4px 8px;background:var(--paper);min-width:44px}
+.xb b{font:600 12.5px var(--f-mono)}
+.xb small{font-size:10.5px;color:var(--ink-2);white-space:nowrap}
+.xb:first-child{background:var(--accent-soft);border-color:var(--accent)}
+.xb-row.neg .xb:first-child,.xb-row.neg .xb:nth-child(2){background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.e2e-ctl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 12px;align-items:center}
+.e2e-lbl{font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.e2e-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0}
+.e2e-p{border:1px solid var(--rule);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.e2e-p h4{margin:0 0 10px;font-size:13px}
+.e2e-bytes{display:flex;gap:6px}
+.e2e-b{flex:1;text-align:center;border:1px solid var(--rule-2);border-radius:6px;padding:8px 4px;background:var(--sheet)}
+.e2e-b b{display:block;font:600 16px var(--f-mono)}
+.e2e-b small{display:block;font-size:11px;color:var(--ink-2);margin-top:2px}
+.e2e-b.crc{border-color:var(--ink)} .e2e-b.cnt{border-color:var(--accent);background:var(--accent-soft)} .e2e-b.dat{border-color:var(--signal);background:var(--signal-soft)}
+.e2e-b.hit{outline:2px solid var(--bad);outline-offset:1px}
+.e2e-note{font-size:12.5px;color:var(--ink-2);margin:10px 0 0}
+.e2e-res{border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.45;background:var(--sheet);border-left:4px solid var(--rule-2)}
+.e2e-res b{display:block;font:600 13px var(--f-mono);margin-bottom:2px}
+.e2e-res.ok{border-left-color:var(--good)} .e2e-res.ok b{color:var(--good)}
+.e2e-res.err{border-left-color:var(--bad)} .e2e-res.err b{color:var(--bad)}
+.e2e-res.mid{border-left-color:var(--warn)} .e2e-res.mid b{color:var(--warn)}
+.e2e-sub{font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:12px 0 6px}
+.e2e-win{display:flex;gap:5px}
+.e2e-win span{flex:1;text-align:center;font:600 11.5px var(--f-mono);padding:6px 0;border-radius:5px;border:1px dashed var(--rule-2);color:var(--ink-2)}
+.e2e-win .ok{background:var(--good-soft);border:1px solid var(--good);color:var(--good)}
+.e2e-win .err{background:var(--bad-soft);border:1px solid var(--bad);color:var(--bad)}
+.e2e-win .mid{background:var(--warn-soft);border:1px solid var(--warn);color:var(--warn)}
+.e2e-sm{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;line-height:1.4}
+.e2e-sm b{font:700 12.5px var(--f-mono);padding:5px 10px;border-radius:999px;color:#fff;flex:none}
+.e2e-hist{list-style:none;padding:0;margin:0;max-height:190px;overflow:auto;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font-size:13px}
+.e2e-hist li{display:grid;grid-template-columns:28px 96px minmax(0,1fr);gap:8px;padding:6px 10px;border-bottom:1px solid var(--rule);align-items:baseline}
+.e2e-hist li:last-child{border-bottom:0}
+.e2e-hist .n{font:11px var(--f-mono);color:var(--ink-2)}
+.e2e-hist .st{font:600 11.5px var(--f-mono)}
+.e2e-hist .empty{display:block;color:var(--ink-2)}
+@media (max-width:560px){.e2e-ctl{grid-template-columns:1fr}.e2e-hist li{grid-template-columns:22px 84px minmax(0,1fr)}}
+.ids-t{font-size:12.5px} .ids-t td,.ids-t th{padding:5px 8px} .ids-t td.num{font-family:var(--f-mono);text-align:right}
+.ids-t .bad{color:var(--bad);font-weight:600}
+.ids-rules{list-style:none;margin:0;padding:0;font-size:13px}
+.ids-rules li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px dotted var(--rule);align-items:baseline}
+.ids-rules li:last-child{border-bottom:0}
+.ids-rules .tag{font:600 11px var(--f-mono);text-align:center;padding:3px 0;border-radius:4px;background:var(--good-soft);color:var(--good)}
+.ids-rules .al .tag{background:var(--bad-soft);color:var(--bad)}
+.ids-rules small{display:block;color:var(--bad);font-size:12px}
+.ids-pipe{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.ids-pipe div{flex:1;min-width:84px;border:1px solid var(--rule-2);border-radius:8px;padding:8px 10px;background:var(--paper);text-align:center}
+.ids-pipe b{display:block;font:600 18px var(--f-mono)}
+.ids-pipe small{font-size:11.5px;color:var(--ink-2)}
+.ids-pipe i{align-self:center;font-style:normal;color:var(--ink-2)}
+.pdu .ar{border:0;padding:6px 2px;color:var(--ink-2)}
+.pdu{display:flex;flex-wrap:wrap;gap:4px;font:500 12.5px var(--f-mono);margin:10px 0}
+.pdu span{padding:6px 9px;border-radius:5px;border:1px solid var(--rule-2)}
+.pdu .id{background:var(--paper)} .pdu .pl{background:var(--signal-soft);border-color:var(--signal)} .pdu .fv{background:var(--accent-soft);border-color:var(--accent)} .pdu .mac{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.matrix td,.matrix th{text-align:center;font-family:var(--f-mono)}
+.matrix td.hit{outline:2px solid var(--signal);outline-offset:-2px;font-weight:700;background:var(--signal-soft)}
+.feas{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 14px}
+.feas label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}
+
+@media (max-width: 920px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0}
+  .side{position:sticky;height:auto;padding-block:12px 10px;gap:10px;background:var(--paper);z-index:5;border-bottom:1px solid var(--rule);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .brand .nm{font-size:21px}
+  .brand .by{font-size:10px;margin-bottom:3px}
+  .nav{flex-direction:row;overflow-x:auto;gap:4px;scrollbar-width:none}
+  .nav a{display:flex;gap:6px;white-space:nowrap;padding:6px 10px;font-size:13.5px}
+  .side .foot{display:none}
+  main{padding-top:24px}
+  .engine-wrap{grid-template-columns:minmax(0,1fr)}
+  .engine-wrap canvas{margin:0 auto}
+}
+@media (max-width: 600px){
+  .calc .ins{grid-template-columns:minmax(0,1fr)}
+  .can-nodes,.asil-in{grid-template-columns:minmax(0,1fr)}
+  .strokes{grid-template-columns:repeat(2,1fr)}
+  .vdetail{grid-template-columns:minmax(0,1fr)}
+  .xil{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .layers > div{grid-template-columns:minmax(0,1fr);margin-inline:0!important}
+  .stack .bsw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .stack .bsw .cdd{grid-row:auto;grid-column:1/-1}
+  .io-wrap{grid-template-columns:minmax(0,1fr)}
+  .io-wrap .arr{transform:rotate(90deg)}
+  h2{margin-top:44px}
+}
+@media (prefers-reduced-motion: reduce){
+  .dg .flow,.wave .scan{animation:none}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah" style="fill:var(--rule-2)"/></marker>
+    <marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--signal)"/></marker>
+  </defs>
+</svg>
+
+<style>
+  #cat-fig svg{width:100%;height:auto;display:block;min-width:680px}
+  #cat-fig text{font:500 12.5px var(--f-mono);fill:var(--ink)}
+  #cat-fig text.t{font:600 13px var(--f-mono)}
+  #cat-fig text.s{font-size:11px;fill:var(--ink-2)}
+  #cat-fig .co circle{fill:var(--ch,#e8590c)}
+  #cat-fig .co text{fill:#fff;font:700 12px var(--f-mono);text-anchor:middle}
+  #cat-fig .co line{stroke:var(--ink-2);stroke-width:1.2}
+  #cat-fig [data-part]{transition:opacity .2s;cursor:pointer}
+  #cat-fig svg.sel [data-part]{opacity:.18}
+  #cat-fig svg.sel [data-part].hl{opacity:1}
+  #cat-fig .co.hl circle{fill:var(--ink)}
+  #cat-fig .flow{fill:none;stroke-width:3;stroke-dasharray:10 8;animation:catflow 1.1s linear infinite}
+  #cat-fig.paused .flow{animation-play-state:paused}
+  @keyframes catflow{to{stroke-dashoffset:-36}}
+  @media (prefers-reduced-motion:reduce){#cat-fig .flow{animation:none}}
+  .cat-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-top:14px}
+  .cat-legend button{display:flex;gap:8px;align-items:center;text-align:left;font:500 12.5px/1.25 var(--f-mono);border:1px solid var(--rule);background:var(--paper);color:var(--ink);padding:7px 9px;border-radius:6px;cursor:pointer}
+  .cat-legend button:hover{border-color:var(--ch,var(--accent))}
+  .cat-legend button[aria-pressed="true"]{border-color:var(--ch,var(--accent));background:var(--sheet);box-shadow:inset 3px 0 0 var(--ch,var(--accent))}
+  .cat-legend .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ch,#e8590c);color:#fff;font:700 11px/20px var(--f-mono);text-align:center}
+  .cat-info{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-left:3px solid var(--ch,var(--accent));border-radius:8px;background:var(--paper);font-size:14px;min-height:46px}
+  .cat-info b{font-family:var(--f-mono);font-size:13.5px}
+  .rx{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:14px 0 22px}
+  .rx div{border:1px solid var(--rule);border-radius:8px;background:var(--sheet);padding:10px 14px}
+  .rx h4{margin:0 0 6px;font:600 12px var(--f-mono);color:var(--ink-2)}
+  .rx code{display:block;font:500 13.5px/1.7 var(--f-mono);background:none;padding:0}
+  .cat-gloss{border:1px solid var(--rule);border-radius:10px;background:var(--sheet);margin:16px 0 24px;overflow:hidden}
+  .cat-gloss .gh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:11px 16px;border-bottom:1px solid var(--rule)}
+  .cat-gloss .gh b{font:600 13px var(--f-mono)}
+  .cat-gloss .gh a{font:500 12px var(--f-mono);color:var(--ch,var(--accent))}
+  .cat-gloss dl{margin:0;display:grid;grid-template-columns:minmax(150px,210px) 1fr}
+  .cat-gloss dt,.cat-gloss dd{margin:0;padding:9px 16px;border-top:1px solid var(--rule)}
+  .cat-gloss dl > :nth-child(-n+2){border-top:0}
+  .cat-gloss dt{font:600 13px/1.35 var(--f-mono);color:var(--ink)}
+  .cat-gloss dt small{display:block;font:400 11.5px var(--f-mono);color:var(--ink-2);margin-top:2px}
+  .cat-gloss dd{font-size:14px;color:var(--ink)}
+  @media (max-width:620px){.cat-gloss dl{grid-template-columns:1fr}.cat-gloss dd{border-top:0;padding-top:0}}
+  </style>
+<style>
+  /* Fig. 3.2: clickable ECU hardware blocks (explainer styles shared with Fig. 3.3) */
+  #dg-ecu .hk{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #dg-ecu .hk:focus{outline:none}
+  #dg-ecu .hk:hover .blk,#dg-ecu .hk:focus-visible .blk{stroke:var(--signal);stroke-width:2}
+  #dg-ecu .hk.hk-on>.blk{fill:var(--signal-soft);stroke:var(--signal);stroke-width:2.4}
+  #dg-ecu .hk.hk-nb>.blk{stroke:var(--signal);stroke-dasharray:4 3;stroke-width:1.6}
+  .fig > .as-exp{margin:0 16px 16px}
+  </style>
+<style>
+  /* Fig. 3.3: clickable AUTOSAR blocks with an explainer under the diagram */
+  .as-hint{margin:0 0 10px}
+  #as-stack [data-k]{cursor:pointer;transition:box-shadow .15s,transform .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  #as-stack [data-k]:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
+  #as-stack [data-k]:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  #as-stack [data-k][aria-pressed="true"]{box-shadow:0 0 0 2px var(--signal);position:relative;z-index:1}
+  #as-stack [data-k].as-nb{box-shadow:0 0 0 2px color-mix(in srgb,var(--signal) 35%,transparent) inset}
+  .as-exp{margin-top:14px;border:1px solid var(--rule);border-left:4px solid var(--signal);border-radius:10px;background:var(--sheet);padding:14px 18px}
+  .as-exp .as-tag{font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--signal)}
+  .as-exp h4{margin:2px 0 8px;font:700 21px/1.15 var(--f-disp);text-transform:uppercase;letter-spacing:.01em}
+  .as-exp p{margin:0 0 10px}
+  .as-exp dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;margin:6px 0 10px;font-size:14px}
+  .as-exp dt{font:600 12.5px var(--f-mono);color:var(--ink-2);padding-top:1px}
+  .as-exp dd{margin:0}
+  .as-exp dd code{font:500 12.5px var(--f-mono);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:0 4px}
+  .as-exp .as-ex{margin:0;padding:10px 12px;border-radius:8px;background:var(--paper);font-size:14px}
+  .as-exp .as-ex b{font-weight:600}
+  .as-nav{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+  .as-nav button{border:1px solid var(--rule-2);background:var(--paper);color:var(--ink);border-radius:999px;padding:5px 12px;font:500 12.5px var(--f-mono);cursor:pointer}
+  .as-nav button:hover{border-color:var(--accent);color:var(--accent)}
+  @media (max-width:600px){.as-exp{padding:12px 14px}.as-exp dl{grid-template-columns:minmax(0,1fr);gap:2px}.as-exp dd{margin-bottom:8px}}
+  @media (prefers-reduced-motion:reduce){#as-stack [data-k]{transition:none}}
+  </style>
+<style>
+  .cp-segw{max-width:100%;overflow-x:auto}
+  .cp-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font:500 12.5px var(--f-mono);margin:0 0 14px}
+  .cp-crumbs button{border:0;background:none;padding:5px 3px;color:var(--rule-2);cursor:pointer;font:inherit;border-radius:4px}
+  .cp-crumbs button+button::before{content:"→";margin-right:5px;color:var(--rule)}
+  .cp-crumbs .seen{color:var(--ink)}
+  .cp-crumbs .on{color:var(--accent);font-weight:600}
+  .cp-stage{position:relative}
+  .cp-ecus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .cp-col{display:flex;flex-direction:column;justify-content:flex-end;gap:5px}
+  .cp-col h3{margin:0 0 4px;font:600 15px/1.25 var(--f-body)}
+  .cp-col h3 span{display:block;font-weight:400;font-size:13px;color:var(--ink-2)}
+  .cp-box{border:1px solid var(--rule-2);border-radius:6px;padding:6px 10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;font-size:14px;transition:background .3s,border-color .3s,color .3s}
+  .cp-box b{font-weight:600}
+  .cp-box small{font:500 11.5px var(--f-mono);color:var(--ink-2)}
+  .cp-box.app{background:var(--accent-soft)}
+  .cp-box.rte{background:var(--ink);color:var(--paper);border-color:var(--ink)}.cp-box.rte small{color:var(--rule)}
+  .cp-box.svc{background:var(--sheet)}
+  .cp-box.ecual{background:var(--paper)}
+  .cp-box.mcal{background:var(--signal-soft);border-color:var(--signal)}
+  .cp-box.hw{background:var(--paper);border-style:solid;font-family:var(--f-mono)}
+  .cp-box.ext{background:var(--sheet);border-style:dashed}
+  .cp-box.seen{box-shadow:inset 0 0 0 2px var(--accent)}
+  .cp-box.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:none}.cp-box.on small{color:var(--on-accent)}
+  .cp-bus{margin-top:14px;position:relative;height:40px;display:flex;align-items:center}
+  .cp-bus::before,.cp-bus::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--ink);border-radius:2px}
+  .cp-bus::before{top:12px}.cp-bus::after{bottom:12px}
+  .cp-bus span{position:relative;z-index:1;margin:0 auto 0 8px;background:var(--sheet);padding:0 10px;font:500 12px var(--f-mono);color:var(--ink-2)}
+  .cp-bus.on::before,.cp-bus.on::after{background:var(--accent)}
+  .cp-chip{position:absolute;left:0;top:0;z-index:3;background:var(--signal);color:var(--sheet);font:600 12px/1 var(--f-mono);padding:5px 9px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:transform .55s cubic-bezier(.5,0,.2,1)}
+  .cp-info{margin-top:18px;border-top:1px solid var(--rule);padding-top:14px}
+  .cp-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--ink-2)}
+  .cp-info h3{margin:8px 0 10px;font:600 22px/1.1 var(--f-disp);text-transform:uppercase}
+  .cp-api{display:block;background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font:500 13px var(--f-mono);overflow-wrap:anywhere;margin-bottom:12px}
+  .cp-info p{margin:0 0 12px}
+  .cp-frame{display:flex;flex-wrap:wrap;gap:4px}
+  .cp-fld{border:1px solid var(--rule);border-radius:6px;padding:4px 8px;flex:1 1 auto;background:var(--paper)}
+  .cp-fld small{display:block;font-size:12px;color:var(--ink-2)}
+  .cp-fld code,.cp-data{font:500 13px var(--f-mono);overflow-wrap:anywhere}
+  .cp-data{display:block;border:1px dashed var(--rule-2);border-radius:6px;padding:8px 10px}
+  @media (prefers-reduced-motion:reduce){.cp-chip,.cp-box{transition:none}}
+  </style>
+<style>
+  /* Defence in depth: clickable layers and controls with an explainer */
+  #dd-layers [data-k]{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  #dd-layers > div > b[data-k]{border-radius:4px;padding:2px 4px;margin:-2px -4px}
+  #dd-layers > div > b[data-k]:hover{color:var(--accent)}
+  #dd-layers .ms span[data-k]:hover{border-color:var(--accent);color:var(--accent)}
+  #dd-layers [data-k]:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  #dd-layers .ms span[data-k][aria-pressed="true"],#dd-layers .ms span[data-k][aria-pressed="true"]:hover{border-color:var(--signal);background:var(--signal);color:#fff}
+  #dd-layers > div > b[data-k][aria-pressed="true"]{color:var(--signal)}
+  #dd-layers > div.dd-on{box-shadow:0 0 0 2px var(--signal)}
+  #dd-exp{margin-top:14px}
+  </style>
+<style>
+  .x5-wrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+  .x5-cert{font:12.5px/1.55 var(--f-mono);background:var(--paper);border:1px solid var(--rule-2);border-radius:10px;padding:10px;white-space:normal;overflow-wrap:anywhere;min-width:0}
+  .x5-grp{border-left:3px solid var(--accent);padding:4px 0 4px 8px;margin-bottom:8px}
+  .x5-sig{border-left-color:var(--signal);margin-bottom:0}
+  .x5-sub{border-left:3px solid var(--violet);padding:2px 0 2px 8px;margin:6px 0 0 4px}
+  .x5-lbl{display:block;font:600 10.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-bottom:2px;white-space:normal}
+  .x5-l{white-space:pre-wrap;padding:3px 6px;border-radius:5px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .x5-l i{font-style:normal;color:var(--ink-2)}
+  .x5-l:hover{background:var(--accent-soft)}
+  .x5-l[aria-pressed="true"]{background:var(--signal-soft);box-shadow:inset 3px 0 0 var(--signal)}
+  .x5-l:focus-visible,.x5-ca:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+  .x5-chain{display:flex;flex-direction:column;gap:6px}
+  .x5-ca{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--sheet);cursor:pointer;font-size:13px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .x5-ca b{font-weight:600}
+  .x5-ca span{color:var(--ink-2);font-size:12px}
+  .x5-ca .x5-tag{color:var(--accent);font:500 11px var(--f-mono)}
+  .x5-leaf{border-color:var(--accent)}
+  .x5-ca:hover{border-color:var(--accent)}
+  .x5-ca[aria-pressed="true"]{border-color:var(--signal);box-shadow:0 0 0 2px var(--signal)}
+  .x5-ar{text-align:center;font:500 11.5px var(--f-mono);color:var(--ink-2)}
+  .fig > #x5-exp{margin:0 16px 16px}
+  @media (max-width:860px){.x5-wrap{grid-template-columns:minmax(0,1fr)}.x5-cert{font-size:11.5px}}
+  </style>
+<style>
+  /* Fig. 11.8: clickable IDS blocks (explainer styles shared with the other figures) */
+  #dg-ids .hk{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #dg-ids .hk:focus{outline:none}
+  #dg-ids .hk:hover .blk,#dg-ids .hk:focus-visible .blk{stroke:var(--signal);stroke-width:2}
+  #dg-ids .hk.hk-on>.blk{fill:var(--signal-soft);stroke:var(--signal);stroke-width:2.4}
+  #dg-ids .hk.hk-nb>.blk{stroke:var(--signal);stroke-dasharray:4 3;stroke-width:1.6}
+  #dg-ids .hk:hover text,#dg-ids .hk:focus-visible text{fill:var(--signal)}
+  #dg-ids .hk.hk-on>text{fill:var(--signal);font-weight:700}
+  #dg-ids .hk .hit{fill:transparent;stroke:none}
+  </style>
+<style>
+.ref{font:12px/1.5 var(--f-mono);color:var(--ink-2);border-left:3px solid var(--accent);padding:4px 10px;margin:14px 0 0;max-width:80ch}
+.chips button.ld{font:500 12.5px var(--f-mono);border:1px solid var(--rule-2);background:var(--paper);color:var(--ink-2);padding:6px 10px;border-radius:999px;cursor:pointer}
+.chips button.ld[aria-pressed="true"]{background:var(--signal-soft);border-color:var(--signal);color:var(--ink)}
+.chips button.ld.shed{text-decoration:line-through;opacity:.6}
+.btn[aria-pressed="true"]{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.dg .flow.regen{stroke:var(--good)}
+.dg .mech{stroke:var(--ink);stroke-width:4;fill:none;stroke-linecap:round}
+.dg .elec{stroke:var(--accent);stroke-width:2;fill:none;stroke-dasharray:6 4}
+.dg .fuel{stroke:var(--warn);stroke-width:2;fill:none}
+.dg .blk.dim{opacity:.35}
+.dg .curve{fill:none;stroke:var(--accent);stroke-width:2.4}
+.dg .curve2{fill:none;stroke:var(--signal);stroke-width:2.4}
+.dg .grid{stroke:var(--rule);stroke-width:1}
+.dg .ld{stroke:var(--bad);stroke-width:2;stroke-dasharray:6 4}
+.dg .pt{fill:var(--signal);stroke:var(--sheet);stroke-width:2}
+.dg .on{stroke:var(--signal);stroke-width:3;fill:none}
+</style>
+<style>
+.bt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px;margin-bottom:12px}
+.bt-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.bt-grid label i{font-style:normal;font-family:var(--f-mono);font-size:11px}
+.bt-grid .bt-h{grid-column:1/-1;font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-top:4px}
+#bt-tbl td.lim{background:var(--signal-soft);font-weight:600}
+.hexrow{display:flex;flex-wrap:wrap;gap:4px;font:500 12.5px var(--f-mono)}
+</style>
+<style>
+.gl-bar{display:flex;flex-direction:column;gap:10px;margin:18px 0 6px}
+.gl-bar input{font:15px var(--f-body);padding:10px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--sheet);color:var(--ink);width:100%;max-width:520px}
+.gl-az{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 14px}
+.gl-az a{font:600 12px var(--f-mono);text-decoration:none;padding:4px 7px;border:1px solid var(--rule);border-radius:4px;color:var(--ink-2)}
+.gl-az a:hover{border-color:var(--accent);color:var(--accent)}
+.gl-az span{font:600 12px var(--f-mono);padding:4px 7px;color:var(--rule-2)}
+.gl-list{margin:0;max-width:820px}
+.gl-list h3.gl-l{font:700 22px var(--f-disp);color:var(--accent);margin:22px 0 4px;border-bottom:1px solid var(--rule);padding-bottom:4px}
+.gl-item{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:4px 18px;padding:10px 0;border-bottom:1px dotted var(--rule)}
+.gl-item dt{font:600 14px var(--f-mono);color:var(--ink)}
+.gl-item dt small{display:block;font:400 12.5px var(--f-body);color:var(--ink-2);margin-top:2px}
+.gl-item dd{margin:0;font-size:14.5px}
+.gl-item dd .gl-meta{display:flex;gap:8px;align-items:center;margin-top:4px;font-size:12px}
+.gl-item dd .gl-meta a{font:500 12px var(--f-mono)}
+.gl-meta a.cg-l{color:#4263eb}
+.gtip a.cg-l{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed var(--rule);font:500 11.5px var(--f-mono);color:#4263eb}
+.cg-ref{border-left-color:#4263eb!important}
+.cg-ref a{white-space:nowrap}
+@media (max-width:600px){.gl-item{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.gt{text-decoration:underline dotted var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help;border-radius:3px}
+.gt:hover,.gt:focus-visible,.gt[aria-expanded="true"]{background:var(--accent-soft);outline:none}
+.gtip{position:fixed;z-index:50;max-width:min(340px,calc(100vw - 24px));background:var(--sheet);color:var(--ink);border:1px solid var(--rule-2);border-left:3px solid var(--accent);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;font:13.5px/1.5 var(--f-body);pointer-events:auto}
+.gtip[hidden]{display:none}
+.gtip b{font:600 13.5px var(--f-mono)}
+.gtip .x{display:block;color:var(--ink-2);font-size:12px;margin:1px 0 5px}
+.gtip .m{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font:500 11.5px var(--f-mono)}
+.gtip .m span{color:var(--ink-2)}
+</style>
+<style>
+/* ---------- Chapter colours ---------- */
+#ice{--ch:#e8590c}#ev{--ch:#2f9e44}#ecus{--ch:#7048e8}#sensors{--ch:#0c8599}#power{--ch:#f08c00}#chassis{--ch:#e03131}
+#networks{--ch:#1c7ed6}#diagnostics{--ch:#a61e4d}#sdv{--ch:#ae3ec9}#process{--ch:#66a80f}#security{--ch:#4263eb}#tools{--ch:#1098ad}#glossary{--ch:#d6336c}#home{--ch:var(--accent)}
+section.view{--ch-soft:color-mix(in srgb,var(--ch) 12%,var(--sheet));--ch-ink:color-mix(in srgb,var(--ch) 82%,var(--ink))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) section.view{--ch-ink:color-mix(in srgb,var(--ch) 70%,white)}}
+:root[data-theme="dark"] section.view{--ch-ink:color-mix(in srgb,var(--ch) 70%,white)}
+
+section.view .eyebrow{color:var(--ch-ink);display:flex;align-items:center;gap:10px}
+section.view .eyebrow .ch-ic{width:34px;height:34px;border-radius:10px;display:inline-grid;place-items:center;background:var(--ch);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--ch) 35%,transparent)}
+section.view .eyebrow .ch-ic svg{width:20px;height:20px}
+section.view > h1{position:relative;padding-bottom:14px}
+section.view > h1::after{content:"";position:absolute;left:0;bottom:0;width:120px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--ch),color-mix(in srgb,var(--ch) 30%,transparent))}
+section.view h2{position:relative;padding-left:14px}
+section.view h2::before{content:"";position:absolute;left:0;top:.12em;bottom:.12em;width:5px;border-radius:3px;background:var(--ch)}
+section.view .revise h2::before,.gl-l::before{display:none}
+section.view .revise h2{padding-left:0}
+section.view .fig{border-top:3px solid var(--ch);box-shadow:0 1px 0 var(--rule),0 10px 30px -18px color-mix(in srgb,var(--ch) 45%,transparent)}
+section.view .fig-h{background:var(--ch-soft)}
+section.view .fig-h .cap b{color:var(--ch-ink)}
+section.view .revise{border-top-color:var(--ch);background:linear-gradient(180deg,var(--ch-soft),transparent 140px);padding:14px 16px 6px;border-radius:0 0 10px 10px}
+section.view .ref{border-left-color:var(--ch)}
+section.view .tbl th{background:var(--ch-soft)}
+section.view .btn.pri{background:var(--ch);border-color:var(--ch)}
+section.view .lede{border-left:3px solid color-mix(in srgb,var(--ch) 40%,transparent);padding-left:14px}
+
+/* nav: coloured chapter numbers */
+.nav a .n{font-weight:700}
+.nav a[href="#ice"] .n{color:#e8590c}.nav a[href="#ev"] .n{color:#2f9e44}.nav a[href="#ecus"] .n{color:#7048e8}.nav a[href="#sensors"] .n{color:#0c8599}.nav a[href="#power"] .n{color:#f08c00}.nav a[href="#chassis"] .n{color:#e03131}.nav a[href="#networks"] .n{color:#1c7ed6}.nav a[href="#diagnostics"] .n{color:#a61e4d}.nav a[href="#sdv"] .n{color:#ae3ec9}.nav a[href="#process"] .n{color:#66a80f}.nav a[href="#security"] .n{color:#4263eb}.nav a[href="#tools"] .n{color:#1098ad}.nav a[href="#glossary"] .n{color:#d6336c}
+
+/* ---------- Home ---------- */
+#home .hero{position:relative;isolation:isolate;padding:28px 26px 26px;border-radius:18px;overflow:hidden;background:var(--sheet);border:1px solid var(--rule)}
+#home .hero::before{content:"";position:absolute;inset:-40%;z-index:-1;background:
+ radial-gradient(closest-side at 18% 30%,color-mix(in srgb,#1c7ed6 28%,transparent),transparent),
+ radial-gradient(closest-side at 80% 20%,color-mix(in srgb,#ae3ec9 24%,transparent),transparent),
+ radial-gradient(closest-side at 70% 85%,color-mix(in srgb,#2f9e44 22%,transparent),transparent),
+ radial-gradient(closest-side at 25% 90%,color-mix(in srgb,#f08c00 22%,transparent),transparent)}
+#home .hero h1 span{background:linear-gradient(90deg,#1c7ed6,#ae3ec9 45%,#e8590c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.idx a{position:relative;overflow:hidden;border-top:4px solid var(--c,var(--accent));transition:transform .15s ease,box-shadow .15s ease}
+.idx a:hover{transform:translateY(-3px);box-shadow:0 14px 28px -16px var(--c,var(--accent));border-color:var(--c)}
+.idx a .n{color:var(--c)!important}
+.idx a .ic{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.idx a .ic svg{width:24px;height:24px}
+.idx a .tt{padding-right:46px}
+.idx a .tags span{border-color:color-mix(in srgb,var(--c) 40%,var(--rule));color:var(--c)}
+@media (prefers-reduced-motion: reduce){.idx a{transition:none}.idx a:hover{transform:none}}
+
+/* ---------- Photos ---------- */
+.photo{display:grid;grid-template-columns:minmax(220px,320px) 1fr;margin:18px 0 22px;background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--ch,var(--accent));border-radius:12px;overflow:hidden;box-shadow:0 12px 26px -20px color-mix(in srgb,var(--ch,#000) 70%,transparent)}
+.photo img{display:block;width:100%;height:100%;min-height:200px;max-height:240px;object-fit:cover;background:var(--ch-soft,var(--paper))}
+.photo figcaption{padding:14px 16px;font-size:14px;line-height:1.55;align-self:center}
+.photo figcaption b{display:block;font:600 14px var(--f-body);color:var(--ch-ink,var(--ink));margin-bottom:4px}
+.photo .look{display:block;margin-top:6px}
+.photo .look::before{content:"Look for: ";font-weight:600;color:var(--ch-ink,var(--ink))}
+.photo .credit{display:block;margin-top:8px;font:11px/1.4 var(--f-mono);color:var(--ink-2)}
+.photo .credit a{color:var(--ink-2)}
+.photo.err{grid-template-columns:1fr}
+.photo.err img{display:none}
+.photo.err figcaption::after{content:"(The photo could not load in this view. Use the Commons link to see it.)";display:block;font-size:12px;color:var(--ink-2);margin-top:6px}
+@media (max-width:720px){.photo{grid-template-columns:1fr}.photo img{height:200px}}
+.credits-list{columns:2 300px;font-size:13px;color:var(--ink-2);padding-left:18px}
+.credits-list li{margin:4px 0;break-inside:avoid}
+</style>
+<style>
+.ap-stack{display:grid;gap:8px;min-width:0}
+.ap-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:stretch}
+.ap-lab{font:600 11.5px/1.3 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);display:flex;align-items:center}
+.ap-band{border:1px solid var(--rule-2);border-radius:8px;padding:10px 12px;background:var(--paper);font-size:14px}
+.ap-band.app{background:color-mix(in srgb,var(--ch) 14%,var(--sheet));border-color:color-mix(in srgb,var(--ch) 45%,var(--rule))}
+.ap-band.ara{background:var(--ch);color:#fff;border-color:var(--ch);font-weight:600;text-align:center}
+.ap-fcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.ap-grp{border:1px solid var(--rule);border-top:3px solid var(--g);border-radius:8px;padding:8px;background:var(--sheet)}
+.ap-grp h4{margin:0 0 6px;font:600 11.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--g)}
+.ap-grp button{display:block;width:100%;text-align:left;margin:4px 0 0;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);font:500 12.5px/1.25 var(--f-body);cursor:pointer}
+.ap-grp button:hover{border-color:var(--g)}
+.ap-grp button[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#fff}
+.ap-grp button small{display:block;font:11px var(--f-mono);opacity:.75}
+.callout{border:1px solid color-mix(in srgb,var(--warn) 50%,var(--rule));background:color-mix(in srgb,var(--warn) 10%,var(--sheet));border-radius:8px;padding:10px 14px;font-size:14px}
+@media (max-width:720px){.ap-row{grid-template-columns:1fr}.ap-lab{padding-top:4px}}
+</style>
+<style>
+#about{--ch:#0ca678}
+.nav a[href="#about"] .n{color:#0ca678}
+.me-card{display:grid;grid-template-columns:minmax(200px,280px) 1fr;gap:24px;align-items:center;background:var(--sheet);border:1px solid var(--rule);border-top:4px solid var(--ch);border-radius:16px;padding:18px;margin:18px 0 22px;box-shadow:0 14px 30px -22px color-mix(in srgb,var(--ch) 70%,transparent)}
+.me-card img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:12px;display:block}
+.me-name{font:700 30px/1.1 var(--f-disp);margin:0;letter-spacing:-.01em}
+.me-role{margin:6px 0 12px;font-weight:600;color:var(--ch-ink)}
+.me-facts{margin:0 0 14px;padding-left:18px;line-height:1.6}
+.me-links{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.me-links .btn{text-decoration:none}
+.me-tl{list-style:none;padding:0;margin:10px 0;border-left:3px solid color-mix(in srgb,var(--ch) 45%,var(--rule));max-width:none}
+.me-tl>li{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:6px 0 18px 20px}
+.me-tl>li::before{content:"";position:absolute;left:-8px;top:10px;width:13px;height:13px;border-radius:50%;background:var(--ch);box-shadow:0 0 0 3px var(--paper)}
+.me-tl .when{font:600 12.5px var(--f-mono);color:var(--ch-ink);padding-top:3px}
+.me-tl .where{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.me-tl p{margin:6px 0}
+.me-award{border-left:3px solid var(--warn);padding:4px 10px;background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:0 6px 6px 0}
+.me-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.me-grid article{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.me-grid h3{margin:0 0 4px;font-size:16px}
+.me-tag{margin:0 0 8px;font:12px var(--f-mono);color:var(--ch-ink)}
+.me-grid p{margin:0 0 6px;font-size:14px;line-height:1.55}
+.me-skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 24px}
+.me-skills h4{margin:8px 0 6px;font:600 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.me-skills p{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.me-skills span{padding:4px 10px;border-radius:999px;font-size:13px;background:color-mix(in srgb,var(--ch) 12%,var(--sheet));border:1px solid color-mix(in srgb,var(--ch) 35%,var(--rule))}
+@media (max-width:720px){.me-card{grid-template-columns:1fr}.me-card img{max-width:280px;margin:0 auto}.me-tl>li{grid-template-columns:1fr;gap:2px}}
+</style>
+<style>
+.cpick{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:18px 0 14px;padding:14px 16px;background:var(--sheet);border:1px solid var(--rule);border-top:4px solid var(--ch);border-radius:12px}
+.cpick label{font:600 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ch-ink)}
+.cpick select{flex:1 1 320px;max-width:520px;font:600 15px var(--f-body);padding:10px 38px 10px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.cpick select:focus-visible{outline:2px solid var(--ch);outline-offset:2px}
+.cpick-n{font:12px var(--f-mono);color:var(--ink-2)}
+.cstage{display:grid;grid-template-columns:minmax(260px,400px) minmax(0,1fr);gap:16px;align-items:start}
+.cstage .calcs{margin-top:0;grid-template-columns:minmax(0,1fr)}
+.cill{margin:0;background:linear-gradient(160deg,var(--ch-soft),var(--sheet) 70%);border:1px solid var(--rule);border-radius:12px;padding:14px;position:sticky;top:70px}
+.cill svg{display:block;width:100%;height:auto}
+.cill figcaption{margin-top:10px;font-size:14px;line-height:1.55}
+.cill figcaption b{display:block;color:var(--ch-ink);font-size:15px;margin-bottom:4px}
+.cill .ink{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cill .thin{fill:none;stroke:var(--ink-2);stroke-width:1.4;stroke-linecap:round}
+.cill text{font:600 12px var(--f-mono);fill:var(--ink)}
+.cill text.m{fill:var(--ink-2);font-weight:500;font-size:11px}
+.cstage.cruise{grid-template-columns:minmax(0,1fr)}
+.cstage.cruise .cill{position:static;display:grid;grid-template-columns:minmax(220px,360px) 1fr;gap:16px;align-items:center}
+.cstage.cruise .calcs{display:none}
+@media (max-width:900px){.cstage{grid-template-columns:1fr}.cill{position:static}.cstage.cruise .cill{grid-template-columns:1fr}}
+</style>
+<style>
+/* Sidebar: fixed rail instead of sticky (fixes mis-targeted taps in iPadOS Safari landscape) */
+@media (min-width: 921px){
+  .side{position:fixed;top:0;bottom:0;height:auto;width:240px;left:max(16px,env(safe-area-inset-left,0px),calc((100vw - 1300px)/2));
+    padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));gap:20px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:4}
+  .shell>main{grid-column:2}
+  .nav a{padding:6px 10px}
+}
+@media (min-width: 921px) and (max-height: 820px){
+  .side{gap:14px}
+  .brand .nm{font-size:25px}
+  .nav a{padding:4px 10px;font-size:14px}
+}
+.nav a,.idx a,.btn,.theme-tg{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+</style>
+<style>
+.bitmap{border-collapse:collapse;width:100%;min-width:640px;table-layout:fixed;font:12.5px/1.3 var(--f-mono)}
+.bitmap th{font-weight:500;color:var(--ink-2);padding:4px 0;border-bottom:1px solid var(--rule);text-align:left}
+.bitmap th.off,.bitmap td.off{width:80px;white-space:nowrap;color:var(--ink-2);text-align:right;padding-right:10px;background:none;border:none}
+.bitmap td{padding:10px 6px;text-align:center;border:2px solid var(--sheet);border-radius:6px;font-weight:600}
+.bitmap .f-id{background:color-mix(in srgb,#1c7ed6 22%,var(--sheet))}
+.bitmap .f-len{background:color-mix(in srgb,#ae3ec9 20%,var(--sheet))}
+.bitmap .f-req{background:color-mix(in srgb,#2f9e44 22%,var(--sheet))}
+.bitmap .f-ver{background:color-mix(in srgb,#f08c00 24%,var(--sheet))}
+.bitmap .f-typ{background:color-mix(in srgb,#e03131 18%,var(--sheet))}
+.bitmap .f-pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 6%,var(--sheet)) 0 8px,var(--sheet) 8px 16px);font-weight:500}
+.bitmap .f-tp{background:color-mix(in srgb,#0c8599 18%,var(--sheet));font-weight:500;border-style:dashed;border-color:color-mix(in srgb,#0c8599 50%,var(--sheet))}
+</style>
+<style>
+#dg-ry path{fill:none}#dg-ry .body{pointer-events:none}#dg-ry .pin{cursor:pointer}
+#dg-ry .pin:focus{outline:none}
+#dg-ry .pin:focus-visible rect,#dg-ry .pin:focus-visible circle{stroke-width:3.5}
+#dg-ry text{font-family:var(--f-mono)}
+</style>
+<style>
+.photo.wide{grid-template-columns:1fr}
+.photo.wide img{max-height:none;height:auto;min-height:0;aspect-ratio:auto;object-fit:contain;background:#eef0f2}
+.photo .parts{margin:8px 0 0;padding-left:0;list-style:none;counter-reset:pt;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 18px}
+.photo .parts li{counter-increment:pt;position:relative;padding-left:32px;font-size:14px;line-height:1.5}
+.photo .parts li::before{content:counter(pt);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--ch);color:#fff;font:700 12px/22px var(--f-mono);text-align:center}
+.photo .parts li b{display:inline;font-size:14px;margin:0;color:var(--ink)}
+</style>
+<style>
+#adas{--ch:#5f3dc4}
+.nav a[href="#adas"] .n{color:#5f3dc4}
+#dg-pipe .stg{cursor:pointer}
+#dg-pipe .stg:focus{outline:none}
+#dg-pipe .stg:focus-visible rect{stroke-width:3}
+#cv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#cv-chips button{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--rule-2);background:var(--paper);color:var(--ink);font:500 13px var(--f-body);cursor:pointer}
+#cv-chips button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+#cv-chips button[aria-pressed="false"]{opacity:.5}
+#cv-chips button[aria-pressed="false"] i{background:transparent;border:1px solid var(--c)}
+.lv-grid{display:grid;grid-template-columns:150px repeat(6,minmax(0,1fr));gap:6px;min-width:640px;font-size:13px}
+.lv-grid .h{font:600 12px var(--f-mono);text-align:center;padding:6px 2px;border-radius:6px;background:var(--paper);border:1px solid var(--rule);cursor:pointer;color:var(--ink)}
+.lv-grid .h.on{background:var(--ch);color:#fff;border-color:var(--ch)}
+.lv-grid .rl{font:600 11.5px var(--f-mono);color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center}
+.lv-grid .c{padding:7px 4px;text-align:center;border-radius:6px;font-weight:600;font-size:12.5px;opacity:.55}
+.lv-grid .c.on{opacity:1;outline:2px solid var(--ch);outline-offset:1px}
+.lv-grid .d{background:color-mix(in srgb,#f08c00 22%,var(--sheet))}
+.lv-grid .s{background:color-mix(in srgb,#5f3dc4 22%,var(--sheet))}
+.lv-grid .b{background:linear-gradient(90deg,color-mix(in srgb,#f08c00 22%,var(--sheet)),color-mix(in srgb,#5f3dc4 22%,var(--sheet)))}
+.lv-grid .n{background:var(--paper);color:var(--ink-2);font-weight:500}
+</style>
+<style>
+#news{--ch:#e67700}.nav a[href="#news"] .n{color:#e67700}
+.nw-trend{background:var(--sheet);border:1px solid var(--rule);border-top:4px solid var(--ch);border-radius:10px;padding:18px 20px 6px;margin:18px 0}
+.nw-trend h2{margin:0 0 6px}
+.nw-trend > p{color:var(--ink-2);margin:0 0 10px;max-width:72ch}
+.nw-items{list-style:none;margin:0;padding:0}
+.nw-items li{border-top:1px solid var(--rule);padding:12px 0}
+.nw-items a{font-weight:600;color:var(--ch-ink);text-decoration:none}
+.nw-items a:hover{text-decoration:underline}
+.nw-src{font:12px/1.4 var(--f-mono);color:var(--ink-2);margin:3px 0 4px}
+.nw-items p{margin:0}
+.nw-play{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:3px 9px 3px 6px;border:1px solid var(--ch);border-radius:999px;background:transparent;color:var(--ch-ink);font:600 11.5px/1 var(--f-mono);cursor:pointer;vertical-align:middle}
+.nw-play:hover,.nw-play.on{background:var(--ch);color:#fff}
+.nw-play em{font-style:normal;opacity:.75;margin-left:2px}
+.nw-play svg{width:13px;height:13px;fill:currentColor}.nw-play .st,.nw-play.on .pl{display:none}.nw-play.on .st{display:inline}
+.nw-kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nw-items li.nw-it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+.nw-th{width:84px;height:84px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ch) 30%,transparent);background:linear-gradient(140deg,color-mix(in srgb,var(--ch) 16%,var(--sheet)),color-mix(in srgb,var(--ch) 4%,var(--sheet)));color:var(--ch-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-top:4px}
+.nw-th svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nw-th small{font:600 9.5px/1 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;opacity:.8}
+@media (max-width:600px){.nw-th{width:56px;height:56px;gap:0}.nw-th svg{width:30px;height:30px}.nw-th small{display:none}.nw-items li.nw-it{gap:12px}}
+.nw-kw span{font:500 11.5px/1 var(--f-mono);padding:4px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ch) 45%,transparent);color:var(--ch-ink);background:color-mix(in srgb,var(--ch) 8%,var(--sheet))}
+</style>
+<style>
+/* ============ Quick jump: search palette (Ctrl/⌘+K or /), chapter section list, prev/next, back to top ============ */
+section.view [id]{scroll-margin-top:20px}
+@media (max-width:920px){section.view [id]{scroll-margin-top:calc(var(--qj-head,120px) + 14px)}}
+
+.qj-open{display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 10px;border:1px solid var(--rule-2);border-radius:8px;background:var(--sheet);color:var(--ink-2);font:500 13.5px var(--f-body);cursor:pointer;text-align:left}
+.qj-open:hover{border-color:var(--accent);color:var(--ink)}
+.qj-open svg{width:17px;height:17px;flex:none}
+.qj-open span{flex:1}
+.qj-open kbd,.qj-foot kbd{font:500 11px var(--f-mono);padding:1px 6px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;background:var(--paper);color:var(--ink-2)}
+.qj-fab{display:none;position:fixed;top:10px;right:62px;z-index:1000;width:40px;height:38px;align-items:center;justify-content:center;border:1px solid var(--rule-2);border-radius:999px;background:var(--sheet);color:var(--ink);cursor:pointer}
+.qj-fab svg{width:19px;height:19px}
+.qj-fab:hover{border-color:var(--accent)}
+@media (max-width:920px){.side .qj-open{display:none}.qj-fab{display:inline-flex}}
+@media (min-width:721px) and (max-width:920px){.qj-fab{top:14px;right:112px}}
+
+.qj{position:fixed;inset:0;z-index:2000;display:flex;justify-content:center;align-items:flex-start;padding:max(10vh,calc(12px + env(safe-area-inset-top,0px))) 12px 12px;background:color-mix(in srgb,#0b1218 55%,transparent);backdrop-filter:blur(2px)}
+.qj[hidden]{display:none!important}
+.qj-box{width:min(680px,100%);max-height:min(640px,calc(100vh - 14vh));display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--rule-2);border-radius:14px;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);overflow:hidden}
+.qj-in{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--rule)}
+.qj-in svg{width:20px;height:20px;color:var(--accent);flex:none}
+.qj-in input{flex:1;min-width:0;height:54px;border:0;outline:0;background:transparent;color:var(--ink);font:500 17px var(--f-body)}
+.qj-in input::-webkit-search-cancel-button{display:none}
+.qj-x{border:0;background:none;color:var(--ink-2);font:500 12px var(--f-mono);cursor:pointer;padding:6px}
+.qj-list{list-style:none;margin:0;padding:6px;overflow-y:auto;overscroll-behavior:contain}
+.qj-g{padding:10px 10px 4px;font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.qj-it{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.qj-it[aria-selected="true"]{background:var(--accent-soft)}
+.qj-k{justify-self:start;font:600 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;color:var(--kc,var(--accent));background:color-mix(in srgb,var(--kc,var(--accent)) 13%,transparent)}
+.qj-t{display:block;color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qj-s{display:block;color:var(--ink-2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qj-t mark{background:none;color:var(--accent);font-weight:700}
+.qj-go{color:var(--ink-2);font:500 12px var(--f-mono);visibility:hidden}
+.qj-it[aria-selected="true"] .qj-go{visibility:visible}
+.qj-none{padding:28px 16px;text-align:center;color:var(--ink-2)}
+.qj-foot{display:flex;flex-wrap:wrap;gap:6px 16px;padding:9px 14px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-2)}
+@media (max-width:600px){.qj-it{grid-template-columns:minmax(0,1fr)}.qj-k{display:none}.qj-go{display:none}.qj-foot{display:none}.qj-box{max-height:calc(100vh - 24px - env(safe-area-inset-top,0px))}}
+
+/* Section list for the open chapter, under its link in the rail (desktop) */
+.nav-sub{list-style:none;margin:2px 0 8px 24px;padding:0 0 0 12px;border-left:1px solid var(--rule)}
+.nav-sub a{display:block;padding:3px 8px;border-radius:5px;color:var(--ink-2);text-decoration:none;font-size:13px;line-height:1.35}
+.nav-sub a:hover{color:var(--ink);background:var(--sheet)}
+.nav-sub a.on{color:var(--accent);font-weight:600;box-shadow:-13px 0 0 -11px var(--accent)}
+@media (max-width:920px){.nav-sub{display:none}}
+
+/* "In this chapter" list (phones and tablets) */
+.ch-toc{display:none;margin:14px 0 6px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet)}
+.ch-toc summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--ink)}
+.ch-toc summary span{color:var(--ink-2);font-weight:400}
+.ch-toc ol{margin:0;padding:0 14px 12px 34px}
+.ch-toc li{padding:3px 0}
+.ch-toc a{text-decoration:none}
+@media (max-width:920px){.ch-toc{display:block}}
+
+/* Previous / next chapter */
+.ch-pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:56px 0 24px;padding-top:20px;border-top:1px solid var(--rule)}
+.ch-pn a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet);text-decoration:none;color:var(--ink)}
+.ch-pn a:hover{border-color:var(--accent)}
+.ch-pn a.nx{grid-column:2;text-align:right}
+.ch-pn small{font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.ch-pn b{font-weight:600}
+
+/* Back to top */
+.qj-top{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:900;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--rule-2);border-radius:50%;background:var(--sheet);color:var(--ink);cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.qj-top.show{opacity:1;pointer-events:auto;transform:none}
+.qj-top:hover{border-color:var(--accent);color:var(--accent)}
+.qj-top svg{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){.qj-top{transition:none}}
+.qj-open,.qj-fab,.qj-top,.qj-it,.nav-sub a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+</style>
+<style>
+/* ---------- Chapter 08 Diagnostics ---------- */
+.dx-stack{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
+.dx-stack th,.dx-stack td{border:1px solid var(--rule);padding:8px 10px;vertical-align:middle;text-align:center}
+.dx-stack td:first-child{text-align:left;font:600 11.5px var(--f-mono);color:var(--ink-2);white-space:nowrap;background:var(--paper)}
+.dx-stack td small{color:var(--ink-2);font-size:11.5px}
+.dx-stack td.u{background:var(--accent-soft)}
+.dx-stack td.m{background:var(--paper)}
+.dx-stack td.t{background:var(--signal-soft)}
+.dx-stack td.l{background:var(--sheet)}
+.dx-stack td.o{background:var(--warn-soft)}
+tr.dx-grp td{background:var(--paper);font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.ud-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:10px 12px;align-items:end}
+.ud-top label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.ud-top label i{font-style:normal;font-family:var(--f-mono);font-size:11px}
+.ud-top .btn{height:34px}
+.ud-opts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 2px;font-size:13px;color:var(--ink-2)}
+.ud-opts label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.ud-s3{display:flex;align-items:center;gap:10px;font:600 11.5px var(--f-mono);color:var(--ink-2);margin:-4px 0 12px}
+.ud-s3 div{flex:1;max-width:320px;height:8px;border-radius:4px;background:var(--rule);overflow:hidden}
+.ud-s3 i{display:block;height:100%;background:var(--accent);transition:width .1s linear}
+.ud-s3.low i{background:var(--bad)}
+.ud-wire{font:12px/1.5 var(--f-mono);margin:0 0 12px;display:grid;gap:3px}
+.ud-wire:empty{display:none}
+.ud-wire .wl{display:grid;grid-template-columns:64px 132px minmax(0,1fr);gap:8px;align-items:baseline;padding:4px 8px;border-radius:6px;background:var(--paper);border:1px solid var(--rule)}
+.ud-wire .wl.wrx{background:var(--sheet)}
+.ud-wire .wh{font-weight:600;color:var(--ink-2);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+.ud-wire .ty{font-size:11px;color:var(--ink-2)}
+.ud-wire .pci{color:var(--accent);font-weight:700}
+.ud-wire .pad{color:var(--rule-2)}
+.tp-frames{font:12px/1.5 var(--f-mono);display:grid;gap:3px;max-height:420px;overflow:auto}
+.tp-frames .wl{display:grid;grid-template-columns:44px 150px 40px minmax(0,1fr);gap:8px;align-items:baseline;padding:4px 8px;border-radius:6px;background:var(--paper);border:1px solid var(--rule)}
+.tp-frames .wl.fc{background:var(--signal-soft);border-color:var(--signal)}
+.tp-frames .pci{color:var(--accent);font-weight:700}
+.tp-frames .pad{color:var(--rule-2)}
+.tp-frames .ty{font-size:11px;color:var(--ink-2)}
+.tp-frames .more{padding:6px 8px;color:var(--ink-2);font-family:var(--f-body)}
+.dt-bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.dt-bits div{border:1px solid var(--rule-2);border-radius:8px;padding:8px 4px;text-align:center;background:var(--paper);min-width:0;transition:background .25s}
+.dt-bits b{display:block;font:700 22px var(--f-mono)}
+.dt-bits small{display:block;font:600 10.5px var(--f-mono);color:var(--ink-2)}
+.dt-bits span{display:block;font-size:10.5px;color:var(--ink-2);line-height:1.25;margin-top:3px}
+.dt-bits div.on{background:var(--accent-soft);border-color:var(--accent)}
+.dt-bits div.on b{color:var(--accent)}
+.dt-bits div.chg{box-shadow:0 0 0 3px var(--signal-soft)}
+.fl-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px}
+.fl-list{list-style:none;margin:0;padding:0;font:12.5px/1.35 var(--f-mono);display:grid;gap:2px;max-height:460px;overflow:auto}
+.fl-list li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;padding:5px 8px;border-radius:6px;border:1px solid transparent;cursor:pointer}
+.fl-list li .ph{grid-column:1/-1;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-top:6px}
+.fl-list li.ph{cursor:default;padding:2px 8px}
+.fl-list li.done{color:var(--ink-2)}
+.fl-list li.done .n{color:var(--good)}
+.fl-list li.cur{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.fl-list li .n{color:var(--ink-2)}
+.fl-det{border:1px solid var(--rule);border-radius:8px;background:var(--paper);padding:12px 14px;font-size:14px;min-height:200px}
+.fl-det h4{margin:0 0 8px;font:600 15px var(--f-body)}
+.fl-det .xb-row{margin:6px 0}
+.fl-det .lbl{display:block;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin-top:8px}
+#di-pkt .lbl{display:block;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin:8px 0 4px}
+#di-pkt .xb-row{margin-bottom:4px}
+.xb-row.ip .xb:first-child{background:var(--paper);border-color:var(--rule-2)}
+.xb.hd{background:var(--sheet)}
+.dg g.uf-ok .blk{stroke:var(--good);stroke-width:2;fill:var(--good-soft)}
+.dg g.uf-bad .blk{stroke:var(--bad);stroke-width:2.4;fill:var(--bad-soft)}
+.dg g.uf-skip{opacity:.35}
+.dg .nrc{fill:var(--paper);stroke:var(--rule-2);stroke-width:1}
+.dg g.uf-bad .nrc{fill:var(--bad-soft);stroke:var(--bad);stroke-width:2}
+.dg .nrc-t{font:600 11.5px var(--f-mono)}
+.dg .sup{fill:var(--ink-2);font-size:10px;font-style:italic}
+.dg .ok-l{fill:var(--good);font:600 10.5px var(--f-mono)}
+.dg .no-l{fill:var(--bad);font:600 10.5px var(--f-mono)}
+.dg .tl{stroke:var(--ink);stroke-width:1.4}
+.dg .msg{stroke:var(--accent);stroke-width:1.6;fill:none}
+.dg .msg.pend{stroke:var(--warn)}
+.dg .msg.fin{stroke:var(--good)}
+.dg .span{stroke:var(--ink-2);stroke-width:1;fill:none}
+@media (max-width:760px){
+  .ud-top{grid-template-columns:minmax(0,1fr)}
+  .fl-wrap{grid-template-columns:minmax(0,1fr)}
+  .dt-bits{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ud-wire .wl{grid-template-columns:56px minmax(0,1fr)}
+  .ud-wire .wl .ty{display:none}
+  .tp-frames .wl{grid-template-columns:34px 92px minmax(0,1fr)}
+  .tp-frames .wl .ty{display:none}
+}
+</style>
+<style>
+/* ---------- Click any figure to enlarge ---------- */
+.fx-btn{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--rule-2);border-radius:7px;background:var(--paper);color:var(--ink-2);cursor:pointer;flex:none}
+.fx-btn:hover,.fx-btn:focus-visible{color:var(--ch,var(--accent));border-color:var(--ch,var(--accent))}
+.fx-btn svg{width:16px;height:16px}
+.fig-h .fx-btn{margin-left:auto}
+.fig-h .ctrls + .fx-btn{margin-left:0}
+figure.photo{position:relative}
+figure.photo .fx-btn{position:absolute;top:8px;left:8px;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(4px)}
+figure.fx-static .fig-b,figure.photo img{cursor:zoom-in}
+.fx-ph{border:1px dashed var(--rule-2);border-radius:10px;margin:22px 0 26px;display:grid;place-items:center;color:var(--ink-2);font:500 12.5px var(--f-mono)}
+dialog.fx-dlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:max(14px,3vh) max(10px,2.5vw);border:0;background:transparent;overflow:auto;color:var(--ink)}
+dialog.fx-dlg[open]{display:grid;place-items:center}
+dialog.fx-dlg::backdrop{background:color-mix(in srgb,#05080a 72%,transparent);backdrop-filter:blur(3px)}
+.fx-x{position:fixed;top:12px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule-2);background:var(--paper);color:var(--ink);font:600 20px/1 var(--f-body);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.fx-x:hover{color:var(--ch,var(--accent));border-color:var(--ch,var(--accent))}
+.fx-dlg figure.fx-open{margin:0;width:min(1500px,100%);max-height:none;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.fx-dlg figure.fx-open .fx-btn{display:none}
+.fx-dlg figure.fx-open .fig-b{cursor:auto}
+.fx-dlg figure.fx-open svg.dg{max-height:calc(100dvh - 230px)}
+.fx-dlg figure.fx-open .log{max-height:min(520px,45dvh)}
+.fx-dlg figure.photo.fx-open{display:block;width:auto;max-width:min(1400px,100%)}
+.fx-dlg figure.photo.fx-open img{max-height:calc(100dvh - 240px);min-height:0;height:auto;width:auto;max-width:100%;margin:0 auto;object-fit:contain;cursor:auto}
+.fx-hint{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);font:500 11.5px var(--f-mono);color:#e9ecef;opacity:.8;pointer-events:none}
+@media (max-width:760px){
+  .fx-dlg figure.fx-open svg.dg{max-height:none}
+  .fx-dlg figure.fx-open .fig-b{overflow-x:auto}
+  .fx-dlg figure.fx-open svg.dg{min-width:860px}
+  .fx-hint{display:none}
+}
+</style>
+<style>
+.nrc-look{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr) minmax(0,1.6fr);gap:10px 12px;align-items:stretch;margin:12px 0 6px;padding:14px 16px;background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--ch,var(--accent));border-radius:10px}
+.nrc-look label,.nrc-look .nl-out{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nrc-look label > span,.nrc-look .nl-out > span{font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+.nrc-look input{font:600 15px var(--f-mono);height:100%;min-height:40px}
+.nl-box{flex:1;min-height:40px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:8px 10px;border:1px solid var(--rule-2);border-radius:6px;background:var(--paper);font-size:14px;line-height:1.4}
+#nrc-name{font:600 14px var(--f-mono);color:var(--ch-ink,var(--accent));word-break:break-word}
+.nl-box.bad{color:var(--bad)!important}
+.nl-box small{display:block;width:100%;font:12px var(--f-body);color:var(--ink-2)}
+#diagnostics tr.nrc-hit td{background:var(--ch-soft)}
+#diagnostics tr.nrc-row{cursor:pointer}
+@media (max-width:760px){.nrc-look{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+details.nrc-all{margin:10px 0 22px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet)}
+details.nrc-all > summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:10px 14px;font:600 13px var(--f-mono);color:var(--ch-ink,var(--ink));user-select:none}
+details.nrc-all > summary::-webkit-details-marker{display:none}
+details.nrc-all > summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.nrc-all[open] > summary::before{transform:rotate(45deg)}
+details.nrc-all > summary span{font-weight:400;color:var(--ink-2)}
+details.nrc-all > summary:hover{color:var(--ch,var(--accent))}
+details.nrc-all > .tbl{margin:0;border:0;border-top:1px solid var(--rule);border-radius:0 0 10px 10px}
+</style>
+<style>
+.nl-combo{position:relative;flex:1;display:flex}
+.nl-combo input{padding-right:36px;flex:1}
+.nl-tg{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:5px;background:transparent;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;padding:0}
+.nl-tg:hover{background:var(--ch-soft,var(--accent-soft));color:var(--ink)}
+.nl-tg .nl-car{display:block;font-size:16px;line-height:1;transition:transform .15s}
+.nl-combo input[aria-expanded="true"] + .nl-tg .nl-car{transform:rotate(180deg)}
+.nl-pop{position:absolute;z-index:30;top:calc(100% + 4px);left:0;width:min(420px,calc(100vw - 48px));max-height:320px;overflow:auto;margin:0;padding:4px;list-style:none;background:var(--sheet);border:1px solid var(--rule-2);border-radius:8px;box-shadow:0 14px 34px -10px rgba(0,0,0,.35)}
+.nl-pop li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 8px;border-radius:5px;cursor:pointer;font-size:13px;line-height:1.3}
+.nl-pop li b{font:600 12.5px var(--f-mono);color:var(--ch-ink,var(--accent))}
+.nl-pop li span{font-family:var(--f-mono);font-size:12px;word-break:break-word}
+.nl-pop li.sel{background:var(--paper)}
+.nl-pop li.act,.nl-pop li:hover{background:var(--ch-soft,var(--accent-soft))}
+.nrc-look .nl-in{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nrc-look .nl-in > span{font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+</style>
+<style>
+tr.dx-grp td{padding:0}
+.dx-gbtn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;cursor:pointer;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ch-ink,var(--accent))}
+.dx-gbtn:hover{background:var(--ch-soft,var(--accent-soft))}
+.dx-gbtn:focus-visible{outline:2px solid var(--ch,var(--accent));outline-offset:-2px}
+.dx-gbtn::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.dx-gbtn[aria-expanded="true"]::before{transform:rotate(45deg)}
+.dx-gbtn small{margin-left:auto;font:400 11px var(--f-mono);text-transform:none;letter-spacing:0;color:var(--ink-2)}
+tr.dx-hide{display:none}
+.dx-all{margin:-4px 0 8px;display:flex;justify-content:flex-end}
+</style>
+<style>
+#dg-sess .ss-n{cursor:pointer}
+#dg-sess .ss-n:focus{outline:none}
+#dg-sess .ss-n:hover .blk,#dg-sess .ss-n:focus-visible .blk{stroke:var(--signal);stroke-width:2}
+#dg-sess .ss-n.ss-on .blk{stroke:var(--signal);stroke-width:3}
+.ss-info{margin-top:14px;padding:14px 16px;border:1px solid var(--rule);border-left:4px solid var(--ch,var(--accent));border-radius:8px;background:var(--paper);font-size:14.5px}
+.ss-info:empty{display:none}
+.ss-info h4{margin:0 0 4px;font:600 16px var(--f-body);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.ss-info h4 code{font-size:12.5px}
+.ss-info .ss-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 24px;margin-top:8px}
+.ss-info .ss-g div b{display:block;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ch-ink,var(--ink-2));margin:6px 0 2px}
+.ss-info p{margin:0}
+</style>
+<style>
+.solo{max-width:1060px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px)) 96px}
+.solo-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:22px 120px 18px 0;border-bottom:1px solid var(--rule);margin-bottom:28px}
+.solo-top .brand{text-decoration:none}
+.solo-back{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--rule-2);border-radius:999px;background:var(--sheet);color:var(--ink);font:600 13px var(--f-body);text-decoration:none}
+.solo-back:hover{border-color:var(--ch,var(--accent));color:var(--ch-ink,var(--accent))}
+.solo-toc{margin:18px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet)}
+.solo-toc summary{cursor:pointer;padding:10px 14px;font:600 13px var(--f-mono)}
+.solo-toc ol{margin:0;padding:4px 18px 14px 40px;columns:2 260px;column-gap:28px;font-size:14px}
+.solo-toc li{margin:3px 0;break-inside:avoid}
+.solo-toc a{color:var(--ink);text-decoration:none}
+.solo-toc a:hover{color:var(--ch-ink,var(--accent));text-decoration:underline}
+.solo-foot{margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
+@media (max-width:760px){.solo-top{padding-right:0;padding-top:64px}}
+</style>
+<style>
+#ethernet{--ch:#1c7ed6}
+.et-svg{display:block;width:100%;height:auto}
+.et-t{font:500 12px var(--f-body);fill:var(--ink)}
+.et-a{font:500 10.5px var(--f-mono);fill:var(--ink-2)}
+.et-grid{stroke:var(--rule);stroke-width:1}.et-gb{stroke:var(--rule-2)}
+.et-bar{fill:color-mix(in srgb,var(--ink-2) 35%,var(--sheet))}.et-bar.eth{fill:var(--ch)}
+.et-hit{cursor:pointer}.et-hit:hover .et-bar,.et-hit.on .et-bar{stroke:var(--signal);stroke-width:2}.et-hit:focus{outline:none}.et-hit:focus-visible .et-bar{stroke:var(--signal);stroke-width:2}
+.ei-info{margin-top:12px;padding:12px 16px;border:1px solid var(--rule);border-left:4px solid var(--ch);border-radius:8px;background:var(--paper);font-size:14.5px}
+.ei-info:empty{display:none}.ei-info h4{margin:0 0 4px;font:600 15px var(--f-body)}.ei-info p{margin:0}
+.fig-h select{margin-left:auto;font:600 13px var(--f-body);padding:5px 8px;border:1px solid var(--rule-2);border-radius:6px;background:var(--sheet);color:var(--ink)}
+.fig-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.et-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.et-cards div{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;background:var(--sheet)}
+.et-cards b{display:block;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ch-ink);margin-bottom:2px}
+.et-cards span{font-size:13.5px}
+.et-p{margin:12px 0 0}
+.et-in{margin-bottom:10px}.et-in i{font-style:normal;font:11px var(--f-mono);color:var(--ink-2);margin-left:4px}
+.et-sum{margin-top:10px;font-size:14px;line-height:1.9}
+.et-lvl{stroke:var(--rule);stroke-dasharray:3 3}
+.et-wave{fill:none;stroke-width:2.2}.et-wave.w0{stroke:var(--ink-2)}.et-wave.w1{stroke:var(--ch)}.et-wave.w2{stroke:var(--signal)}
+.et-blk{fill:var(--sheet);stroke:var(--ink-2);stroke-width:1.2}.et-acc{fill:var(--ch-soft);stroke:var(--ch);stroke-width:1.6}.et-cab{fill:var(--ink-2)}
+.et-ar,.et-w{stroke:var(--ink-2);stroke-width:1.5;fill:none}.et-ahp{fill:var(--ink-2)}
+.et-sub{fill:var(--paper);stroke:var(--ink-2)}
+.et-k{cursor:pointer}.et-k:focus{outline:none}
+g.et-k:hover rect,g.et-k.on rect,g.et-k:focus-visible rect{stroke:var(--signal);stroke-width:2.4}
+table.et-stack{width:100%;border-collapse:separate;border-spacing:3px;font-size:13px}
+table.et-stack th,table.et-stack td{padding:8px 10px;border-radius:6px;background:var(--sheet);border:1px solid var(--rule);text-align:center}
+table.et-stack td:first-child{font:600 11px var(--f-mono);color:var(--ink-2);text-align:left;white-space:nowrap}
+table.et-stack td.u{background:color-mix(in srgb,var(--ch) 10%,var(--sheet))}table.et-stack td.t{background:color-mix(in srgb,var(--signal) 10%,var(--sheet))}
+table.et-stack td.l{background:color-mix(in srgb,var(--ink-2) 10%,var(--sheet))}table.et-stack td.m{background:color-mix(in srgb,var(--warn) 12%,var(--sheet))}
+table.et-stack .et-k:hover,table.et-stack .et-k.on{outline:2px solid var(--signal);outline-offset:-1px}
+.et-bytes{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.et-f{border:1px solid var(--rule-2);border-radius:6px;padding:6px 9px;cursor:pointer;background:var(--sheet);min-width:70px}
+.et-f span{display:block;font:600 10px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.et-f code{font-size:13.5px;background:none;padding:0}
+.et-f:hover,.et-f.on{border-color:var(--signal);box-shadow:0 0 0 1px var(--signal)}
+.f-svc,.f-mth{background:color-mix(in srgb,var(--ch) 14%,var(--sheet))}.f-len{background:color-mix(in srgb,var(--warn) 14%,var(--sheet))}
+.f-cli,.f-ses{background:color-mix(in srgb,#8b5cf6 14%,var(--sheet))}.f-pv,.f-ifv,.f-mt,.f-rc{background:color-mix(in srgb,var(--signal) 12%,var(--sheet))}.f-pl{background:color-mix(in srgb,#2f9e5b 14%,var(--sheet))}
+.et-life{stroke:var(--rule-2);stroke-dasharray:4 4}.et-life2{stroke:var(--ink-2);stroke-width:1.5}
+.et-msg{stroke:var(--ch);stroke-width:1.8}.et-mc{stroke-dasharray:6 3}
+.et-dot{fill:var(--signal)}.et-span{stroke:var(--ink-2);stroke-dasharray:2 3}
+.et-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.et-h4{margin:0 0 8px;font:600 13px var(--f-body);color:var(--ch-ink)}
+@media(max-width:760px){.et-cols{grid-template-columns:1fr}}
+.et-gate{fill:color-mix(in srgb,var(--ink-2) 10%,var(--sheet));stroke:var(--rule)}
+.et-open.g6{fill:var(--signal)}.et-open.g5{fill:var(--ch)}.et-open.g0{fill:color-mix(in srgb,var(--ink-2) 45%,var(--sheet))}
+.et-guard{fill:repeating-linear-gradient(45deg,red,red);fill:color-mix(in srgb,var(--warn) 30%,transparent);stroke:var(--warn);stroke-dasharray:3 2}
+.et-cyc{stroke:var(--ink);stroke-width:1.2}.et-ovr{fill:color-mix(in srgb,var(--bad) 40%,transparent);stroke:var(--bad)}
+.et-bw{display:grid;gap:8px;margin-bottom:10px}
+.et-bwr{display:flex;flex-wrap:wrap;align-items:end;gap:8px 10px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.et-bwr b{flex:1 0 100%;font-size:13.5px}.et-bwr label{display:flex;flex-direction:column;font-size:11.5px;color:var(--ink-2);gap:3px}.et-bwr input{width:84px}
+.et-bwv{margin-left:auto;font:600 12px var(--f-mono);color:var(--ch-ink)}
+.et-lim{stroke:var(--bad);stroke-width:2}.et-lim2{stroke:var(--warn);stroke-width:2;stroke-dasharray:4 3}
+.et-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.et-chip{font:600 12px var(--f-mono);padding:5px 10px;border-radius:999px;border:1px solid var(--rule-2);background:var(--sheet);color:var(--ink-2);cursor:pointer}
+.et-chip.on{background:var(--ch);border-color:var(--ch);color:#fff}
+.et-pb{fill:var(--warn)}.et-pf{fill:var(--ch)}.et-pt{fill:color-mix(in srgb,var(--ink-2) 22%,var(--sheet));stroke:var(--sheet)}
+.et-pf+text,.et-pb+text{fill:#fff}
+.et-src{font-size:13.5px;color:var(--ink-2)}
+
+.et-in input,.et-in select{width:100%}
+.et-in input,.et-in select,.et-bwr input{box-sizing:border-box;font:500 14px var(--f-mono);padding:7px 10px;border:1px solid var(--rule-2);border-radius:6px;background:var(--paper);color:var(--ink);min-width:0}
+.et-in input:focus,.et-in select:focus,.et-bwr input:focus{outline:2px solid var(--ch);outline-offset:0}
+</style>
+<div class="solo">
+<header class="solo-top"><a class="brand" href="./"><span class="by">Vaishak Rajeev's</span><span class="nm">Guide to <em>Automotive</em> Electronics</span></a><a class="solo-back" href="./#networks">← Back to Chapter 07 · Networks &amp; diagnostics</a></header>
+<main>
+<!-- ============ ETHERNET ============ -->
+<section class="view" id="ethernet">
+  <p class="eyebrow">Deep dive · companion to Chapter 07</p>
+  <h1>Automotive Ethernet</h1>
+  <p class="lede">CAN, LIN and FlexRay carry signals of a few bytes. Cameras, radar, lidar, displays, central computers and software updates need megabits to gigabits. Automotive Ethernet is ordinary IEEE 802.3 Ethernet with car-ready physical layers: a single twisted pair, full duplex, automotive EMC, plus switches, time synchronisation and Time-Sensitive Networking on top. This page covers the PHY family, the line coding, the protocol stack (SOME/IP, DoIP, AVTP, gPTP), TSN scheduling, 10BASE-T1S and PLCA, security, testing and where the standards are heading.</p>
+
+  <figure class="fig" id="fig-1">
+    <div class="fig-h"><span class="cap"><b>Fig. 1</b> · Data rates of in-vehicle networks (log scale)</span></div>
+    <div class="fig-b">
+      <div class="scroll"><div id="et-ladder"></div></div>
+      <div class="ei-info" id="et-ladder-i" aria-live="polite"></div>
+    </div>
+    <div class="fig-f">Click a bar for a short note. Each step of the Ethernet family is roughly a factor of ten. Classical CAN to 10GBASE-T1 is a factor of about 20 000.</div>
+  </figure>
+
+  <h2 id="why">Why Ethernet in the car</h2>
+  <p>Three things pushed Ethernet into vehicles. <b>Bandwidth</b>: a single 8-megapixel camera produces several gigabits per second raw, far beyond any fieldbus. <b>Software</b>: service-oriented software, over-the-air updates and central computers need IP, sockets, and the tools and know-how of the IT world. <b>Cost and weight of flashing</b>: reprogramming hundreds of megabytes over CAN at 500 kbit/s takes hours; over Ethernet it takes minutes.</p>
+  <p>Standard office Ethernet (100BASE-TX) needs two pairs, magnetics and a bulky connector, and it does not pass automotive EMC limits on unshielded cable. The breakthrough was <b>BroadR-Reach</b>: 100 Mbit/s full duplex over one unshielded twisted pair. The OPEN Alliance SIG (founded 2011) promoted it, and IEEE standardised it as <b>100BASE-T1</b> (802.3bw-2015). Gigabit, multi-gigabit, 10 Mbit/s multidrop and optical variants followed.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Then</th><th>Now (2026)</th></tr></thead>
+    <tbody>
+      <tr><td>Ethernet only at the OBD port for fast flashing (100BASE-TX, DoIP), first in premium cars around 2008</td><td>Ethernet backbone between domain or zone controllers and the central computer in most new architectures</td></tr>
+      <tr><td>100BASE-T1 for surround-view cameras and infotainment</td><td>1000BASE-T1 and 2.5–10GBASE-T1 backbones; 25GBASE-T1 (802.3cy-2023) and optical 802.3cz-2023 for the highest rates</td></tr>
+      <tr><td>Signals on CAN, Ethernet only for bulk data</td><td>Service-oriented communication (SOME/IP, DDS) between applications; CAN FD / LIN / 10BASE-T1S at the edge</td></tr>
+      <tr><td>AVB for audio/video streams</td><td>TSN toolbox with an automotive profile, IEEE 802.1DG-2025</td></tr>
+      <tr><td>Point-to-point links only</td><td>10BASE-T1S multidrop (802.3cg-2019) with PLCA; enhanced multidrop 802.3da-2026 approved; asymmetric camera links (P802.3dm) in ballot</td></tr>
+    </tbody></table></div>
+
+  <h2 id="phy">The PHY family</h2>
+  <p>The MAC, frame format and everything above layer 2 are the same as in any Ethernet. What differs is the <b>PHY</b>: how bits become a signal on the cable. All automotive copper PHYs use a single balanced pair (the "T1" in the names). Point-to-point PHYs transmit in both directions at once on that pair and separate the two with <b>echo cancellation</b>.</p>
+
+  <figure class="fig" id="fig-2">
+    <div class="fig-h"><span class="cap"><b>Fig. 2</b> · PHY explorer</span><select id="et-phy" aria-label="Choose a PHY"></select></div>
+    <div class="fig-b">
+      <div class="et-cards" id="et-phy-c"></div>
+      <p class="et-p" id="et-phy-d"></p>
+    </div>
+    <div class="fig-f">Reach values are the link segments the standards are designed for; real harnesses add inline connectors that eat into the budget. "Shielded" means shielded twisted pair (STP) or shielded parallel pair (SPP).</div>
+  </figure>
+
+  <div class="tbl"><table>
+    <thead><tr><th>PHY</th><th>Standard</th><th class="num">Rate</th><th>Modulation</th><th>Topology</th><th>Typical use</th></tr></thead>
+    <tbody id="et-phy-t"></tbody></table></div>
+
+  <h2 id="line-coding">Line coding: why PAM3 and PAM4</h2>
+  <p>The faster a signal toggles, the higher its frequency content, the more the cable attenuates it and the more it radiates. Multi-level <b>pulse-amplitude modulation</b> packs more bits into each symbol so the symbol rate, and therefore the bandwidth on the cable, stays low. PAM3 (three levels) carries log₂3 ≈ 1.58 bits per symbol; PAM4 carries 2. The price is a smaller vertical eye: each level step is a third (PAM4) or half (PAM3) of the NRZ swing, so the receiver needs more signal-to-noise ratio, equalisation and usually forward error correction.</p>
+
+  <figure class="fig" id="fig-3">
+    <div class="fig-h"><span class="cap"><b>Fig. 3</b> · Same bits, three line codes</span></div>
+    <div class="fig-b">
+      <div class="bt-grid et-in"><label>Data (hex)<input id="et-lc-x" value="B4 E1" spellcheck="false"></label><label>Bit rate<select id="et-lc-r"><option value="100">100 Mbit/s</option><option value="1000" selected>1 Gbit/s</option><option value="10000">10 Gbit/s</option></select></label></div>
+      <div class="scroll"><div id="et-lc"></div></div>
+      <div class="et-sum" id="et-lc-s"></div>
+    </div>
+    <div class="fig-f">The PAM3 mapping here packs 3 bits into 2 ternary symbols (8 of the 9 combinations), the idea behind 100BASE-T1's 3B/2T step; the standard's exact table and its scrambler are not shown. PAM4 uses Gray coding so that a one-level error flips only one bit. Real symbol rates are higher than the ideal values because of block coding and FEC overhead (100BASE-T1: 66.67 MBd, 1000BASE-T1: 750 MBd, 10GBASE-T1: 5.625 GBd).</div>
+  </figure>
+
+  <h2 id="physical">The single-pair physical layer</h2>
+  <figure class="fig" id="fig-4">
+    <div class="fig-h"><span class="cap"><b>Fig. 4</b> · Full duplex on one pair: what sits between the MAC and the cable</span></div>
+    <div class="fig-b">
+      <div class="scroll"><div id="et-pma"></div></div>
+      <div class="ei-info" id="et-pma-i" aria-live="polite"></div>
+    </div>
+    <div class="fig-f">Click any block. Both PHYs transmit at the same time on the same pair; each one subtracts a copy of its own transmit signal (the echo) from what it receives.</div>
+  </figure>
+  <ul>
+    <li><b>Master and slave.</b> One end of every point-to-point link is configured as master (it provides the clock), the other as slave. In cars this is fixed by configuration, not negotiated, so the link comes up in tens of milliseconds instead of seconds.</li>
+    <li><b>Cable and connectors.</b> 100 Ω differential. 100BASE-T1 and 1000BASE-T1 (type A) run on unshielded twisted pair up to 15 m; multi-gigabit links use shielded pairs and dedicated connectors such as H-MTD or MATEnet. OPEN Alliance channel and component specifications set limits for insertion loss, return loss, mode conversion and coupling attenuation.</li>
+    <li><b>EMC and ESD.</b> A common-mode choke and low-capacitance ESD protection sit between PHY and connector. The PHY must not be disturbed by bulk current injection and must not radiate above vehicle limits (CISPR 25 class levels).</li>
+    <li><b>Power over Data Lines (PoDL).</b> IEEE 802.3bu-2016 lets a link carry DC power on the same pair, so a camera can be fed with one cable. 802.3cg added PoDL classes for 10 Mbit/s.</li>
+    <li><b>Sleep and wake.</b> OPEN Alliance TC10 defines how links go to sleep and wake up again over the data line, needed for partial networking and to keep quiescent current low.</li>
+    <li><b>Diagnostics in the PHY.</b> Signal quality indicator (SQI), cable open/short detection by time-domain reflectometry, link-up time and error counters, read over MDIO.</li>
+  </ul>
+
+  <h2 id="frame">Frame, VLANs and priorities</h2>
+  <p>The frame is standard Ethernet II: preamble, SFD, destination and source MAC, an optional 802.1Q tag, EtherType, 46–1500 bytes of payload and a CRC-32 frame check sequence. Use the <a href="./#networks">frame anatomy explorer in Chapter 07</a> (choose Automotive Ethernet) to build a frame byte by byte. In vehicles almost all traffic is VLAN-tagged: the 12-bit VLAN ID separates domains (for example infotainment from chassis) and the 3-bit priority code point (PCP) selects one of eight traffic classes in every switch.</p>
+  <div class="tbl"><table>
+    <thead><tr><th class="num">PCP</th><th>Example use in a vehicle</th><th>Typical shaping</th></tr></thead>
+    <tbody>
+      <tr><td class="num">7</td><td>Network control, gPTP</td><td>Strict priority</td></tr>
+      <tr><td class="num">6</td><td>Safety-relevant control (braking, steering requests)</td><td>Time-aware gate (Qbv) or strict priority</td></tr>
+      <tr><td class="num">5</td><td>Sensor streams for ADAS (camera, radar)</td><td>Credit-based shaper (Qav) or scheduled</td></tr>
+      <tr><td class="num">4</td><td>Audio streams (AVTP class A)</td><td>Credit-based shaper</td></tr>
+      <tr><td class="num">3</td><td>Video streams (AVTP class B)</td><td>Credit-based shaper</td></tr>
+      <tr><td class="num">2</td><td>Body and comfort services (SOME/IP)</td><td>Strict priority</td></tr>
+      <tr><td class="num">1</td><td>Diagnostics, logging</td><td>Best effort</td></tr>
+      <tr><td class="num">0</td><td>Software download, bulk data</td><td>Best effort</td></tr>
+    </tbody></table></div>
+  <p class="muted">The mapping is an example; each OEM defines its own in the network design, and IEEE 802.1DG-2025 gives profile guidance.</p>
+
+  <h2 id="stack">The protocol stack</h2>
+  <figure class="fig" id="fig-5">
+    <div class="fig-h"><span class="cap"><b>Fig. 5</b> · Automotive Ethernet protocol stack</span></div>
+    <div class="fig-b scroll">
+      <table class="et-stack" id="et-stack">
+        <thead><tr><th>Layer</th><th data-k="c_ctl">Control &amp; services</th><th data-k="c_diag">Diagnostics</th><th data-k="c_av">Audio / video / sensor streams</th><th data-k="c_time">Time</th></tr></thead>
+        <tbody>
+          <tr><td>7 · Application</td><td class="u" data-k="someip">SOME/IP · DDS</td><td class="u" data-k="uds">UDS (ISO 14229)</td><td class="u" data-k="app_av">Codecs, raw sensor data</td><td class="m" rowspan="3" data-k="gptp">gPTP<br><small>IEEE 802.1AS</small></td></tr>
+          <tr><td>5–6</td><td class="u" data-k="sd">SOME/IP-SD · TLS / DTLS</td><td class="u" data-k="doip">DoIP (ISO 13400-2)</td><td class="t" rowspan="3" data-k="avtp">IEEE 1722 AVTP<br><small>directly on layer 2, EtherType 0x22F0</small></td></tr>
+          <tr><td>4 · Transport</td><td class="t" colspan="2" data-k="udptcp">UDP · TCP</td></tr>
+          <tr><td>3 · Network</td><td class="t" colspan="2" data-k="ip">IPv4 / IPv6 · ICMP · ARP / NDP · IPsec</td><td class="m" data-k="gptp2"><small>layer 2 frames, EtherType 0x88F7</small></td></tr>
+          <tr><td>2 · Data link</td><td class="l" colspan="4" data-k="mac">IEEE 802.3 MAC · 802.1Q VLAN · 802.1 TSN (Qav, Qbv, Qbu/802.3br, Qci, CB) · 802.1AE MACsec</td></tr>
+          <tr><td>1 · Physical</td><td class="l" colspan="4" data-k="phy">10BASE-T1S · 100BASE-T1 · 1000BASE-T1 · 2.5/5/10GBASE-T1 · 25GBASE-T1 · 802.3cz optical</td></tr>
+        </tbody>
+      </table>
+      <div class="ei-info" id="et-stack-i" aria-live="polite"></div>
+    </div>
+    <div class="fig-f">Click any cell. Streams and time synchronisation skip IP entirely and run directly on Ethernet frames, which keeps latency and jitter low.</div>
+  </figure>
+
+  <h2 id="someip">SOME/IP and service discovery</h2>
+  <p><b>SOME/IP</b> (Scalable service-Oriented MiddlewarE over IP, defined in AUTOSAR) is the main way ECUs offer functions to each other over Ethernet. A <b>service</b> bundles <b>methods</b> (request/response or fire-and-forget calls), <b>events</b> (notifications sent to subscribers) and <b>fields</b> (a value with getter, setter and change notification). Every message has a 16-byte header followed by the serialised payload, usually over UDP; large messages use SOME/IP-TP segmentation or TCP.</p>
+
+  <figure class="fig" id="fig-6">
+    <div class="fig-h"><span class="cap"><b>Fig. 6</b> · SOME/IP header builder</span></div>
+    <div class="fig-b">
+      <div class="bt-grid et-in">
+        <label>Service ID (hex)<input id="si-svc" value="1234" spellcheck="false"></label>
+        <label>Method / event ID (hex)<input id="si-mth" value="8001" spellcheck="false"></label>
+        <label>Client ID (hex)<input id="si-cli" value="0000" spellcheck="false"></label>
+        <label>Session ID (hex)<input id="si-ses" value="0001" spellcheck="false"></label>
+        <label>Interface version<input id="si-ifv" type="number" min="0" max="255" value="1"></label>
+        <label>Message type<select id="si-typ"><option value="0">0x00 REQUEST</option><option value="1">0x01 REQUEST_NO_RETURN</option><option value="2" selected>0x02 NOTIFICATION</option><option value="128">0x80 RESPONSE</option><option value="129">0x81 ERROR</option></select></label>
+        <label>Return code<select id="si-rc"></select></label>
+        <label>Payload (hex)<input id="si-pl" value="00 64 01" spellcheck="false"></label>
+      </div>
+      <div class="et-bytes" id="si-b"></div>
+      <div class="ei-info" id="si-i" aria-live="polite"></div>
+      <div class="et-sum" id="si-s"></div>
+    </div>
+    <div class="fig-f">Click any field. Length counts every byte after the Length field (8 header bytes + payload). Event IDs have the top bit set (0x8000–0xFFFE); method IDs have it clear. Protocol version is always 0x01.</div>
+  </figure>
+
+  <p>Before any of this works, clients must find the servers. <b>SOME/IP-SD</b> (service discovery) runs as SOME/IP messages with service ID 0xFFFF and method ID 0x8100, usually on UDP port 30490 to a multicast address. Servers send <b>OfferService</b> entries, clients send <b>FindService</b>, and clients that want events send <b>SubscribeEventgroup</b>, which the server acknowledges. Offers carry a time-to-live; a server that stops offering simply disappears from its clients when the TTL expires.</p>
+
+  <figure class="fig" id="fig-7">
+    <div class="fig-h"><span class="cap"><b>Fig. 7</b> · Service discovery and an event subscription</span></div>
+    <div class="fig-b">
+      <div class="ctrls"><button class="btn pri" id="sd-play">▶ Play</button><button class="btn" id="sd-step">Step</button><button class="btn" id="sd-rst">Reset</button></div>
+      <div class="scroll"><div id="et-sd"></div></div>
+      <div class="ei-info" id="et-sd-i" aria-live="polite"></div>
+    </div>
+    <div class="fig-f">Step through the exchange between a client (for example the instrument cluster) and a server (the vehicle-speed service on the chassis ECU). Multicast messages go to everyone listening on the SD port; unicast messages go to one IP address.</div>
+  </figure>
+
+  <p><b>DDS</b> (Data Distribution Service) is the data-centric alternative used in ROS 2 and some ADAS stacks: publishers and subscribers meet on named topics with quality-of-service settings, without a central broker. <b>DoIP</b> (ISO 13400) carries UDS diagnostics over TCP port 13400 and is covered on the <a href="diagnostics.html#diagnostics-diagnostics-over-ip-doip">diagnostics page</a>.</p>
+
+  <h2 id="time">Time synchronisation: gPTP</h2>
+  <p>Sensor fusion, audio and TSN schedules all need a common clock. <b>gPTP</b> (generalised Precision Time Protocol, IEEE 802.1AS, a profile of IEEE 1588) gives every node the time of a grandmaster with sub-microsecond accuracy. In cars the grandmaster and the timing tree are configured statically (no best-master election), so synchronisation is ready right after start-up.</p>
+  <p>Each link measures its own propagation delay with a <b>Pdelay</b> exchange, and the grandmaster's time travels down the tree in <b>Sync</b> and <b>Follow_Up</b> messages. Bridges add their residence time to a correction field, so the end node can compute the grandmaster time exactly.</p>
+
+  <figure class="fig" id="fig-8">
+    <div class="fig-h"><span class="cap"><b>Fig. 8</b> · Link delay and clock offset from four timestamps</span></div>
+    <div class="fig-b">
+      <div class="et-cols">
+        <div>
+          <h4 class="et-h4">Peer delay (Pdelay_Req / Resp)</h4>
+          <div class="bt-grid et-in">
+            <label><span>t1 req sent <i>ns</i></span><input type="number" id="gp-t1" value="10000"></label>
+            <label><span>t2 req received <i>ns</i></span><input type="number" id="gp-t2" value="5940"></label>
+            <label><span>t3 resp sent <i>ns</i></span><input type="number" id="gp-t3" value="25940"></label>
+            <label><span>t4 resp received <i>ns</i></span><input type="number" id="gp-t4" value="30240"></label>
+          </div>
+        </div>
+        <div>
+          <h4 class="et-h4">Sync / Follow_Up</h4>
+          <div class="bt-grid et-in">
+            <label><span>Origin time (master) <i>ns</i></span><input type="number" id="gp-o" value="100000"></label>
+            <label><span>Correction field <i>ns</i></span><input type="number" id="gp-c" value="0"></label>
+            <label><span>Sync received (local clock) <i>ns</i></span><input type="number" id="gp-r" value="104300"></label>
+          </div>
+        </div>
+      </div>
+      <div class="scroll"><div id="et-gp"></div></div>
+      <div class="et-sum" id="et-gp-s"></div>
+    </div>
+    <div class="fig-f">t1 and t4 come from the initiator's clock, t2 and t3 from the responder's, so their offset cancels: link delay = ((t4 − t1) − (t3 − t2)) / 2. Real gPTP also corrects for the rate ratio between the two clocks, ignored here. Default example: 120 ns link delay and a local clock 4180 ns ahead of the grandmaster.</div>
+  </figure>
+
+  <h2 id="tsn">Time-Sensitive Networking</h2>
+  <p>Plain Ethernet switches forward frames in priority order but give no latency guarantee: a high-priority frame can wait behind a 1522-byte frame that has just started. <b>TSN</b> is a set of IEEE 802.1 tools that bound latency and add redundancy. IEEE 802.1DG-2025 selects the ones that fit in-vehicle networks.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Tool</th><th>Standard</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Time sync</td><td>802.1AS</td><td>Common clock for all bridges and end stations (Fig. 8).</td></tr>
+      <tr><td>Credit-based shaper</td><td>802.1Qav</td><td>Limits each stream class to its reserved bandwidth and spreads its frames out, so bursts cannot starve others. The AVB workhorse.</td></tr>
+      <tr><td>Time-aware shaper</td><td>802.1Qbv</td><td>Opens and closes the gate of each queue on a repeating schedule; scheduled traffic gets a protected window (Fig. 9).</td></tr>
+      <tr><td>Frame preemption</td><td>802.1Qbu + 802.3br</td><td>Lets an express frame interrupt a long best-effort frame, which resumes afterwards. Cuts blocking from about 1500 bytes to about 120.</td></tr>
+      <tr><td>Per-stream filtering and policing</td><td>802.1Qci</td><td>Drops or limits a stream that sends too much (a babbling node), so it cannot disturb others.</td></tr>
+      <tr><td>Frame replication and elimination</td><td>802.1CB</td><td>Sends each frame over two disjoint paths and discards the duplicate at the receiver; one link can fail without losing data.</td></tr>
+      <tr><td>Stream configuration</td><td>802.1Qcc</td><td>How streams, bandwidth reservations and schedules are configured; in cars usually offline, at design time.</td></tr>
+    </tbody></table></div>
+
+  <figure class="fig" id="fig-9">
+    <div class="fig-h"><span class="cap"><b>Fig. 9</b> · Time-aware shaper (802.1Qbv) gate schedule</span></div>
+    <div class="fig-b">
+      <div class="bt-grid et-in">
+        <label>Link rate<select id="tas-r"><option value="100">100 Mbit/s</option><option value="1000" selected>1 Gbit/s</option></select></label>
+        <label><span>Cycle time <i>µs</i></span><input type="number" id="tas-c" value="500" min="50" step="10"></label>
+        <label><span>Control window (PCP 6) <i>µs</i></span><input type="number" id="tas-w" value="60" min="1"></label>
+        <label><span>Stream window (PCP 5) <i>µs</i></span><input type="number" id="tas-s" value="200" min="0"></label>
+        <label>Protect windows by<select id="tas-g"><option value="guard" selected>Guard band</option><option value="pre">Frame preemption</option><option value="none">Nothing</option></select></label>
+      </div>
+      <div class="scroll"><div id="et-tas"></div></div>
+      <div class="et-sum" id="et-tas-s"></div>
+    </div>
+    <div class="fig-f">The schedule repeats every cycle in every switch, all synchronised by gPTP. A guard band closes the best-effort gate early, so a maximum-size frame (1542 bytes on the wire, including preamble and inter-frame gap) can never overrun the protected window. Preemption shrinks that guard band to the largest non-preemptable fragment (about 123 bytes).</div>
+  </figure>
+
+  <h2 id="architecture">Switches, zones and bandwidth</h2>
+  <p>Every Ethernet link is point-to-point, so networks are built from switches. Automotive switches are often integrated into the zone controllers or the central computer's SoC, with 5–20 ports, hardware TSN, VLAN filtering, per-port policing and sometimes a firewall or intrusion detection. In a <b>zonal architecture</b> each zone controller connects the sensors and actuators in one area of the car and uplinks over 1–10 Gbit/s to the central computer, often in a ring or mesh for redundancy (see the topology view in the <a href="./#networks">Chapter 07 explorer</a>).</p>
+
+  <figure class="fig" id="fig-10">
+    <div class="fig-h"><span class="cap"><b>Fig. 10</b> · Link budget for a zone uplink</span></div>
+    <div class="fig-b">
+      <div class="et-bw" id="bw-rows"></div>
+      <div class="bt-grid et-in"><label>Uplink<select id="bw-link"><option value="1000">1000BASE-T1</option><option value="2500">2.5GBASE-T1</option><option value="5000">5GBASE-T1</option><option value="10000" selected>10GBASE-T1</option><option value="25000">25GBASE-T1</option></select></label><label><span>Max. planned load <i>%</i></span><input type="number" id="bw-max" value="70" min="10" max="100"></label></div>
+      <div id="bw-bar"></div>
+      <div class="et-sum" id="bw-s"></div>
+    </div>
+    <div class="fig-f">Camera rate = width × height × bits per pixel × frames per second ÷ compression. A raw stream has compression 1. Ethernet overhead (headers, preamble, inter-frame gap, about 3 % for large frames) is added. Typical plans keep links below about 60–70 % so that bursts, retransmissions and future features fit.</div>
+  </figure>
+
+  <h2 id="t1s">10BASE-T1S and PLCA: Ethernet to the edge</h2>
+  <p>A gigabit PHY per sensor is too expensive for a door switch or a light. <b>10BASE-T1S</b> (IEEE 802.3cg-2019) puts many nodes on one shared, terminated pair, like CAN, at 10 Mbit/s with differential Manchester coding. Plain shared Ethernet would resolve collisions with random back-off (CSMA/CD), which gives no latency bound. <b>PLCA</b> (physical layer collision avoidance) replaces that: node 0 (the coordinator) sends a <b>beacon</b>, then each node ID in turn gets a <b>transmit opportunity</b>. A node with nothing to send lets its opportunity expire after a short timeout; a node with a frame sends it. Nobody ever collides and the worst-case wait is bounded.</p>
+  <p>IEEE 802.3da-2026 (10BASE-T1M) extends the multidrop idea with longer, more flexible mixing segments and power distribution over the same pair. Combined with an Ethernet-to-the-edge approach, a zone controller can talk to its sensors and actuators natively in Ethernet frames, without a CAN or LIN gateway in between.</p>
+
+  <figure class="fig" id="fig-11">
+    <div class="fig-h"><span class="cap"><b>Fig. 11</b> · PLCA cycle on a 10BASE-T1S segment</span></div>
+    <div class="fig-b">
+      <div class="bt-grid et-in">
+        <label>Nodes on the segment<input type="number" id="pl-n" value="6" min="2" max="16"></label>
+        <label>Frame size (bytes, MAC)<input type="number" id="pl-f" value="128" min="64" max="1522"></label>
+        <label><span>TO timer <i>bit times</i></span><input type="number" id="pl-to" value="32" min="16" max="255"></label>
+      </div>
+      <div class="et-chips" id="pl-sel"></div>
+      <div class="scroll"><div id="et-pl"></div></div>
+      <div class="et-sum" id="et-pl-s"></div>
+    </div>
+    <div class="fig-f">Toggle which nodes have a frame waiting. At 10 Mbit/s one bit time is 100 ns. The beacon is shown as 20 bit times; the default transmit-opportunity timer is 32 bit times. A frame costs its MAC bytes plus 8 bytes of preamble/SFD plus a 12-byte inter-frame gap. Worst case: every other node sends a frame just before yours.</div>
+  </figure>
+
+  <h2 id="security">Security</h2>
+  <p>Ethernet brings IP, and with it the attack techniques of the IT world. Automotive networks defend in layers; see also <a href="./#security">Chapter 10</a>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Mechanism</th><th>Layer</th><th>Protects</th><th>Strengths</th><th>Limits</th></tr></thead>
+    <tbody>
+      <tr><td><b>MACsec</b> (IEEE 802.1AE, keys via 802.1X MKA)</td><td>2, per link</td><td>Every frame on a link, including non-IP traffic</td><td>Line-rate encryption and integrity in PHY or switch hardware; no software load</td><td>Hop by hop: each switch decrypts and re-encrypts</td></tr>
+      <tr><td><b>IPsec</b></td><td>3</td><td>IP packets end to end</td><td>Independent of the switches in between</td><td>CPU or crypto-engine load; only IP traffic</td></tr>
+      <tr><td><b>TLS / DTLS</b></td><td>4–7</td><td>One connection (TCP / UDP)</td><td>Standard libraries, certificates, fine-grained per service</td><td>Handshake latency and memory; not for small control ECUs</td></tr>
+      <tr><td><b>SecOC</b> (AUTOSAR)</td><td>PDU / signal</td><td>Authenticity and freshness of individual messages</td><td>Bus-independent: same scheme on CAN, FlexRay and Ethernet</td><td>No confidentiality; freshness management needed</td></tr>
+      <tr><td><b>VLANs, ACLs, firewall, IDS</b></td><td>2–7</td><td>The network as a whole</td><td>Segregation of domains; switches police rates and drop unexpected traffic; IDS reports anomalies (UN R155 monitoring)</td><td>Detection and containment, not cryptographic protection</td></tr>
+    </tbody></table></div>
+
+  <h2 id="testing">Testing and validation</h2>
+  <ul>
+    <li><b>PHY and channel.</b> Transmitter tests (droop, jitter, power spectral density), return loss at the MDI, and channel tests of cables and connectors against OPEN Alliance limits (TC9 covers channels and components).</li>
+    <li><b>EMC.</b> Emission and immunity of the whole link, with OPEN Alliance EMC test specifications for each PHY generation and CISPR 25 / ISO 11452 at vehicle level.</li>
+    <li><b>Protocol conformance.</b> OPEN Alliance TC8 test specification for ECUs: layer 2 (VLAN, address learning), ARP, ICMP, IPv4/IPv6, UDP, TCP, DHCP and SOME/IP behaviour, run with tools such as Vector CANoe or dedicated testers.</li>
+    <li><b>Sleep / wake.</b> TC10 wake-up and sleep sequences, link-up time budgets after wake.</li>
+    <li><b>Timing.</b> gPTP accuracy, TSN schedules and end-to-end latency measured with time-synchronised taps; switch configuration checked against the network design.</li>
+    <li><b>Security.</b> Fuzzing of SOME/IP, DoIP and TCP/IP stacks, port scans, MACsec key exchange tests and penetration tests (ISO/SAE 21434).</li>
+  </ul>
+
+  <h2 id="future">Where it is heading</h2>
+  <ul>
+    <li><b>Higher rates.</b> 25GBASE-T1 on copper and 802.3cz optical links (2.5–50 Gbit/s on glass fibre) serve central computers and high-resolution sensors.</li>
+    <li><b>Asymmetric links.</b> Cameras and displays send far more in one direction than the other. IEEE P802.3dm defines asymmetric electrical automotive Ethernet (multi-gigabit one way, a slow return channel); its draft passed IEEE 802.3 working-group recirculation ballot in August 2026. It competes with SerDes links such as MIPI A-PHY and ASA Motion Link.</li>
+    <li><b>Ethernet to the edge.</b> 10BASE-T1S/T1M lets zone controllers reach sensors and actuators natively, shrinking the number of protocols and gateways. CAN XL competes for the same role.</li>
+    <li><b>Software-defined vehicles.</b> Services, containers and over-the-air updates run on IP between a few central computers; TSN and 802.1CB carry safety traffic; MACsec becomes standard on backbone links.</li>
+  </ul>
+
+  <h2 id="sources">Sources</h2>
+  <ul class="et-src">
+    <li>IEEE Std 802.3-2022 and amendments 802.3bw (100BASE-T1), 802.3bp (1000BASE-T1), 802.3bu (PoDL), 802.3cg (10BASE-T1S), 802.3ch (MultiGBASE-T1), 802.3cy (25GBASE-T1), 802.3cz (optical), 802.3da (10BASE-T1M); IEEE P802.3dm task force pages.</li>
+    <li>IEEE 802.1AS, 802.1Q (Qav, Qbv, Qbu, Qci, Qcc), 802.1CB, 802.1AE; IEEE Std 802.1DG-2025 TSN Profile for Automotive In-Vehicle Ethernet Communications.</li>
+    <li>AUTOSAR SOME/IP Protocol Specification and SOME/IP Service Discovery Protocol Specification; IEEE 1722 AVTP; ISO 13400 DoIP.</li>
+    <li>OPEN Alliance SIG technical committee specifications (TC8 ECU tests, TC9 channel and components, TC10 sleep/wake-up).</li>
+    <li>K. Matheus, T. Königseder, <i>Automotive Ethernet</i>, Cambridge University Press (3rd ed.).</li>
+  </ul>
+</section>
+
+
+<footer class="solo-foot">Part of <a href="./">Vaishak Rajeev's Guide to Automotive Electronics</a>. The frame anatomy and topology explorer for Ethernet and the other in-vehicle networks is in <a href="./#networks">Chapter 07</a>; diagnostics over IP is on the <a href="diagnostics.html">diagnostics page</a>.</footer>
+</main>
+</div>
+<dialog class="fx-dlg" id="fx-dlg" aria-label="Enlarged figure"><button class="fx-x" type="button" aria-label="Close enlarged figure">×</button><span class="fx-hint">Esc or click outside to close</span></dialog>
+<script>
+/* Quick jump, part 1: give every chapter heading and figure a stable id so it can be linked to and searched.
+   Runs before the router so that deep links such as #networks-can-arbitration open on first load. */
+(()=>{
+const used=new Set([...document.querySelectorAll('[id]')].map(e=>e.id));
+const slug=t=>t.toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48).replace(/-+$/,'');
+const uniq=b=>{let s=b,n=2;while(used.has(s))s=b+'-'+n++;used.add(s);return s};
+document.querySelectorAll('section.view').forEach(v=>{
+  v.querySelectorAll('h2,h3').forEach(h=>{if(!h.id&&!h.closest('.calc,.idx'))h.id=uniq(v.id+'-'+slug(h.textContent))});
+  v.querySelectorAll('figure').forEach(f=>{if(f.id)return;const b=f.querySelector('.cap b');const m=b&&b.textContent.match(/Fig\.\s*([\d.]+)/);if(m)f.id=uniq('fig-'+m[1].replace(/\./g,'-'))});
+});
+})();
+</script>
+<script>
+/* Every figure: an enlarge button; static diagrams and photos also open on click.
+   The live figure is moved into the dialog, so simulators keep working while enlarged. */
+(()=>{
+const dlg=document.getElementById('fx-dlg');if(!dlg||!dlg.showModal)return;
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+const figs=[...document.querySelectorAll('figure.fig, figure.photo')];
+let cur=null,ph=null,srcOld=null;
+const isInteractive=f=>{const b=f.querySelector('.fig-b')||f;if(b.querySelector('button,input,select,textarea,a[href],[tabindex],[role="button"]'))return true;
+  for(const el of b.querySelectorAll('svg *,div,span')){if(getComputedStyle(el).cursor==='pointer')return true}return false};
+const label=f=>{const c=f.querySelector('.cap b, figcaption b');return c?c.textContent.trim():'figure'};
+function open(f){if(cur)close();cur=f;
+  ph=document.createElement('div');ph.className='fx-ph';ph.style.height=f.offsetHeight+'px';ph.textContent=label(f)+' is open in the enlarged view';f.before(ph);
+  (f.closest('section.view')||document.body).appendChild(dlg);dlg.insertBefore(f,dlg.querySelector('.fx-hint'));f.classList.add('fx-open');
+  const img=f.querySelector('img');if(img&&/[?&]width=\d+/.test(img.src)){srcOld=img.src;img.src=img.src.replace(/([?&]width=)\d+/,'$11600')}
+  dlg.showModal();dlg.scrollTop=0;dlg.querySelector('.fx-x').focus({preventScroll:true});window.dispatchEvent(new Event('resize'))}
+function close(){if(!cur)return;const f=cur;cur=null;f.classList.remove('fx-open');
+  const img=f.querySelector('img');if(img&&srcOld){img.src=srcOld;srcOld=null}
+  ph.replaceWith(f);ph=null;if(dlg.open)dlg.close();window.dispatchEvent(new Event('resize'));
+  const b=f.querySelector('.fx-btn');if(b)b.focus({preventScroll:true})}
+dlg.addEventListener('close',()=>{if(cur)close()});
+dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
+dlg.querySelector('.fx-x').addEventListener('click',close);
+figs.forEach(f=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='fx-btn';btn.innerHTML=ICON;
+  btn.setAttribute('aria-label','Enlarge '+label(f));btn.title='Enlarge';
+  btn.addEventListener('click',e=>{e.stopPropagation();open(f)});
+  const h=f.querySelector(':scope > .fig-h');if(h)h.appendChild(btn);else f.prepend(btn);
+  let known=null;
+  const check=()=>{if(known===null){known=!isInteractive(f);f.classList.toggle('fx-static',known)}return known};
+  f.addEventListener('pointerenter',check,{once:true});
+  f.addEventListener('click',e=>{if(cur===f)return;if(e.target.closest('a,button,input,select,textarea,label'))return;
+    if(f.classList.contains('photo')?e.target.tagName==='IMG':(check()&&e.target.closest('.fig-b')))open(f)});
+});
+})();
+</script>
+<script>
+(()=>{const sec=document.getElementById('ethernet'),lede=sec&&sec.querySelector('.lede');if(!lede)return;
+const hs=[...sec.querySelectorAll('h2')].filter(h=>h.id&&!h.closest('.revise'));
+const d=document.createElement('details');d.className='solo-toc';
+d.innerHTML='<summary>On this page ('+hs.length+' sections)</summary><ol>'+hs.map(h=>`<li><a href="#${h.id}">${h.textContent}</a></li>`).join('')+'</ol>';
+lede.after(d);
+if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)setTimeout(()=>t.scrollIntoView(),50)}})();
+</script>
+<script>
+/* ================= Automotive Ethernet deep dive ================= */
+(()=>{
+const $=q=>document.querySelector(q),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const NS='http://www.w3.org/2000/svg';
+const svg=(w,h,inner,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label||'')}" class="et-svg" style="min-width:${Math.min(w,640)}px">${inner}</svg>`;
+const T=(x,y,s,c='et-t',a='start')=>`<text class="${c}" x="${x}" y="${y}" style="text-anchor:${a}">${esc(s)}</text>`;
+const info=(id,t,b)=>{const el=$(id);el.innerHTML=t?`<h4>${t}</h4><p>${b}</p>`:''};
+const hex=s=>(String(s).match(/[0-9a-f]{2}/gi)||[]).map(h=>parseInt(h,16));
+const h2=n=>n.toString(16).toUpperCase().padStart(2,'0');
+const fmtR=b=>b>=1e9?(b/1e9)+' Gbit/s':b>=1e6?(b/1e6)+' Mbit/s':(b/1e3)+' kbit/s';
+const sel=(host,el)=>{host.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));el&&el.classList.add('on')};
+
+/* ---------- Fig 1: ladder ---------- */
+const LAD=[['LIN',20e3,'f','Single wire, 19.2–20 kbit/s. Switches, motors, sensors in one area.'],
+['CAN',1e6,'f','Classical CAN, up to 1 Mbit/s (500 kbit/s typical). 8-byte payload.'],
+['FlexRay',10e6,'f','10 Mbit/s per channel, time-triggered, two channels.'],
+['CAN FD',8e6,'f','Data phase up to 8 Mbit/s on paper; 2–5 Mbit/s in series vehicles. 64-byte payload.'],
+['CAN XL',20e6,'f','Data phase up to 20 Mbit/s with SIC XL transceivers; up to 2048-byte payload.'],
+['10BASE-T1S',10e6,'e','10 Mbit/s shared multidrop Ethernet with PLCA. Ethernet for the edge.'],
+['MOST150',150e6,'f','Optical ring for infotainment, now replaced by Ethernet in new designs.'],
+['100BASE-T1',100e6,'e','The first automotive Ethernet PHY (802.3bw-2015). Single unshielded pair.'],
+['1000BASE-T1',1e9,'e','Gigabit on one pair (802.3bp-2016). Backbones and ADAS sensors.'],
+['10GBASE-T1',10e9,'e','Top of the MultiGBASE-T1 family (802.3ch-2020, also 2.5 and 5 Gbit/s). Zone uplinks.'],
+['25GBASE-T1',25e9,'e','802.3cy-2023, shielded pair. Links to central computers.'],
+['50GBASE-AU',50e9,'e','802.3cz-2023 optical, glass fibre: 2.5 to 50 Gbit/s, immune to EMC.']];
+(()=>{const host=$('#et-ladder');if(!host)return;const x0=110,W=545,lo=4,hi=11,X=v=>x0+(Math.log10(v)-lo)/(hi-lo)*W;let s='';
+ for(let e=lo;e<=hi;e++){const x=X(10**e);s+=`<line class="et-grid" x1="${x}" x2="${x}" y1="14" y2="${22+LAD.length*24}"/>`+T(x,12,['10k','100k','1M','10M','100M','1G','10G','100G'][e-4],'et-a','middle')}
+ LAD.forEach(([n,v,c],i)=>{const y=20+i*24;s+=`<g class="et-hit" data-i="${i}" tabindex="0" role="button">${T(x0-8,y+14,n,'et-t','end')}<rect class="et-bar ${c==='e'?'eth':''}" x="${x0}" y="${y+3}" width="${X(v)-x0}" height="16" rx="3"/>${T(X(v)+5,y+15,fmtR(v),'et-a')}</g>`});
+ host.innerHTML=svg(720,30+LAD.length*24,s,'Data rates of in-vehicle networks');
+ const pick=g=>{if(!g)return;sel(host,g);const [n,v,,d]=LAD[+g.dataset.i];info('#et-ladder-i',n+' · '+fmtR(v),d)};
+ host.addEventListener('click',e=>pick(e.target.closest('.et-hit')));host.addEventListener('keydown',e=>{if(e.key==='Enter')pick(e.target.closest('.et-hit'))})})();
+
+/* ---------- Fig 2: PHY explorer ---------- */
+const PHY=[
+{n:'10BASE-T1S',std:'IEEE 802.3cg-2019',rate:'10 Mbit/s',mod:'4B/5B + differential Manchester (DME), 12.5 MBd',dup:'Half duplex on a shared segment (point-to-point full duplex also defined)',reach:'≥ 25 m and ≥ 8 nodes multidrop; 15 m point-to-point',cable:'Unshielded twisted pair, terminated at both ends',topo:'Multidrop bus',use:'Edge sensors and actuators, lighting, audio, door and seat modules',d:'Ethernet\'s answer to CAN: many nodes on one pair. PLCA gives each node a transmit opportunity in turn, so there are no collisions and latency is bounded (Fig. 11).'},
+{n:'10BASE-T1M',std:'IEEE 802.3da-2026',rate:'10 Mbit/s',mod:'As 10BASE-T1S',dup:'Half duplex, shared',reach:'Longer and more flexible mixing segments than 10BASE-T1S',cable:'Unshielded twisted pair',topo:'Multidrop bus with power distribution over the pair',use:'Larger edge segments powered over the data line',d:'Enhancement of the multidrop idea, approved in February 2026. Interoperable with 10BASE-T1S PHYs in multidrop mode.'},
+{n:'100BASE-T1',std:'IEEE 802.3bw-2015 (ex BroadR-Reach)',rate:'100 Mbit/s',mod:'4B/3B, 3B/2T, PAM3 at 66.67 MBd',dup:'Full duplex with echo cancellation',reach:'15 m',cable:'Unshielded twisted pair',topo:'Point to point',use:'ECUs, compressed cameras, infotainment, diagnostics backbones',d:'The PHY that started automotive Ethernet. Master/slave set by configuration, link-up in tens of milliseconds.'},
+{n:'1000BASE-T1',std:'IEEE 802.3bp-2016',rate:'1 Gbit/s',mod:'80B/81B + Reed-Solomon FEC, PAM3 at 750 MBd',dup:'Full duplex with echo cancellation',reach:'15 m (type A, UTP) or 40 m (type B, STP)',cable:'UTP or shielded pair',topo:'Point to point',use:'Domain and zone backbones, ADAS sensors, displays',d:'Workhorse of current architectures. Strong FEC because the symbol rate is high relative to the cable bandwidth.'},
+{n:'2.5/5/10GBASE-T1',std:'IEEE 802.3ch-2020',rate:'2.5, 5 or 10 Gbit/s',mod:'PAM4 with RS-FEC; 1.40625 / 2.8125 / 5.625 GBd',dup:'Full duplex with echo cancellation',reach:'15 m',cable:'Shielded pair (STP or SPP)',topo:'Point to point',use:'Zone uplinks, central computer, high-resolution cameras and lidar',d:'MultiGBASE-T1 family. Shielding is needed to meet EMC limits at these rates.'},
+{n:'25GBASE-T1',std:'IEEE 802.3cy-2023',rate:'25 Gbit/s',mod:'PAM4 with RS-FEC',dup:'Full duplex',reach:'About 11 m',cable:'Shielded pair',topo:'Point to point',use:'Links between central computers, very high-rate sensors',d:'Highest single-pair copper rate so far.'},
+{n:'802.3cz optical',std:'IEEE 802.3cz-2023 (2.5–50GBASE-AU)',rate:'2.5 to 50 Gbit/s',mod:'Optical, multimode glass fibre',dup:'Full duplex (one fibre per direction)',reach:'Up to 40 m with inline connectors',cable:'Glass optical fibre',topo:'Point to point',use:'Long or EMC-critical backbones, galvanic isolation',d:'Optical links neither radiate nor pick up electromagnetic noise and are galvanically isolated.'},
+{n:'Asymmetric (P802.3dm)',std:'IEEE P802.3dm draft (2026)',rate:'Multi-gigabit one way, much slower return',mod:'Defined in the draft',dup:'Asymmetric full duplex',reach:'Automotive camera / display links',cable:'Coax or shielded pair',topo:'Point to point',use:'Cameras and displays',d:'Draft amendment: its 1st IEEE 802.3 working-group recirculation ballot closed successfully in August 2026; details may still change.'},
+{n:'100BASE-TX (OBD)',std:'IEEE 802.3u, ISO 13400-3',rate:'100 Mbit/s',mod:'4B/5B, MLT-3 at 125 MBd',dup:'Full duplex on two pairs',reach:'Workshop cable',cable:'Two pairs in the OBD cable',topo:'Point to point',use:'DoIP tester access at the OBD connector',d:'Office-style Ethernet kept at the diagnostic connector so ordinary laptops and testers can connect.'}];
+(()=>{const s=$('#et-phy');if(!s)return;s.innerHTML=PHY.map((p,i)=>`<option value="${i}" ${i===3?'selected':''}>${p.n}</option>`).join('');
+ const keys=[['Standard','std'],['Data rate','rate'],['Modulation','mod'],['Duplex','dup'],['Reach','reach'],['Cable','cable'],['Topology','topo'],['Typical use','use']];
+ const draw=()=>{const p=PHY[s.value];$('#et-phy-c').innerHTML=keys.map(([l,k])=>`<div><b>${l}</b><span>${esc(p[k])}</span></div>`).join('');$('#et-phy-d').textContent=p.d};
+ s.addEventListener('change',draw);draw();
+ $('#et-phy-t').innerHTML=PHY.map(p=>`<tr><td><b>${p.n}</b></td><td>${p.std}</td><td class="num">${p.rate}</td><td>${p.mod.split(',')[0].split(';')[0]}</td><td>${p.topo}</td><td>${p.use}</td></tr>`).join('')})();
+
+/* ---------- Fig 3: line codes ---------- */
+(()=>{const xi=$('#et-lc-x');if(!xi)return;
+ const M3={0:[-1,-1],1:[-1,0],2:[-1,1],3:[0,-1],4:[0,1],5:[1,-1],6:[1,0],7:[1,1]},G4={0:-3,1:-1,3:1,2:3};
+ const draw=()=>{const by=hex(xi.value).slice(0,4);const bits=[];by.forEach(b=>{for(let i=7;i>=0;i--)bits.push(b>>i&1)});if(!bits.length){$('#et-lc').innerHTML='';$('#et-lc-s').textContent='Enter some hex bytes.';return}
+  const nrz=bits.map(b=>b?1:-1),p3=[],p4=[];for(let i=0;i<bits.length;i+=3){const v=(bits[i]<<2)|((bits[i+1]||0)<<1)|(bits[i+2]||0);p3.push(...M3[v])}
+  for(let i=0;i<bits.length;i+=2){p4.push(G4[(bits[i]<<1)|(bits[i+1]||0)]/3)}
+  const x0=130,W=570,rows=[['NRZ','1 bit/symbol',nrz,1],['PAM3','1.5 bits/symbol',p3,1.5],['PAM4','2 bits/symbol',p4,2]];const tb=W/bits.length;let s='';
+  for(let i=0;i<=bits.length;i++){const x=x0+i*tb;s+=`<line class="et-grid${i%8?'':' et-gb'}" x1="${x}" x2="${x}" y1="18" y2="${30+rows.length*84}"/>`}
+  bits.forEach((b,i)=>s+=T(x0+(i+.5)*tb,14,b,'et-a','middle'));
+  rows.forEach(([n,d,sy,bps],r)=>{const yc=70+r*84,A=26,ts=tb*bps;let p='';
+   [-1,-1/3,0,1/3,1].forEach(l=>{if(n==='NRZ'&&Math.abs(l)!==1)return;if(n==='PAM3'&&Math.abs(l)===1/3)return;if(n==='PAM4'&&l===0)return;s+=`<line class="et-lvl" x1="${x0}" x2="${x0+W}" y1="${yc-l*A}" y2="${yc-l*A}"/>`});
+   sy.forEach((v,i)=>{const xa=x0+i*ts;if(xa>=x0+W-0.5)return;const xb=Math.min(x0+W,xa+ts),y=yc-v*A;p+=(i?`L${xa} ${y}`:`M${xa} ${y}`)+`L${xb} ${y}`});
+   s+=`<path class="et-wave w${r}" d="${p}"/>`+T(8,yc-4,n,'et-t')+T(8,yc+12,d,'et-a')+T(x0+W,yc+A+16,sy.length+' symbols','et-a','end')});
+  $('#et-lc').innerHTML=svg(720,30+rows.length*84,s,'NRZ, PAM3 and PAM4 waveforms');
+  const R=+$('#et-lc-r').value*1e6,f=v=>v>=1e9?(v/1e9).toFixed(2)+' GBd':(v/1e6).toFixed(1)+' MBd';
+  $('#et-lc-s').innerHTML=`<span class="chip">${bits.length} bits</span> Ideal symbol rate at ${fmtR(R)}: <span class="chip">NRZ ${f(R)}</span> <span class="chip">PAM3 ${f(R/1.5)}</span> <span class="chip">PAM4 ${f(R/2)}</span> The fundamental frequency on the cable is about half the symbol rate.`};
+ xi.addEventListener('input',draw);$('#et-lc-r').addEventListener('change',draw);draw()})();
+
+/* generic: clickable blocks with data-k inside a host, info from a map */
+const wire=(host,panel,MAP)=>{host.addEventListener('click',e=>{const el=e.target.closest('[data-k]');if(!el||!MAP[el.dataset.k])return;sel(host,el);const [t,b]=MAP[el.dataset.k];info(panel,t,b)});
+ host.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const el=e.target.closest('[data-k]');if(el){e.preventDefault();el.click()}});
+ host.querySelectorAll('[data-k]').forEach(el=>{if(MAP[el.dataset.k]){el.setAttribute('tabindex','0');el.setAttribute('role','button');el.classList.add('et-k')}})};
+
+/* ---------- Fig 4: PMA ---------- */
+(()=>{const host=$('#et-pma');if(!host)return;
+ const B=(k,x,y,w,h,l,c='et-blk')=>`<g data-k="${k}"><rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>${l.split('\n').map((t,i,a)=>T(x+w/2,y+h/2+4+(i-(a.length-1)/2)*13,t,'et-t','middle')).join('')}</g>`;
+ const A=(d)=>`<path class="et-ar" d="${d}" marker-end="url(#et-ah)"/>`;
+ let s=`<defs><marker id="et-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="et-ahp"/></marker></defs>`;
+ s+=B('mac',10,90,70,60,'MAC\n(xMII)')+B('pcs',100,30,100,44,'PCS encode\n+ scramble')+B('dac',220,30,100,44,'TX: PAM\nsymbols, DAC')+B('pcsr',100,170,100,44,'PCS decode\n+ FEC')+B('eq',220,170,100,44,'Equaliser\n(FFE / DFE)')+B('ec',340,100,110,44,'Echo\ncanceller','et-blk et-acc')+B('adc',470,170,90,44,'ADC')+B('hyb',470,30,90,44,'Hybrid')+B('mdi',580,90,90,60,'MDI: CMC,\nESD, connector')+B('cable',690,100,26,40,'','et-blk et-cab');
+ s+=A('M80 105 H95 V52 H100')+A('M200 52 H220')+A('M320 52 H470')+A('M560 52 H600 V90')+A('M600 150 V192 H560')+A('M470 192 H455')+A('M395 192 H320')+A('M220 192 H200')+A('M100 192 H90 V140 H80')+A('M395 74 V100')+A('M395 144 V180')+`<line class="et-w" x1="670" y1="120" x2="690" y2="120"/>`;
+ s+=`<circle class="et-sub" cx="395" cy="192" r="11"/>`+T(395,196,'−','et-t','middle')+T(703,92,'pair','et-a','middle')+T(460,240,'Same pair carries both directions at once','et-a','middle');
+ host.innerHTML=svg(720,250,s,'PHY block diagram with echo cancellation');
+ wire(host,'#et-pma-i',{mac:['MAC and xMII','The Ethernet MAC hands frames to the PHY over a media-independent interface (RGMII, SGMII, USXGMII...). Everything to the left is standard Ethernet.'],
+ pcs:['PCS: encode and scramble','Block coding (4B/3B, 80B/81B), scrambling to spread the spectrum and avoid long runs, and FEC encoding at gigabit rates.'],
+ dac:['Transmitter','Maps groups of bits onto PAM3 or PAM4 levels and drives the pair through a DAC with controlled slew rate to limit emissions.'],
+ hyb:['Hybrid','Couples the transmitter and receiver to the same pair. It cannot separate them perfectly; a strong copy of the own transmit signal leaks into the receiver.'],
+ mdi:['MDI: medium-dependent interface','Common-mode choke against emissions and noise, low-capacitance ESD protection, DC blocking (or PoDL coupling) and the connector.'],
+ adc:['ADC','Samples what arrives on the pair: the far-end signal plus the near-end echo and reflections from connectors.'],
+ ec:['Echo canceller','An adaptive filter that knows exactly what this PHY sent. It models the echo path and subtracts it, leaving the far-end signal. This is what makes full duplex on one pair possible.'],
+ eq:['Equaliser','Feed-forward and decision-feedback equalisers undo cable attenuation and inter-symbol interference before the symbols are decided.'],
+ pcsr:['PCS decode','Descrambles, corrects errors with FEC (Reed-Solomon at 1 Gbit/s and above) and rebuilds the data stream for the MAC.'],
+ cable:['Cable','100 Ω balanced pair: unshielded for 100 Mbit/s and 1 Gbit/s type A, shielded for multi-gigabit.']})})();
+
+/* ---------- Fig 5: stack ---------- */
+(()=>{const host=$('#et-stack');if(!host)return;wire(host.parentElement,'#et-stack-i',{
+ c_ctl:['Control and services','Function calls and data exchange between applications on different ECUs.'],c_diag:['Diagnostics','Testers and on-board clients reading faults and flashing ECUs.'],c_av:['Streams','Continuous audio, video and sensor data with bounded latency.'],c_time:['Time','A common clock for all nodes.'],
+ someip:['SOME/IP and DDS','SOME/IP (AUTOSAR) offers services with methods, events and fields (Fig. 6). DDS is a data-centric publish/subscribe alternative used in ROS 2 and some ADAS platforms.'],
+ uds:['UDS','The same diagnostic services as on CAN (ISO 14229-1); only the transport changes.'],app_av:['Media and sensor data','Compressed or raw video, audio samples, radar detections, lidar point clouds.'],
+ sd:['SOME/IP-SD, TLS / DTLS','Service discovery (offer, find, subscribe) and, where needed, transport-layer security for a connection.'],doip:['DoIP','ISO 13400-2: vehicle announcement, routing activation and diagnostic messages carrying UDS, over TCP/UDP port 13400.'],
+ avtp:['IEEE 1722 AVTP','Audio Video Transport Protocol: timestamped media and sensor streams directly in Ethernet frames, with presentation times from gPTP. Its control formats can also tunnel CAN and LIN frames.'],
+ gptp:['gPTP (IEEE 802.1AS)','Generalised Precision Time Protocol: Sync, Follow_Up and Pdelay messages at layer 2 give every node the grandmaster time (Fig. 8).'],gptp2:['gPTP frames','gPTP uses its own EtherType 0x88F7 and never goes through IP routers.'],
+ udptcp:['UDP and TCP','UDP for most SOME/IP and SD traffic (low latency, no connection state). TCP for large transfers, DoIP diagnostics and flashing.'],
+ ip:['IP layer','IPv4 or IPv6 addressing (usually static in a vehicle), ARP / NDP for address resolution, ICMP, and IPsec where end-to-end protection is needed.'],
+ mac:['Data link','Standard Ethernet MAC with VLAN tags (802.1Q), switches with TSN shapers and policers, and MACsec for link encryption.'],
+ phy:['Physical layer','Single-pair automotive PHYs from 10 Mbit/s to 25 Gbit/s on copper, plus optical (Fig. 2).']})})();
+
+/* ---------- Fig 6: SOME/IP header ---------- */
+(()=>{const g=id=>$('#'+id);if(!g('si-svc'))return;
+ const RC=['E_OK','E_NOT_OK','E_UNKNOWN_SERVICE','E_UNKNOWN_METHOD','E_NOT_READY','E_NOT_REACHABLE','E_TIMEOUT','E_WRONG_PROTOCOL_VERSION','E_WRONG_INTERFACE_VERSION','E_MALFORMED_MESSAGE','E_WRONG_MESSAGE_TYPE'];
+ g('si-rc').innerHTML=RC.map((r,i)=>`<option value="${i}">0x${h2(i)} ${r}</option>`).join('');
+ const TY={0:'REQUEST',1:'REQUEST_NO_RETURN',2:'NOTIFICATION',128:'RESPONSE',129:'ERROR'};
+ const F={svc:['Service ID','16 bits. Identifies the service (for example vehicle speed). Assigned in the system design (ARXML).'],mth:['Method / event ID','16 bits. Top bit 0: method (0x0000–0x7FFF). Top bit 1: event or field notifier (0x8000–0xFFFE).'],
+ len:['Length','32 bits. Number of bytes from the Request ID to the end of the payload: 8 + payload length.'],cli:['Client ID','16 bits. Identifies the calling client, so responses can be matched. 0x0000 for notifications in many systems.'],
+ ses:['Session ID','16 bits. Counts up for each request (wraps from 0xFFFF to 0x0001), so a response is matched to its request and duplicates are detected.'],pv:['Protocol version','8 bits, always 0x01 for SOME/IP.'],
+ ifv:['Interface version','8 bits. Major version of the service interface; a mismatch gives E_WRONG_INTERFACE_VERSION.'],mt:['Message type','8 bits. REQUEST, REQUEST_NO_RETURN, NOTIFICATION, RESPONSE or ERROR. Bit 0x20 marks a SOME/IP-TP segment.'],
+ rc:['Return code','8 bits. 0x00 E_OK in requests and successful responses; an error code otherwise.'],pl:['Payload','Serialised parameters, in the order and format of the service interface (big-endian by default).']};
+ const draw=()=>{
+  const svc=parseInt(g('si-svc').value,16)&0xFFFF||0,mth=parseInt(g('si-mth').value,16)&0xFFFF||0,cli=parseInt(g('si-cli').value,16)&0xFFFF||0,ses=parseInt(g('si-ses').value,16)&0xFFFF||0;
+  const ifv=Math.max(0,Math.min(255,+g('si-ifv').value||0)),mt=+g('si-typ').value,rc=+g('si-rc').value,pl=hex(g('si-pl').value).slice(0,24),len=8+pl.length;
+  const parts=[['svc','Service ID',[svc>>8,svc&255]],['mth',mth&0x8000?'Event ID':'Method ID',[mth>>8,mth&255]],['len','Length',[len>>>24,len>>16&255,len>>8&255,len&255]],['cli','Client ID',[cli>>8,cli&255]],['ses','Session ID',[ses>>8,ses&255]],['pv','Proto ver',[1]],['ifv','Iface ver',[ifv]],['mt','Msg type',[mt]],['rc','Return code',[rc]]];
+  if(pl.length)parts.push(['pl','Payload',pl]);
+  g('si-b').innerHTML=parts.map(([k,l,b])=>`<div class="et-f f-${k}" data-k="${k}"><span>${l}</span><code>${b.map(h2).join(' ')}</code></div>`).join('');
+  const warn=(mt===2&&!(mth&0x8000))?' <span class="chip warn">Notifications normally use an event ID (top bit set).</span>':(mt!==2&&(mth&0x8000)&&mt!==129)?' <span class="chip warn">Requests and responses normally use a method ID (top bit clear).</span>':'';
+  g('si-s').innerHTML=`<span class="chip">${16+pl.length} bytes</span> <span class="chip">${TY[mt]}</span> Message ID 0x${h2(svc>>8)}${h2(svc&255)}${h2(mth>>8)}${h2(mth&255)}, length ${len}.`+warn};
+ ['si-svc','si-mth','si-cli','si-ses','si-ifv','si-pl'].forEach(i=>g(i).addEventListener('input',draw));['si-typ','si-rc'].forEach(i=>g(i).addEventListener('change',draw));
+ g('si-b').addEventListener('click',e=>{const el=e.target.closest('[data-k]');if(!el)return;sel(g('si-b'),el);info('#si-i',...F[el.dataset.k])});draw()})();
+
+/* ---------- Fig 7: SD sequence ---------- */
+(()=>{const host=$('#et-sd');if(!host)return;
+ const ST=[['c','m','FindService (multicast)','The client starts and asks on the SD multicast address whether anyone offers service 0x1234. Optional: it may also just wait for an offer.'],
+ ['s','m','OfferService (multicast)','The server announces the service with its IP address, port, version and a TTL. During start-up it repeats the offer a few times, then sends it cyclically (main phase).'],
+ ['c','s','SubscribeEventgroup (unicast)','The client wants the events of eventgroup 0x0001 and tells the server where to send them.'],
+ ['s','c','SubscribeEventgroupAck','The server confirms the subscription; from now on the client receives the events.'],
+ ['s','c','Initial field value (notification)','For fields, the server sends the current value right after the subscription so the client is up to date at once.'],
+ ['s','c','Event notifications','Each change (or each cycle) the server sends a SOME/IP NOTIFICATION with the event ID and the new value.'],
+ ['s','m','OfferService (cyclic)','The server keeps offering; each offer refreshes the TTL in all clients.'],
+ ['s','m','StopOfferService (TTL 0)','On shutdown the server withdraws the offer. Without it, clients drop the service when the TTL expires.']];
+ let n=0,timer=0;const X={c:150,s:570,m:360};
+ const draw=()=>{let s=`<defs><marker id="sd-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="et-ahp"/></marker></defs>`;
+  s+=`<rect class="et-blk" x="80" y="10" width="140" height="34" rx="6"/>`+T(150,32,'Client (cluster)','et-t','middle')+`<rect class="et-blk" x="500" y="10" width="140" height="34" rx="6"/>`+T(570,32,'Server (chassis ECU)','et-t','middle');
+  s+=`<line class="et-life" x1="150" x2="150" y1="44" y2="${60+ST.length*34}"/><line class="et-life" x1="570" x2="570" y1="44" y2="${60+ST.length*34}"/>`;
+  ST.slice(0,n).forEach(([f,t,l],i)=>{const y=66+i*34,x1=X[f],mc=t==='m',x2=mc?(f==='c'?570:150):X[t];const cls=mc?'et-msg et-mc':'et-msg';
+   s+=`<g data-k="${i}" class="et-k"><line class="${cls}" x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" marker-end="url(#sd-ah)"/>${T((x1+x2)/2,y-6,(i+1)+'. '+l,'et-a','middle')}</g>`});
+  host.innerHTML=svg(720,70+ST.length*34,s,'SOME/IP service discovery sequence');
+  if(n){const [, , l, d]=ST[n-1];info('#et-sd-i',n+'. '+l,d)}else info('#et-sd-i','','')};
+ const stop=()=>{clearInterval(timer);timer=0;$('#sd-play').textContent='▶ Play'};
+ $('#sd-step').addEventListener('click',()=>{stop();n=n>=ST.length?1:n+1;draw()});$('#sd-rst').addEventListener('click',()=>{stop();n=0;draw()});
+ $('#sd-play').addEventListener('click',()=>{if(timer){stop();return}if(n>=ST.length)n=0;$('#sd-play').textContent='❚❚ Pause';timer=setInterval(()=>{n++;draw();if(n>=ST.length)stop()},1500);n++;draw()});
+ host.addEventListener('click',e=>{const el=e.target.closest('[data-k]');if(!el)return;const [, , l, d]=ST[+el.dataset.k];info('#et-sd-i',(+el.dataset.k+1)+'. '+l,d)});
+ draw()})();
+
+/* ---------- Fig 8: gPTP ---------- */
+(()=>{if(!$('#gp-t1'))return;const v=id=>+$('#'+id).value||0;
+ const draw=()=>{const t1=v('gp-t1'),t2=v('gp-t2'),t3=v('gp-t3'),t4=v('gp-t4'),o=v('gp-o'),c=v('gp-c'),r=v('gp-r');
+  const d=((t4-t1)-(t3-t2))/2,off=r-(o+c+d),turn=t3-t2;
+  let s=`<defs><marker id="gp-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="et-ahp"/></marker></defs>`;
+  s+=T(20,40,'Initiator','et-t')+T(20,140,'Responder','et-t')+`<line class="et-life2" x1="110" x2="700" y1="36" y2="36"/><line class="et-life2" x1="110" x2="700" y1="136" y2="136"/>`;
+  s+=`<line class="et-msg" x1="150" y1="36" x2="260" y2="136" marker-end="url(#gp-ah)"/>`+T(205,74,'Pdelay_Req','et-a','end')+`<line class="et-msg" x1="470" y1="136" x2="580" y2="36" marker-end="url(#gp-ah)"/>`+T(530,96,'Pdelay_Resp','et-a','start');
+  [[150,26,'t1'],[260,156,'t2'],[470,156,'t3'],[580,26,'t4']].forEach(([x,y,l])=>s+=`<circle class="et-dot" cx="${x}" cy="${y>100?136:36}" r="4"/>`+T(x,y,l,'et-t','middle'));
+  s+=`<line class="et-span" x1="260" x2="470" y1="150" y2="150"/>`+T(365,170,'turnaround t3 − t2 = '+turn+' ns','et-a','middle')+`<line class="et-span" x1="150" x2="580" y1="16" y2="16"/>`+T(365,12,'t4 − t1 = '+(t4-t1)+' ns','et-a','middle');
+  $('#et-gp').innerHTML=svg(720,180,s,'Pdelay timestamps');
+  const bad=d<0?' <span class="chip warn">Negative delay: timestamps inconsistent.</span>':'';
+  $('#et-gp-s').innerHTML=`<span class="chip">link delay ${d.toFixed(1)} ns</span> <span class="chip">≈ ${(d/5).toFixed(1)} m of cable at 5 ns/m</span> <span class="chip ${Math.abs(off)<1000?'good':'warn'}">offset ${off>=0?'+':''}${off.toFixed(1)} ns</span> Grandmaster time at reception = origin + correction + delay = ${(o+c+d).toFixed(1)} ns; the local clock is ${Math.abs(off).toFixed(1)} ns ${off>=0?'ahead':'behind'} and is adjusted by that amount.`+bad};
+ ['gp-t1','gp-t2','gp-t3','gp-t4','gp-o','gp-c','gp-r'].forEach(i=>$('#'+i).addEventListener('input',draw));draw()})();
+
+/* ---------- Fig 9: TAS ---------- */
+(()=>{if(!$('#tas-c'))return;const v=id=>+$('#'+id).value||0;
+ const draw=()=>{const R=v('tas-r'),C=Math.max(10,v('tas-c')),w=Math.max(0,v('tas-w')),st=Math.max(0,v('tas-s')),mode=$('#tas-g').value;
+  const tMax=1542*8/R,tFrag=143*8/R,tCtl=148*8/R,guard=mode==='guard'?tMax:mode==='pre'?tFrag:0,be=C-w-st-guard;
+  const x0=90,W=610,cyc=2,sx=t=>x0+t/(C*cyc)*W;let s='';
+  const rows=[['PCP 6 control','g6'],['PCP 5 streams','g5'],['Best effort','g0']];
+  for(let k=0;k<cyc;k++){const b=k*C;
+   const open=[[b,b+w],[b+w,b+w+st],[b+w+st,b+C-guard]];
+   rows.forEach(([,c],r)=>{const y=24+r*40,[a,e]=open[r];s+=`<rect class="et-gate" x="${sx(b)}" y="${y}" width="${sx(b+C)-sx(b)}" height="26"/>`;if(e>a)s+=`<rect class="et-open ${c}" x="${sx(a)}" y="${y}" width="${sx(e)-sx(a)}" height="26"/>`});
+   if(guard>0)s+=`<rect class="et-guard" x="${sx(b+C-guard)}" y="20" width="${Math.max(1,sx(b+C)-sx(b+C-guard))}" height="122"/>`;
+   s+=`<line class="et-cyc" x1="${sx(b)}" x2="${sx(b)}" y1="16" y2="150"/>`+T(sx(b)+3,160,'cycle '+(k+1),'et-a')}
+  rows.forEach(([l],r)=>s+=T(x0-6,41+r*40,l,'et-a','end'));
+  if(mode==='none')s+=`<rect class="et-ovr" x="${sx(C-tMax*0.4)}" y="104" width="${sx(C+tMax*0.6)-sx(C-tMax*0.4)}" height="26"/>`+T(sx(C+tMax*0.6)+4,121,'late BE frame overruns','et-a');
+  $('#et-tas').innerHTML=svg(720,170,s,'Time-aware shaper gate schedule');
+  const ok=be>=0;const perWin=Math.floor(w/tCtl);
+  $('#et-tas-s').innerHTML=ok?`<span class="chip">max frame ${tMax.toFixed(1)} µs</span> <span class="chip">guard band ${guard.toFixed(1)} µs</span> <span class="chip">best effort ${(be/C*100).toFixed(0)} % of the link</span> <span class="chip ${perWin>0?'good':'warn'}">${perWin} control frames (128 B) per window</span> Worst-case wait for a control frame that just missed its window: ${(C-w+tCtl).toFixed(1)} µs (cycle − window + its own transmission).`+(mode==='none'?` <span class="chip warn">Without protection a best-effort frame can delay the control window by up to ${tMax.toFixed(1)} µs.</span>`:''):`<span class="chip warn">Windows plus guard band (${(w+st+guard).toFixed(1)} µs) exceed the cycle (${C} µs).</span>`};
+ ['tas-c','tas-w','tas-s'].forEach(i=>$('#'+i).addEventListener('input',draw));['tas-r','tas-g'].forEach(i=>$('#'+i).addEventListener('change',draw));draw()})();
+
+/* ---------- Fig 10: bandwidth ---------- */
+(()=>{const host=$('#bw-rows');if(!host)return;
+ const R=[{n:'Front camera (8 MP)',k:'cam',c:1,w:3840,h:2160,b:16,f:30,z:1},{n:'Surround cameras',k:'cam',c:4,w:1920,h:1280,b:16,f:30,z:10},{n:'Corner radars',k:'r',c:4,m:25},{n:'Lidar',k:'r',c:1,m:200},{n:'Services, diagnostics, other',k:'r',c:1,m:50}];
+ host.innerHTML=R.map((r,i)=>`<div class="et-bwr" data-i="${i}"><b>${r.n}</b><label>Count<input type="number" min="0" max="16" data-f="c" value="${r.c}"></label>`+(r.k==='cam'?`<label>Width<input type="number" data-f="w" value="${r.w}"></label><label>Height<input type="number" data-f="h" value="${r.h}"></label><label>Bits/px<input type="number" data-f="b" value="${r.b}"></label><label>fps<input type="number" data-f="f" value="${r.f}"></label><label>Compression<input type="number" min="1" data-f="z" value="${r.z}"></label>`:`<label>Mbit/s each<input type="number" min="0" data-f="m" value="${r.m}"></label>`)+`<span class="et-bwv" id="bw-v${i}"></span></div>`).join('');
+ const COL=['var(--ch)','color-mix(in srgb,var(--ch) 60%,var(--sheet))','var(--signal)','var(--warn)','var(--ink-2)'];
+ const draw=()=>{host.querySelectorAll('.et-bwr').forEach(row=>{const r=R[+row.dataset.i];row.querySelectorAll('input').forEach(inp=>r[inp.dataset.f]=Math.max(0,+inp.value||0))});
+  const each=R.map(r=>r.k==='cam'?r.w*r.h*r.b*r.f/Math.max(1,r.z)/1e6:r.m),tot=R.map((r,i)=>r.c*each[i]*1.03);
+  R.forEach((r,i)=>$('#bw-v'+i).textContent=`${r.c} × ${each[i]>=1000?(each[i]/1000).toFixed(2)+' Gbit/s':each[i].toFixed(0)+' Mbit/s'}`);
+  const L=+$('#bw-link').value,mx=Math.max(10,Math.min(100,+$('#bw-max').value||70)),sum=tot.reduce((a,b)=>a+b,0),scale=Math.max(L,sum)*1.05;
+  const x0=10,W=700,X=v=>x0+v/scale*W;let s='',x=x0;tot.forEach((t,i)=>{s+=`<rect x="${x}" y="20" width="${X(t)-x0}" height="30" style="fill:${COL[i]}"/>`;x+=X(t)-x0});
+  s+=`<line class="et-lim" x1="${X(L)}" x2="${X(L)}" y1="10" y2="60"/>`+T(X(L),72,'link '+(L/1000)+' Gbit/s','et-a','middle')+`<line class="et-lim2" x1="${X(L*mx/100)}" x2="${X(L*mx/100)}" y1="14" y2="56"/>`+T(X(L*mx/100),10,mx+' % plan limit','et-a','middle');
+  s+=R.map((r,i)=>`<rect x="${10+i*140}" y="84" width="10" height="10" style="fill:${COL[i]}"/>`+T(24+i*140,93,r.n.split(/[ (,]/)[0]+(r.n.startsWith('Front')?' camera':r.n.startsWith('Surround')?' cams':r.n.startsWith('Corner')?' radars':''),'et-a')).join('');
+  $('#bw-bar').innerHTML=svg(720,100,s,'Link load');
+  const load=sum/L*100,fit=[1000,2500,5000,10000,25000].find(l=>sum<=l*mx/100);
+  $('#bw-s').innerHTML=`<span class="chip">total ${(sum/1000).toFixed(2)} Gbit/s</span> <span class="chip ${load<=mx?'good':'warn'}">load ${load.toFixed(0)} %</span> `+(fit?`Smallest uplink within the ${mx} % plan: <b>${fit>=1000?fit/1000+'G':fit}BASE-T1</b>.`:`No single copper link fits within ${mx} %: split the traffic, compress more, or use 802.3cz optical / several links.`)};
+ host.addEventListener('input',draw);['bw-link','bw-max'].forEach(i=>$('#'+i).addEventListener('input',draw));draw()})();
+
+/* ---------- Fig 11: PLCA ---------- */
+(()=>{if(!$('#pl-n'))return;let has=[1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0];
+ const draw=()=>{const N=Math.max(2,Math.min(16,+$('#pl-n').value||2)),F=Math.max(64,Math.min(1522,+$('#pl-f').value||64)),TO=Math.max(1,+$('#pl-to').value||32),BC=20,FB=(F+8+12)*8;
+  $('#pl-sel').innerHTML=Array.from({length:N},(_,i)=>`<button type="button" class="et-chip ${has[i]?'on':''}" data-i="${i}">ID ${i}${i?'':' (coord.)'}: ${has[i]?'frame':'idle'}</button>`).join('');
+  const seq=[['B',BC]];for(let i=0;i<N;i++)seq.push([i,has[i]?FB:TO]);const tot=seq.reduce((a,b)=>a+b[1],0);
+  const x0=10,W=700,sc=W/tot;let s='',x=x0;
+  seq.forEach(([id,b])=>{const w=b*sc,cls=id==='B'?'et-pb':has[id]?'et-pf':'et-pt';s+=`<rect class="${cls}" x="${x}" y="26" width="${Math.max(w,1)}" height="34"/>`;const lab=id==='B'?'Beacon':has[id]?'ID '+id+' frame':'TO '+id;if(w>(lab.length*6+6))s+=T(x+w/2,47,lab,'et-a','middle');else if(w>12)s+=T(x+w/2,47,id==='B'?'B':String(id),'et-a','middle');x+=w});
+  s+=T(x0,18,'0','et-a')+T(x0+W,18,(tot/10).toFixed(1)+' µs','et-a','end');
+  $('#et-pl').innerHTML=svg(720,72,s,'PLCA cycle');
+  const empty=BC+N*TO,worst=BC+(N-1)*FB+TO,busy=has.slice(0,N).filter(Boolean).length;
+  $('#et-pl-s').innerHTML=`<span class="chip">this cycle ${(tot/10).toFixed(1)} µs</span> <span class="chip">${busy} frame${busy===1?'':'s'}, ${(busy*F*8/(tot/10)).toFixed(2)} Mbit/s useful</span> <span class="chip">idle cycle ${(empty/10).toFixed(1)} µs</span> <span class="chip warn">worst-case wait ≈ ${(worst/10).toFixed(1)} µs</span> When every other node sends a ${F}-byte frame, a node waits at most one full cycle for its next opportunity; no collisions, no random back-off.`};
+ $('#pl-sel').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;has[+b.dataset.i]^=1;draw()});
+ ['pl-n','pl-f','pl-to'].forEach(i=>$('#'+i).addEventListener('input',draw));draw()})();
+})();
+</script>
+</body></html>
