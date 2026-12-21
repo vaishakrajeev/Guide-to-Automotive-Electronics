@@ -1607,17 +1607,9 @@ tr.dx-hide{display:none}
   <p>In a Classic AUTOSAR ECU, diagnostics is split over a few basic-software modules, generated from the OEM's diagnostic description rather than hand-written.</p>
   <figure class="fig">
     <div class="fig-h"><span class="cap"><b>Fig. 10</b> · Diagnostic modules in Classic AUTOSAR</span></div>
-    <div class="fig-b scroll"><div id="dg-dcm"></div></div>
-    <div class="fig-f">Requests arrive through CanTp or DoIP, are routed by PduR to the Dcm, and are answered either by the Dcm itself, by the Dem (fault memory) or by application software through RTE callbacks.</div>
+    <div class="fig-b"><div class="scroll"><div id="dg-dcm"></div></div><div class="am-info" id="am-info" aria-live="polite"></div></div>
+    <div class="fig-f">Click any block to see what the module does. Requests arrive through CanTp or DoIP, are routed by PduR to the Dcm, and are answered either by the Dcm itself, by the Dem (fault memory) or by application software through RTE callbacks.</div>
   </figure>
-  <div class="tbl"><table>
-    <thead><tr><th>Module</th><th>Job</th></tr></thead>
-    <tbody>
-      <tr><td><b>Dcm</b> · Diagnostic Communication Manager</td><td>Implements the UDS services. <b>DSL</b> (session layer) handles sessions, security state, P2 / P2* and S3 timing, and sends NRC 0x78 when a job is slow. <b>DSD</b> (dispatcher) checks SID, session and security and picks the handler. <b>DSP</b> (processor) runs the service: it calls SWCs for DIDs, routines and I/O control, and the Dem for DTC services.</td></tr>
-      <tr><td><b>Dem</b> · Diagnostic Event Manager</td><td>Receives pass/fail results of monitors as <b>events</b> (<code>Dem_SetEventStatus</code>), debounces them (counter- or time-based), maps events to DTCs, maintains the status bytes over <b>operation cycles</b>, stores snapshots and extended data in NvM, handles aging and displacement when memory is full, and requests warning indicators.</td></tr>
-      <tr><td><b>FiM</b> · Function Inhibition Manager</td><td>Switches functions off while related events are failing, e.g. no cruise control while the wheel-speed sensor is faulty.</td></tr>
-      <tr><td><b>CanTp / DoIP / PduR</b></td><td>ISO-TP segmentation, the DoIP protocol (with SoAd and TcpIp), and routing of diagnostic PDUs to the Dcm.</td></tr>
-    </tbody></table></div>
   <p>Adaptive AUTOSAR has the same concepts in its <b>Diagnostic Manager</b> functional cluster (<code>ara::diag</code>), which speaks UDS over DoIP for every Software Cluster on the machine (<a href="./#sdv">Chapter 8</a>).</p>
 
   <h3>From specification to tested ECU</h3>
@@ -1756,30 +1748,57 @@ function flowHi(path,bad,usesSub){FLOW.forEach(([id,,,,sub])=>{const g=document.
   mount('dg-sess',840,296,s,'Diagnostic session transitions and response timing');
 })();
 
-/* ---------- Fig 8.10 AUTOSAR diagnostic stack ---------- */
+/* ---------- Fig 10 AUTOSAR diagnostic stack (clickable modules) ---------- */
 (function(){let s='';
-  s+=`<rect class="grp" x="10" y="8" width="820" height="62" rx="8"/>`+T(20,24,'APPLICATION LAYER','lbl');
-  s+=B(60,26,180,36,'Monitors (SWCs)','report pass / fail');
-  s+=B(330,26,200,36,'DID / routine / IO callbacks','implemented in SWCs');
-  s+=B(600,26,180,36,'Functions (SWCs)','ask FiM before running');
-  s+=`<rect class="blk hv" x="10" y="80" width="820" height="22" rx="4"/>`+T(420,95,'RTE','t','middle');
-  s+=`<rect class="grp" x="10" y="112" width="820" height="258" rx="8"/>`+T(20,128,'BASIC SOFTWARE','lbl');
-  s+=`<rect class="blk acc" x="250" y="140" width="282" height="112" rx="6"/>`+T(391,158,'Dcm · Diagnostic Communication Manager','t','middle');
-  s+=B(262,168,82,74,'DSL','sessions|security|P2 · S3');s+=B(350,168,82,74,'DSD','checks SID,|session,|security');s+=B(438,168,82,74,'DSP','runs the|service');
-  s+=B(620,140,160,56,'Dem','events → DTCs|status · aging','acc');
-  s+=B(620,226,84,40,'FiM','inhibition');s+=B(712,226,68,40,'NvM','memory');
-  s+=B(250,282,282,34,'PduR','routes diagnostic PDUs');
-  s+=B(20,328,100,32,'CanIf','');s+=B(140,328,120,32,'CanTp','ISO 15765-2');
-  s+=B(560,328,90,32,'DoIP','ISO 13400');s+=B(658,328,72,32,'SoAd','');s+=B(738,328,82,32,'TcpIp','');
-  s+=P('M150 62 V80','wire')+P('M150 102 V124 H700 V140','wire',AR)+T(640,119,'Dem_SetEventStatus','lbl','middle');
-  s+=P('M430 62 V80','wire')+P('M479 102 V168','wire','marker-start="url(#ah)" '+AR);
-  s+=P('M520 205 H620','wire',AR)+T(570,222,'DTC services','lbl','middle');
-  s+=P('M662 196 V226','wire',AR)+P('M746 196 V226','wire',AR);
-  s+=P('M391 282 V252','wire',AR)+P('M200 328 V299 H250','wire',AR)+P('M605 328 V299 H532','wire',AR);
-  s+=P('M140 344 H120','wire')+P('M650 344 H658','wire')+P('M730 344 H738','wire');
-  s+=B(20,380,100,26,'CAN bus','')+B(738,380,82,26,'Ethernet','');
-  s+=P('M70 360 V380','bus')+P('M779 360 V380','bus');
-  mount('dg-dcm',840,416,s,'Classic AUTOSAR diagnostic modules');
+  const G=(k,inner,l)=>`<g class="am" data-k="${k}" tabindex="0" role="button" aria-label="${l}: show details">${inner}</g>`;
+  s+=`<rect class="grp" x="10" y="8" width="820" height="74" rx="8"/>`+T(20,23,'APPLICATION LAYER','lbl');
+  s+=G('mon',B(60,34,180,40,'Monitors (SWCs)','report pass / fail'),'Monitors');
+  s+=G('cb',B(330,34,200,40,'DID / routine / IO callbacks','implemented in SWCs'),'Callbacks');
+  s+=G('fn',B(600,34,180,40,'Functions (SWCs)','ask FiM before running'),'Functions');
+  s+=G('rte',`<rect class="blk hv" x="10" y="92" width="820" height="22" rx="4"/>`+T(420,107,'RTE','t','middle'),'RTE');
+  s+=`<rect class="grp" x="10" y="124" width="820" height="262" rx="8"/>`+T(20,140,'BASIC SOFTWARE','lbl');
+  s+=G('dcm',`<rect class="blk acc" x="250" y="152" width="282" height="112" rx="6"/>`+T(262,171,'Dcm','t')+T(296,171,'Diagnostic Communication Manager','s'),'Dcm');
+  s+=G('dsl',B(262,180,82,74,'DSL','sessions|security|P2 · S3'),'DSL');s+=G('dsd',B(350,180,82,74,'DSD','checks SID,|session,|security'),'DSD');s+=G('dsp',B(438,180,82,74,'DSP','runs the|service'),'DSP');
+  s+=G('dem',B(620,160,160,56,'Dem','events → DTCs|status · aging','acc'),'Dem');
+  s+=G('fim',B(620,244,84,40,'FiM','inhibition'),'FiM');s+=G('nvm',B(712,244,68,40,'NvM','memory'),'NvM');
+  s+=G('pdur',B(250,296,282,34,'PduR','routes diagnostic PDUs'),'PduR');
+  s+=G('canif',B(20,342,100,32,'CanIf',''),'CanIf');s+=G('cantp',B(140,342,120,32,'CanTp','ISO 15765-2'),'CanTp');
+  s+=G('doip',B(560,342,90,32,'DoIP','ISO 13400'),'DoIP');s+=G('soad',B(658,342,72,32,'SoAd',''),'SoAd');s+=G('tcpip',B(738,342,82,32,'TcpIp',''),'TcpIp');
+  s+=P('M150 74 V92','wire')+P('M150 114 V134 H700 V160','wire',AR)+T(600,147,'Dem_SetEventStatus','lbl','middle');
+  s+=P('M508 74 V92','wire')+P('M508 114 V180','wire','marker-start="url(#ah)" '+AR);
+  s+=P('M520 212 H620','wire',AR)+T(570,203,'DTC services','lbl','middle');
+  s+=P('M662 216 V244','wire',AR)+P('M746 216 V244','wire',AR);
+  s+=P('M391 296 V264','wire',AR)+P('M200 342 V313 H250','wire',AR)+P('M605 342 V313 H532','wire',AR);
+  s+=P('M140 358 H120','wire')+P('M650 358 H658','wire')+P('M730 358 H738','wire');
+  s+=G('can',B(20,396,100,26,'CAN bus',''),'CAN bus')+G('eth',B(738,396,82,26,'Ethernet',''),'Ethernet');
+  s+=P('M70 374 V396','bus')+P('M779 374 V396','bus');
+  s+=T(420,440,'Click a block for details','lbl','middle');
+  mount('dg-dcm',840,450,s,'Classic AUTOSAR diagnostic modules');
+  const I={
+   mon:['Monitors','Application SWCs (and BSW modules) that test sensors, actuators, signals and plausibility.','Each result goes to the Dem with <code>Dem_SetEventStatus</code>: PASSED / FAILED, or PREPASSED / PREFAILED when the Dem does the debouncing. A monitor knows only its event ID; which DTC it maps to is decided in the Dem configuration.'],
+   cb:['DID, routine and I/O callbacks','Functions in application SWCs that the Dcm calls through RTE ports when a tester reads or writes a DID (0x22 / 0x2E), runs a routine (0x31) or controls an output (0x2F).','The interfaces are generated from the ODX / CDD description; developers only fill in the bodies. A callback that needs time returns <code>DCM_E_PENDING</code>, and the Dcm keeps the tester waiting with NRC 0x78.'],
+   fn:['Functions (SWCs)','Vehicle functions such as cruise control, start-stop or lane keeping.','Before running, they ask the FiM (<code>FiM_GetFunctionPermission</code>) whether a related fault is active, so a function degrades safely instead of acting on a faulty sensor.'],
+   rte:['RTE · Run-Time Environment','Generated glue between application SWCs and basic software.','For diagnostics it provides the ports SWCs use to report events to the Dem, to serve Dcm requests and to query the FiM, so application code never calls those modules directly.'],
+   dcm:['Dcm · Diagnostic Communication Manager','Implements the UDS (and OBD) services on the ECU. One Dcm per ECU, configured from the diagnostic description.','It has three parts. DSL handles the session layer, DSD dispatches requests, and DSP processes them. It answers most requests itself, asks the Dem for fault data and calls SWCs for everything application-specific.'],
+   dsl:['DSL · Diagnostic Session Layer','The Dcm layer that owns the dialogue with the tester.','Tracks the active session and security state, enforces P2 / P2* and S3 timing, handles TesterPresent, and sends NRC 0x78 (response pending) automatically when a job is slow. It also arbitrates between protocols and testers (e.g. OBD vs UDS).'],
+   dsd:['DSD · Diagnostic Service Dispatcher','Checks every request before anything runs.','Is the SID supported, in this session, at this security level? If not, it answers with NRC 0x11, 0x7F or 0x33. It handles the suppress-positive-response bit and passes valid requests to the right DSP handler.'],
+   dsp:['DSP · Diagnostic Service Processing','Carries out the service.','Calls SWC callbacks for DIDs, routines and I/O control; calls the Dem for 0x19, 0x14 and 0x85; handles session changes, ECU reset and the jump to the bootloader for the programming session.'],
+   dem:['Dem · Diagnostic Event Manager','The ECU\'s fault memory manager.','Receives pass/fail results as <b>events</b>, debounces them (counter- or time-based), maps events to DTCs, maintains the status bytes over <b>operation cycles</b>, stores snapshots and extended data in NvM, handles aging and displacement when memory is full, and requests warning indicators such as the MIL.'],
+   fim:['FiM · Function Inhibition Manager','Turns Dem events into permissions for functions.','Switches functions off while related events are failing, e.g. no cruise control while the wheel-speed sensor is faulty. The inhibition matrix is configured, not coded.'],
+   nvm:['NvM · NVRAM Manager','Stores data that must survive a power cycle.','Keeps the Dem event memory (DTCs, status, snapshots, counters) and, for security access, the failed-attempt counter and delay timer. Writes usually happen at shutdown.'],
+   pdur:['PduR · PDU Router','Routes diagnostic PDUs between the transport layers and the Dcm.','Messages from CanTp or DoIP reach the Dcm through it. On a gateway it also forwards diagnostic messages between networks, e.g. from DoIP onto CanTp.'],
+   canif:['CanIf · CAN Interface','Hardware-independent access to the CAN controller.','Passes frames with the diagnostic CAN IDs (e.g. 0x7E0 in, 0x7E8 out) up to CanTp, and sends CanTp\'s frames out.'],
+   cantp:['CanTp · CAN Transport Protocol','ISO 15765-2 (ISO-TP) on CAN and CAN FD.','Segments long messages into first and consecutive frames, handles flow control (block size, STmin) and the N_As … N_Cr timeouts, and delivers the complete message to the Dcm through PduR.'],
+   doip:['DoIP · Diagnostics over IP','ISO 13400-2 on Ethernet.','Sends vehicle announcements, handles routing activation, acknowledges diagnostic messages (positive / negative ACK) and alive checks. On a gateway it routes requests to ECUs on CAN.'],
+   soad:['SoAd · Socket Adaptor','Maps AUTOSAR PDUs onto TCP and UDP sockets.','Connects DoIP to the TCP/IP stack, with port 13400 (3496 with TLS) for diagnostics.'],
+   tcpip:['TcpIp · TCP/IP stack','IP, TCP and UDP for the ECU.','Gets the IP address (DHCP or link-local 169.254.x.x) and carries the DoIP sockets; with the 2019 edition of ISO 13400 it can add TLS.'],
+   can:['CAN bus','The physical CAN network.','The tester reaches it through the OBD connector (CAN-H pin 6, CAN-L pin 14) or through the gateway.'],
+   eth:['Ethernet','100BASE-TX at the OBD connector, 100/1000BASE-T1 inside the vehicle.','The tester enables the gateway\'s Ethernet port with the activation line on OBD pin 8; DoIP then runs over TCP/IP.']};
+  const host=document.getElementById('dg-dcm'),box=document.getElementById('am-info');if(!host||!box)return;
+  const nodes=[...host.querySelectorAll('.am')];
+  function show(k){const d=I[k];if(!d)return;nodes.forEach(n=>n.classList.toggle('am-on',n.dataset.k===k));
+    box.innerHTML=`<h4>${d[0]}</h4><p>${d[1]}</p><p class="am-ins"><span class="am-lb">Insight</span>${d[2]}</p>`}
+  nodes.forEach(n=>{n.addEventListener('click',e=>{e.stopPropagation();show(n.dataset.k)});n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(n.dataset.k)}})});
 })();
 
 /* ---------- ISO-TP framing (shared) ---------- */
@@ -2288,4 +2307,16 @@ d.innerHTML='<summary>On this page ('+hs.length+' sections)</summary><ol>'+hs.ma
 lede.after(d);
 if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)setTimeout(()=>t.scrollIntoView(),50)}})();
 </script>
+<style>
+#dg-dcm .am{cursor:pointer}
+#dg-dcm .am:focus{outline:none}
+#dg-dcm .am:hover .blk,#dg-dcm .am:focus-visible .blk{stroke:var(--signal);stroke-width:2}
+#dg-dcm .am.am-on .blk{stroke:var(--signal);stroke-width:3}
+.am-info{margin-top:14px;padding:14px 16px;border:1px solid var(--rule);border-left:4px solid var(--ch,var(--accent));border-radius:8px;background:var(--paper);font-size:14.5px}
+.am-info:empty{display:none}
+.am-info h4{margin:0 0 4px;font:600 16px var(--f-body)}
+.am-info p{margin:0}
+.am-info .am-ins{margin-top:8px}
+.am-info .am-lb{display:block;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ch-ink,var(--ink-2));margin-bottom:2px}
+</style>
 </body></html>
