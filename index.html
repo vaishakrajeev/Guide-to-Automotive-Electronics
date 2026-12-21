@@ -1758,20 +1758,10 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <figure class="fig">
     <div class="fig-h"><span class="cap"><b>Fig. 7.5</b> · Bit-timing and accepted oscillator tolerance calculator</span></div>
     <div class="fig-b">
-      <div class="bt-grid">
-        <label>CAN clock <i>MHz</i><input type="number" id="bt-f" value="40" min="1" step="1"></label>
-        <span class="bt-h">Arbitration phase</span>
-        <label>Prescaler BRP<input type="number" id="bt-brpa" value="1" min="1"></label>
-        <label>Prop seg <i>TQ</i><input type="number" id="bt-pra" value="47" min="0"></label>
-        <label>Phase seg 1 <i>TQ</i><input type="number" id="bt-p1a" value="16" min="1"></label>
-        <label>Phase seg 2 <i>TQ</i><input type="number" id="bt-p2a" value="16" min="1"></label>
-        <label>SJW <i>TQ</i><input type="number" id="bt-sja" value="16" min="1"></label>
-        <span class="bt-h">Data phase</span>
-        <label>Prescaler BRP<input type="number" id="bt-brpd" value="2" min="1"></label>
-        <label>Prop seg <i>TQ</i><input type="number" id="bt-prd" value="0" min="0"></label>
-        <label>Phase seg 1 <i>TQ</i><input type="number" id="bt-p1d" value="5" min="1"></label>
-        <label>Phase seg 2 <i>TQ</i><input type="number" id="bt-p2d" value="4" min="1"></label>
-        <label>SJW <i>TQ</i><input type="number" id="bt-sjd" value="4" min="1"></label>
+      <div class="bt2">
+        <label class="bt2-clk"><span>CAN clock</span><input type="number" id="bt-f" value="40" min="1" step="1"><i>MHz</i></label>
+        <div class="bt2-ph"><div class="bt2-hd"><b>Arbitration phase</b><span id="bt-sa"></span></div><div class="bt2-in"><label><span>BRP</span><i>prescaler</i><input type="number" id="bt-brpa" value="1" min="1"></label><label><span>Prop</span><i>TQ</i><input type="number" id="bt-pra" value="47" min="0"></label><label><span>Phase 1</span><i>TQ</i><input type="number" id="bt-p1a" value="16" min="1"></label><label><span>Phase 2</span><i>TQ</i><input type="number" id="bt-p2a" value="16" min="1"></label><label><span>SJW</span><i>TQ</i><input type="number" id="bt-sja" value="16" min="1"></label></div></div>
+        <div class="bt2-ph"><div class="bt2-hd"><b>Data phase</b><span id="bt-sd"></span></div><div class="bt2-in"><label><span>BRP</span><i>prescaler</i><input type="number" id="bt-brpd" value="2" min="1"></label><label><span>Prop</span><i>TQ</i><input type="number" id="bt-prd" value="0" min="0"></label><label><span>Phase 1</span><i>TQ</i><input type="number" id="bt-p1d" value="5" min="1"></label><label><span>Phase 2</span><i>TQ</i><input type="number" id="bt-p2d" value="4" min="1"></label><label><span>SJW</span><i>TQ</i><input type="number" id="bt-sjd" value="4" min="1"></label></div></div>
       </div>
       <div class="scroll"><div id="dg-bt"></div></div>
       <div class="tbl" style="margin-top:10px"><table id="bt-tbl"></table></div>
@@ -4320,6 +4310,19 @@ if($('#dg-hy')){seg('hy-t',drawHY);seg('hy-m',drawHY);drawHY();}
 </script>
 
 <style>
+.bt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.bt2-clk{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
+.bt2-clk input{width:90px}.bt2-clk i,.bt2-in i{font-style:normal;font:11px var(--f-mono);color:var(--ink-2)}
+.bt2-ph{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--sheet)}
+.bt2-hd{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+.bt2-hd b{font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.bt2-hd span{font:600 11.5px var(--f-mono);color:var(--ink)}
+.bt2-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.bt2-in label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--ink-2);min-width:0}
+.bt2-in label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt2-in input{width:100%;min-width:0;margin-top:3px}
+#dg-bt svg{min-width:600px}
+@media(max-width:760px){.bt2{grid-template-columns:1fr}}
 .bt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px;margin-bottom:12px}
 .bt-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2);min-width:0}
 .bt-grid label i{font-style:normal;font-family:var(--f-mono);font-size:11px}
@@ -4385,13 +4388,14 @@ function drawBT(){
   $('#bt-tbl').innerHTML='<thead><tr><th>#</th><th>Condition</th><th class="num">Max. df</th></tr></thead><tbody>'+c.map(x=>`<tr><td class="num">${x[0]}</td><td>${x[1]}</td><td class="num ${x[0]===lim?'lim':''}">${(x[2]*100).toFixed(3)} %</td></tr>`).join('')+'</tbody>';
   // bit diagram
   let s='';const W=600,x0=100;
-  const row=(y,lab,pr,p1,p2,bt,sp,rate)=>{const u=W/bt;let o=T(4,y+20,lab,'lbl')+T(4,y+34,'sync = 1 TQ','lbl');let x=x0;
+  const row=(y,lab,pr,p1,p2,bt,sp,rate)=>{const u=W/bt;let o=T(4,y+13,lab,'lbl')+T(4,y+27,(rate/1e6).toFixed(rate<1e6?3:2)+' Mbit/s','lbl');let x=x0;
     const segs=[['sync',1,'var(--ink-2)'],['prop',pr,'var(--rule-2)'],['ps1',p1,'var(--accent)'],['ps2',p2,'var(--signal)']];
     segs.forEach(([n,len,col])=>{if(!len)return;o+=`<rect x="${x}" y="${y}" width="${len*u}" height="30" style="fill:${col};opacity:.28;stroke:var(--ink);stroke-width:.6"/>`;if(len*u>34)o+=T(x+len*u/2,y+19,n+' '+len,'lbl','middle');x+=len*u});
     const sx=x0+(1+pr+p1)*u;o+=`<line x1="${sx}" x2="${sx}" y1="${y-6}" y2="${y+36}" style="stroke:var(--bad);stroke-width:2"/>`+T(sx,y-9,'sample point '+(sp*100).toFixed(1)+' %','lbl','middle');
-    o+=T(x0+W,y+48,(rate/1e6).toFixed(rate<1e6?3:2)+' Mbit/s · '+bt+' TQ','lbl','end');return o};
+    o+=T(x0,y+44,'1 TQ = '+(1e9*(lab==='ARBITRATION'?brpA:brpD)/f).toFixed(1)+' ns · bit = '+bt+' TQ','lbl');return o};
+  const sum=(rate,bt,sp)=>`${rate>=1e6?(rate/1e6).toFixed(2)+' Mbit/s':(rate/1e3).toFixed(0)+' kbit/s'} · ${bt} TQ · SP ${(sp*100).toFixed(1)} %`;$('#bt-sa').textContent=sum(rA,btA,spA);$('#bt-sd').textContent=sum(rD,btD,spD);
   s+=row(24,'ARBITRATION',prA,p1A,p2A,btA,spA,rA)+row(104,'DATA',prD,p1D,p2D,btD,spD,rD);
-  mount('dg-bt',720,166,s,'Bit timing segments for arbitration and data phases');
+  mount('dg-bt',720,160,s,'Bit timing segments for arbitration and data phases');
   const okRatio=rD>=rA;
   $('#bt-status').innerHTML=`<span class="chip ${df>0.003?'good':df>0.001?'warn':'bad'}">df ≤ ${(df*100).toFixed(3)} %</span> Accepted oscillator tolerance is set by condition ${lim}. `+(okRatio?`Data/arbitration ratio ${(rD/rA).toFixed(1)}. `:'<b>Data bit rate must be ≥ arbitration bit rate.</b> ')+(df<=0?'This configuration cannot work: increase SJW or phase segments.':`Crystal oscillators (±0.005–0.01 %) meet this easily; ceramic resonators (±0.3–0.5 %) ${df>0.005?'also do':'may not'}.`);
 }
