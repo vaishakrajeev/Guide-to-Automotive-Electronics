@@ -2382,4 +2382,53 @@ el.forEach(c=>{c.addEventListener('click',e=>{e.stopPropagation();show(c.dataset
 .an-fig .an-b[data-k]:hover,.an-fig .an-b[data-k]:focus-visible{box-shadow:0 0 0 2px var(--signal);outline:none}
 .an-fig .an-b.an-on{box-shadow:0 0 0 3px var(--signal)}
 </style>
+<style>
+.ci-hit{cursor:pointer}
+svg rect.ci-hit{transition:stroke-width .1s}
+svg rect.ci-hit:hover,svg rect.ci-hit:focus-visible{stroke:var(--signal)!important;stroke-width:2.2!important;outline:none}
+svg rect.ci-on{stroke:var(--signal)!important;stroke-width:3!important}
+svg text.ci-on{fill:var(--signal)!important;font-weight:700}
+svg text.ci-hit:focus-visible{outline:none;fill:var(--signal)}
+.fig-b div.ci-hit:hover,.fig-b td.ci-hit:hover,.fig-b div.ci-hit:focus-visible,.fig-b td.ci-hit:focus-visible{box-shadow:inset 0 0 0 2px var(--signal);outline:none}
+.fig-b div.ci-on,.fig-b td.ci-on{box-shadow:inset 0 0 0 3px var(--signal)!important}
+.ci-info{margin-top:14px;padding:14px 16px;border:1px solid var(--rule);border-left:4px solid var(--ch,var(--accent));border-radius:8px;background:var(--paper);font-size:14.5px}
+.ci-info:empty{display:none}
+.ci-info h4{margin:0 0 4px;font:600 16px var(--f-body)}
+.ci-info p{margin:0}
+</style>
+<script>
+/* Clickable figure parts: click a block or label for a short explanation (data keyed by caption) */
+(()=>{
+const DATA={"Fig. 4": {"SID supported by this ECU?": ["SID supported?", "First check. A service the ECU does not implement at all gets NRC 0x11, except for functional requests, which stay silent."], "SID supported in the active session?": ["Supported in this session?", "Each service is configured per session. A write in the default session gets 0x7F; switch to the extended session first."], "SID allowed at the current security level?": ["Security check for the service", "If the whole service needs an unlocked security level, the answer is 0x33. Since 2020 an authentication check (NRC 0x34) can sit here too."], "Minimum length (SID + sub-function) present?": ["Minimum length", "A service with a sub-function needs at least two bytes; a shorter request gets 0x13."], "Sub-function supported?": ["Sub-function supported?", "The sub-function value must exist for this service, e.g. 10 05 on an ECU without that session gives 0x12."], "Sub-function supported in the active session?": ["Sub-function in this session?", "Some sub-functions are limited to certain sessions; otherwise 0x7E."], "Sub-function allowed at the security level?": ["Security check for the sub-function", "Individual sub-functions can need security access even when the service does not."], "Request sequence correct?": ["Sequence", "Some services must follow others: sendKey after requestSeed, TransferData after RequestDownload. Out of order gives 0x24."], "Total length and format correct?": ["Exact length and format", "Now that the ECU knows exactly what was asked, it checks the full length and format bytes: 0x13 if wrong."], "Data in range (DID, RID, values)?": ["Data in range", "Unknown DIDs or RIDs, or values outside the allowed range, give 0x31."], "Conditions correct (speed, state, voltage)?": ["Conditions", "Vehicle state that forbids the action, such as driving or low voltage, gives 0x22 (or a specific NRC 0x81–0x93)."], "Execute the service": ["Execution", "All checks passed. The ECU runs the service and answers positively, sends 0x78 first if it needs more than P2, or reports a service-specific failure such as 0x35 invalid key or 0x72 programming failure."]}};
+const norm=s=>s.replace(/\s+/g,' ').trim();
+document.querySelectorAll('figure.fig').forEach(fig=>{
+  const capB=fig.querySelector('.cap b');if(!capB)return;const map=DATA[capB.textContent.trim()];if(!map)return;
+  const body=fig.querySelector('.fig-b');if(!body)return;
+  const box=document.createElement('div');box.className='am-info ci-info';box.setAttribute('aria-live','polite');body.appendChild(box);
+  let cur=null;
+  const ownText=el=>{let t='';el.childNodes.forEach(n=>{if(n.nodeType===3)t+=n.textContent});return norm(t)};
+  function rectFor(text){const svg=text.ownerSVGElement;if(!svg)return null;let tb;try{tb=text.getBBox()}catch(e){return null}if(!tb.width)return null;
+    const cx=tb.x+tb.width/2,cy=tb.y+tb.height/2,vb=svg.viewBox.baseVal,area=vb&&vb.width?vb.width*vb.height:1e12;let best=null,ba=1e12;
+    svg.querySelectorAll('rect').forEach(r=>{let b;try{b=r.getBBox()}catch(e){return}const a=b.width*b.height;if(a>area*0.45||a<=0)return;if(cx>=b.x&&cx<=b.x+b.width&&cy>=b.y&&cy<=b.y+b.height&&a<ba){best=r;ba=a}});return best}
+  function textsIn(r){const b=r.getBBox();return [...r.ownerSVGElement.querySelectorAll('text')].filter(t=>{let tb;try{tb=t.getBBox()}catch(e){return false}const cx=tb.x+tb.width/2,cy=tb.y+tb.height/2;return cx>=b.x&&cx<=b.x+b.width&&cy>=b.y&&cy<=b.y+b.height})}
+  function keyOf(el){
+    if(el.closest('svg')){
+      let t=el.closest('text'),r=el.tagName==='rect'?el:null;
+      if(t){const k=norm(t.textContent);if(map[k])return [k,rectFor(t)||t];r=rectFor(t)}
+      if(r){for(const x of textsIn(r)){const k=norm(x.textContent);if(map[k])return [k,r]}}
+      return null}
+    for(let e=el;e&&e!==body;e=e.parentElement){const k=ownText(e)||norm(e.textContent);if(map[k])return [k,e]}
+    return null}
+  function show(k,el){const d=map[k];if(cur)cur.classList.remove('ci-on');cur=el;if(el)el.classList.add('ci-on');box.innerHTML=`<h4>${d[0]}</h4><p>${d[1]}</p>`}
+  body.addEventListener('click',e=>{if(e.target.closest('button,input,select,textarea,a,.ci-info'))return;const r=keyOf(e.target);if(r){e.stopPropagation();show(r[0],r[1])}});
+  function mark(){
+    body.querySelectorAll('svg text').forEach(t=>{const k=norm(t.textContent);if(map[k]){t.classList.add('ci-hit');const r=rectFor(t);if(r&&!r.classList.contains('ci-hit')){r.classList.add('ci-hit');r.setAttribute('tabindex','0');r.setAttribute('role','button');r.setAttribute('aria-label',k+': show explanation');textsIn(r).forEach(x=>x.classList.add('ci-hit'))}else if(!r){t.setAttribute('tabindex','0');t.setAttribute('role','button')}}});
+    body.querySelectorAll('div,td,th,span').forEach(e=>{if(e.closest('svg,.ci-info'))return;const k=ownText(e);if(k&&map[k]){e.classList.add('ci-hit');e.setAttribute('tabindex','0');e.setAttribute('role','button')}})}
+  body.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ci-hit')){const r=keyOf(e.target);if(r){e.preventDefault();show(r[0],r[1])}}});
+  const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){mark()}},{threshold:0.05});io.observe(fig);
+  fig.addEventListener('pointerenter',mark);
+  const hint=fig.querySelector('.fig-f');if(hint&&!/Click any/.test(hint.textContent))hint.insertAdjacentHTML('afterbegin','Click a block or label for a short explanation. ');
+});
+})();
+</script>
 </body></html>
