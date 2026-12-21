@@ -1196,15 +1196,22 @@ tr.dx-hide{display:none}
 
   <h2>Anatomy of a UDS message</h2>
   <p>Every request starts with a one-byte <b>service identifier (SID)</b>. Many services follow it with a <b>sub-function</b> byte (session type, reset type, report type); data services follow it with a two-byte <b>data identifier (DID)</b>, and RoutineControl with a two-byte <b>routine identifier (RID)</b>. A DID names a data record, usually held in non-volatile memory; a RID names something the ECU executes.</p>
-  <div class="pdu"><span class="id">22</span><span class="pl">F1 90</span><span class="ar">→</span><span class="id">62</span><span class="pl">F1 90</span><span class="fv">56 52 47 30 41 45 …</span></div>
-  <div class="pdu"><span class="id">10</span><span class="fv">03</span><span class="ar">→</span><span class="id">50</span><span class="fv">03</span><span class="pl">00 32 01 F4</span></div>
-  <div class="pdu"><span class="id">2E</span><span class="pl">F1 90</span><span class="fv">…</span><span class="ar">→</span><span class="mac">7F</span><span class="id">2E</span><span class="fv">33</span></div>
-  <ul>
-    <li><b>Positive response:</b> the SID with bit 6 set, i.e. SID + 0x40 (<code>22</code> → <code>62</code>, <code>10</code> → <code>50</code>), then the echoed sub-function or DID and the data.</li>
-    <li><b>Negative response:</b> always three bytes, <code>7F</code>, the rejected SID, and a <b>negative response code (NRC)</b> that says why.</li>
-    <li><b>Suppress positive response:</b> bit 7 of the sub-function byte (<code>3E 80</code> instead of <code>3E 00</code>). The ECU then stays silent on success but still reports errors. A sub-function value is therefore 7 bits, 0x00–0x7F.</li>
-    <li><b>SID ranges:</b> 0x01–0x0F are reserved for legislated OBD (SAE J1979 / ISO 15031-5), UDS requests use 0x10–0x3E and 0x84–0x87, responses 0x50–0x7E and 0xC4–0xC7.</li>
-  </ul>
+  <figure class="fig an-fig">
+    <div class="fig-h"><span class="cap"><b>Fig. 2</b> · Three request–response pairs, byte by byte</span></div>
+    <div class="fig-b">
+    <div class="an-key"><span class="an-b f-sid"><b>SID</b></span><span class="an-b f-sub"><b>Sub-function</b></span><span class="an-b f-id"><b>DID / RID</b></span><span class="an-b f-dat"><b>Data</b></span><span class="an-b f-nrc"><b>NRC</b></span></div>
+    <div class="an-ex"><div class="an-t"><b>Read the VIN</b><span>ReadDataByIdentifier</span></div><div class="an-msg"><span class="an-dir">Request</span><div class="an-row"><span class="an-b f-sid"><b>22</b><small>SID</small></span><span class="an-b f-id"><b>F1 90</b><small>DID</small></span></div></div><div class="an-arrow" aria-hidden="true">→</div><div class="an-msg"><span class="an-dir">Positive response</span><div class="an-row"><span class="an-b f-sid"><b>62</b><small>22 + 40</small></span><span class="an-b f-id"><b>F1 90</b><small>DID echoed</small></span><span class="an-b f-dat"><b>56 52 47 …</b><small>VIN, 17 ASCII bytes</small></span></div></div></div>
+    <div class="an-ex"><div class="an-t"><b>Enter the extended session</b><span>DiagnosticSessionControl</span></div><div class="an-msg"><span class="an-dir">Request</span><div class="an-row"><span class="an-b f-sid"><b>10</b><small>SID</small></span><span class="an-b f-sub"><b>03</b><small>extended</small></span></div></div><div class="an-arrow" aria-hidden="true">→</div><div class="an-msg"><span class="an-dir">Positive response</span><div class="an-row"><span class="an-b f-sid"><b>50</b><small>10 + 40</small></span><span class="an-b f-sub"><b>03</b><small>echoed</small></span><span class="an-b f-dat"><b>00 32</b><small>P2 = 50 ms</small></span><span class="an-b f-dat"><b>01 F4</b><small>P2* = 5000 ms</small></span></div></div></div>
+    <div class="an-ex an-neg"><div class="an-t"><b>Write the VIN while locked</b><span>WriteDataByIdentifier</span></div><div class="an-msg"><span class="an-dir">Request</span><div class="an-row"><span class="an-b f-sid"><b>2E</b><small>SID</small></span><span class="an-b f-id"><b>F1 90</b><small>DID</small></span><span class="an-b f-dat"><b>56 52 …</b><small>new VIN</small></span></div></div><div class="an-arrow" aria-hidden="true">→</div><div class="an-msg"><span class="an-dir">Negative response</span><div class="an-row"><span class="an-b f-neg"><b>7F</b><small>negative</small></span><span class="an-b f-sid"><b>2E</b><small>rejected SID</small></span><span class="an-b f-nrc"><b>33</b><small>security denied</small></span></div></div></div>
+    </div>
+    <div class="fig-f">A positive response echoes the request's sub-function or DID, so the tester can match answers to questions. A negative response is always exactly three bytes.</div>
+  </figure>
+  <div class="an-rules">
+    <div><b>Positive response</b><p>SID + 0x40 (bit 6 set): <code>22</code> → <code>62</code>, <code>10</code> → <code>50</code>.</p></div>
+    <div><b>Negative response</b><p><code>7F</code> + rejected SID + an <b>NRC</b> that says why.</p></div>
+    <div><b>Suppress positive response</b><p>Bit 7 of the sub-function: <code>3E 80</code> instead of <code>3E 00</code>. Silent on success, errors still reported, so sub-functions are 7 bits (0x00–0x7F).</p></div>
+    <div><b>SID ranges</b><p>0x01–0x0F legislated OBD · 0x10–0x3E and 0x84–0x87 UDS requests · 0x50–0x7E and 0xC4–0xC7 responses.</p></div>
+  </div>
 
   <h3>Addressing, responses and who answers</h3>
   <p>A request is either <b>physically addressed</b> (one ECU, one-to-one) or <b>functionally addressed</b> (a group, one-to-many; on CAN the OBD functional ID 0x7DF reaches every emissions-related ECU). Every request gets exactly one final answer, positive or negative, with three exceptions: the positive response is suppressed by the bit above; NRC 0x78 "response pending" may come first, any number of times; and for functionally addressed requests the ECU stays silent instead of sending NRC 0x11, 0x12, 0x31, 0x7E or 0x7F, so that a broadcast does not trigger a flood of "not supported" replies from every ECU that does not care.</p>
@@ -1253,7 +1260,7 @@ tr.dx-hide{display:none}
   <h2>Talk to an ECU</h2>
   <p>The simulator below is a body controller that behaves like a real UDS server. Pick a request or type your own bytes. The ECU checks the request in the order ISO 14229-1 prescribes, answers with the right positive or negative response, and shows the CAN frames that carried the exchange. Try reading the VIN, then writing it: the ECU refuses until you are in the extended session and unlocked. Leave a non-default session alone for five seconds and the S3 timer drops it back to the default session.</p>
   <figure class="fig" id="fig-uds-sim">
-    <div class="fig-h"><span class="cap"><b>Fig. 2</b> · UDS tester console: a simulated body controller on CAN (tester 0x7E0 → ECU 0x7E8)</span>
+    <div class="fig-h"><span class="cap"><b>Fig. 3</b> · UDS tester console: a simulated body controller on CAN (tester 0x7E0 → ECU 0x7E8)</span>
       <div class="ctrls"><button class="btn" id="ud-clear">Clear log</button><button class="btn" id="ud-power">Power-cycle ECU</button></div></div>
     <div class="fig-b">
       <div class="ud-top">
@@ -1275,9 +1282,9 @@ tr.dx-hide{display:none}
   </figure>
 
   <h2>How the ECU decides: the request validation flow</h2>
-  <p>Before an ECU executes anything, it runs the same checks in a fixed order, and the first check that fails decides the NRC. That is why a request in the wrong session gets 0x7F, not 0x33, even if it would also fail the security check. Implementations may leave out checks that cannot fail in their design. The path of the last request you sent in Fig. 2 is highlighted.</p>
+  <p>Before an ECU executes anything, it runs the same checks in a fixed order, and the first check that fails decides the NRC. That is why a request in the wrong session gets 0x7F, not 0x33, even if it would also fail the security check. Implementations may leave out checks that cannot fail in their design. The path of the last request you sent in Fig. 3 is highlighted.</p>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 3</b> · General server response behaviour (simplified from ISO 14229-1)</span></div>
+    <div class="fig-h"><span class="cap"><b>Fig. 4</b> · General server response behaviour (simplified from ISO 14229-1)</span></div>
     <div class="fig-b scroll"><div id="dg-udsflow"></div></div>
     <div class="fig-f">Before these checks the server may reject a request with NRC 0x21 (busy) or 0x22 if another tester already has a diagnostic task running. The 2020 edition adds an authentication check (NRC 0x34 authenticationRequired) next to the security check. Grey NRCs are suppressed for functionally addressed requests.</div>
   </figure>
@@ -1331,7 +1338,7 @@ tr.dx-hide{display:none}
   </ul>
   <p>Changing session has side effects. Entering a non-default session relocks security and stops functions that relied on the unlocked level; ResponseOnEvent (0x86) events stop. Returning to the default session ends everything the default session does not support, re-enables normal communication and DTC setting, and restarts ResponseOnEvent. If the tester goes quiet for longer than <b>S3<sub>Server</sub></b> (5 s), the ECU falls back to the default session on its own, which is why testers send TesterPresent (<code>3E 80</code>) every 2 s or so.</p>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 4</b> · Session transitions (left) and response timing with response pending (right)</span></div>
+    <div class="fig-h"><span class="cap"><b>Fig. 5</b> · Session transitions (left) and response timing with response pending (right)</span></div>
     <div class="fig-b"><div class="scroll"><div id="dg-sess"></div></div><div class="ss-info" id="ss-info" aria-live="polite"></div></div>
     <div class="fig-f">The positive response to 0x10 tells the tester the timing this session uses: <code>50 03 00 32 01 F4</code> means P2<sub>Server_max</sub> = 0x0032 × 1 ms = 50 ms and P2*<sub>Server_max</sub> = 0x01F4 × 10 ms = 5000 ms.</div>
   </figure>
@@ -1376,7 +1383,7 @@ tr.dx-hide{display:none}
       <tr><td><b>Mixed</b></td><td>As normal or normal fixed, plus an address extension byte, for nodes on other subnets behind a gateway</td><td>29-bit: 0x18CE<i>TTSS</i> physical, 0x18CD<i>TTSS</i> functional</td></tr>
     </tbody></table></div>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 5</b> · ISO-TP segmentation: how a message becomes CAN frames</span></div>
+    <div class="fig-h"><span class="cap"><b>Fig. 6</b> · ISO-TP segmentation: how a message becomes CAN frames</span></div>
     <div class="fig-b">
       <div class="bt-grid">
         <label style="grid-column:1/-1">UDS message <i>hex</i><input type="text" id="tp-hex" spellcheck="false" autocomplete="off" value="62 F1 90 56 52 47 30 41 45 32 30 32 36 44 30 30 30 30 30 31"></label>
@@ -1444,7 +1451,7 @@ tr.dx-hide{display:none}
       </tbody></table></div>
   </div>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 6</b> · A DoIP session: from activation line to the VIN</span>
+    <div class="fig-h"><span class="cap"><b>Fig. 7</b> · A DoIP session: from activation line to the VIN</span>
       <div class="ctrls"><button class="btn pri" id="di-step">Next step</button><button class="btn" id="di-run">Run</button><button class="btn" id="di-reset">Reset</button></div></div>
     <div class="fig-b">
       <div class="ud-opts"><label><input type="checkbox" id="di-skip"> Skip routing activation</label><label><input type="checkbox" id="di-bad"> Address an unknown ECU (0x2000)</label></div>
@@ -1478,7 +1485,7 @@ tr.dx-hide{display:none}
       <tr><td class="num">7</td><td>warningIndicatorRequested (WIR)</td><td>the ECU is asking for a warning lamp, e.g. the MIL</td></tr>
     </tbody></table></div>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 7</b> · DTC status byte simulator: one monitor over several operation cycles</span>
+    <div class="fig-h"><span class="cap"><b>Fig. 8</b> · DTC status byte simulator: one monitor over several operation cycles</span>
       <div class="ctrls"><button class="btn warn" id="dt-fail">Test failed</button><button class="btn" id="dt-pass">Test passed</button><button class="btn pri" id="dt-cyc">End operation cycle</button><button class="btn" id="dt-clr">14 FF FF FF · Clear</button></div></div>
     <div class="fig-b">
       <div class="bt-grid">
@@ -1540,7 +1547,7 @@ tr.dx-hide{display:none}
     <li><b>Phase 2, optional:</b> runs in the application after the restart: write identification data, clear old DTCs, write adaptation or coding data.</li>
   </ul>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 8</b> · A typical reprogramming sequence, with a download time estimate</span>
+    <div class="fig-h"><span class="cap"><b>Fig. 9</b> · A typical reprogramming sequence, with a download time estimate</span>
       <div class="ctrls"><button class="btn pri" id="fl-step">Next step</button><button class="btn" id="fl-run">Run</button><button class="btn" id="fl-reset">Reset</button></div></div>
     <div class="fig-b">
       <div class="fl-wrap"><ol class="fl-list" id="fl-list"></ol><div class="fl-det" id="fl-det"></div></div>
@@ -1577,7 +1584,7 @@ tr.dx-hide{display:none}
       <tr><td class="num">09</td><td>Vehicle information (VIN, calibration IDs)</td></tr>
     </tbody></table></div>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 9</b> · DTC decoder and PID calculator</span></div>
+    <div class="fig-h"><span class="cap"><b>Fig. 10</b> · DTC decoder and PID calculator</span></div>
     <div class="fig-b">
       <div class="bt-grid">
         <label>Trouble code<input type="text" id="ob-dtc" value="P0301" spellcheck="false"></label>
@@ -1607,7 +1614,7 @@ tr.dx-hide{display:none}
   <h2>Inside the ECU: the AUTOSAR diagnostic stack</h2>
   <p>In a Classic AUTOSAR ECU, diagnostics is split over a few basic-software modules, generated from the OEM's diagnostic description rather than hand-written.</p>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 10</b> · Diagnostic modules in Classic AUTOSAR</span></div>
+    <div class="fig-h"><span class="cap"><b>Fig. 11</b> · Diagnostic modules in Classic AUTOSAR</span></div>
     <div class="fig-b"><div class="scroll"><div id="dg-dcm"></div></div><div class="am-info" id="am-info" aria-live="polite"></div></div>
     <div class="fig-f">Click any block to see what the module does. Requests arrive through CanTp or DoIP, are routed by PduR to the Dcm, and are answered either by the Dcm itself, by the Dem (fault memory) or by application software through RTE callbacks.</div>
   </figure>
@@ -2332,5 +2339,33 @@ cells.forEach(c=>{c.addEventListener('click',e=>{e.stopPropagation();show(c.data
 .dx-stack [data-k]{cursor:pointer;transition:box-shadow .12s}
 .dx-stack [data-k]:hover,.dx-stack [data-k]:focus-visible{box-shadow:inset 0 0 0 2px var(--signal);outline:none}
 .dx-stack [data-k].stk-on{box-shadow:inset 0 0 0 3px var(--signal)}
+</style>
+<style>
+.an-key{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.an-key .an-b{padding:3px 10px;min-width:0}
+.an-key .an-b b{font-size:11px}
+.an-ex{display:grid;grid-template-columns:minmax(150px,190px) 230px 28px minmax(0,1fr);gap:8px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--rule)}
+.an-key + .an-ex{border-top:0;padding-top:4px}
+.an-t b{display:block;font:600 14.5px var(--f-body)}
+.an-t span{font:12px var(--f-mono);color:var(--ink-2)}
+.an-dir{display:block;font:600 10px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin-bottom:4px}
+.an-neg .an-msg:last-child .an-dir{color:var(--bad)}
+.an-row{display:flex;flex-wrap:wrap;gap:5px}
+.an-arrow{font-size:20px;color:var(--ink-2);text-align:center;padding-top:14px}
+.an-b{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:46px;padding:5px 9px;border:1px solid var(--rule-2);border-radius:6px;background:var(--paper)}
+.an-b b{font:600 14px var(--f-mono);white-space:nowrap}
+.an-b small{font:10.5px var(--f-body);color:var(--ink-2);white-space:nowrap;margin-top:1px}
+.an-b.f-sid{background:var(--sheet);border-color:var(--ink-2)}
+.an-b.f-sub{background:var(--signal-soft);border-color:var(--signal)}
+.an-b.f-id{background:var(--warn-soft);border-color:var(--warn)}
+.an-b.f-dat{background:var(--accent-soft);border-color:var(--accent)}
+.an-b.f-neg{background:var(--ink);border-color:var(--ink)}
+.an-b.f-neg b,.an-b.f-neg small{color:var(--paper)}
+.an-b.f-nrc{background:var(--bad-soft);border-color:var(--bad)}
+.an-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 26px}
+.an-rules > div{padding:12px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.an-rules > div > b{display:block;font:600 14px var(--f-body);margin-bottom:3px}
+.an-rules p{margin:0;font-size:14px;line-height:1.5}
+@media (max-width:760px){.an-ex{grid-template-columns:minmax(0,1fr)}.an-arrow{transform:rotate(90deg);padding:0;text-align:left;width:20px}.an-rules{grid-template-columns:minmax(0,1fr)}}
 </style>
 </body></html>
