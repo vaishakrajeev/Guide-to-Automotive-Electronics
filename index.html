@@ -6563,6 +6563,16 @@ document.querySelectorAll('figure.fig').forEach(fig=>{
 .fe-seg b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fe-seg small{display:block;color:var(--ink-2);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b-ctl{background:var(--paper)}.b-arb{background:var(--accent-soft)}.b-dat{background:var(--signal-soft)}.b-crc{background:var(--sheet)}.b-pad{background:var(--rule)}
+.b-e-pre{background:color-mix(in srgb,#8a8f98 14%,var(--paper))}.b-e-sfd{background:color-mix(in srgb,#8a8f98 30%,var(--paper))}
+.b-e-da{background:color-mix(in srgb,#2b7bd6 20%,var(--paper))}.b-e-sa{background:color-mix(in srgb,#14a3a3 22%,var(--paper))}
+.b-e-vl{background:color-mix(in srgb,#8b5cf6 20%,var(--paper))}.b-e-ty{background:color-mix(in srgb,#d4a017 24%,var(--paper))}
+.b-e-pl{background:color-mix(in srgb,#e8743b 22%,var(--paper))}.b-e-pad{background:color-mix(in srgb,#8a8f98 40%,var(--paper))}
+.b-e-fcs{background:color-mix(in srgb,#2f9e5b 22%,var(--paper))}
+.fe-frame .e-pre{background:color-mix(in srgb,#8a8f98 14%,var(--paper))}.fe-frame .e-sfd{background:color-mix(in srgb,#8a8f98 30%,var(--paper))}
+.fe-frame .e-da{background:color-mix(in srgb,#2b7bd6 20%,var(--paper))}.fe-frame .e-sa{background:color-mix(in srgb,#14a3a3 22%,var(--paper))}
+.fe-frame .e-vl{background:color-mix(in srgb,#8b5cf6 20%,var(--paper))}.fe-frame .e-ty{background:color-mix(in srgb,#d4a017 24%,var(--paper))}
+.fe-frame .e-pl{background:color-mix(in srgb,#e8743b 22%,var(--paper))}.fe-frame .e-pad{background:color-mix(in srgb,#8a8f98 40%,var(--paper))}
+.fe-frame .e-fcs{background:color-mix(in srgb,#2f9e5b 22%,var(--paper))}
 .fe-bytes{display:grid;grid-template-columns:repeat(16,minmax(34px,1fr));gap:3px;font:600 12px var(--f-mono);min-width:600px}
 .fe-by{position:relative;padding:14px 2px 5px;text-align:center;border:1px solid var(--rule-2);border-radius:4px}
 .fe-by i{position:absolute;top:1px;left:3px;font:600 8.5px var(--f-mono);font-style:normal;color:var(--ink-2);white-space:nowrap}
@@ -6735,14 +6745,14 @@ P.most={name:'MOST',
  sdv:['Obsolete for new vehicles.','Its functions now run on Ethernet with AVB/TSN (synchronised streams) and dedicated audio buses such as A2B.']};
 P.eth={name:'Automotive Ethernet',
  facts:[['Standards','IEEE 802.3bw 100BASE-T1, 802.3bp 1000BASE-T1, 802.3ch 2.5/5/10GBASE-T1, 802.3cg 10BASE-T1S; OPEN Alliance TC specs'],['Bit rate','10 Mbit/s to 10 Gbit/s'],['Payload','46–1500 bytes per frame (jumbo frames possible)'],['Topology','switched point-to-point over one unshielded twisted pair, full duplex; 10BASE-T1S also multidrop'],['Access','switches with queues; TSN adds time sync (802.1AS) and scheduled traffic (802.1Qbv)'],['Upper layers','IPv4/IPv6, UDP/TCP, SOME/IP, DoIP, AVB/TSN streams']],
- fields:[['Preamble','7 B','ctl',7,'0x55 repeated: lets the receiver lock onto the bit clock. Not part of the frame counted in the 64–1518 bytes.'],['SFD','1 B','ctl',1,'Start frame delimiter 0xD5: the frame starts after it.'],['Destination MAC','6 B','arb',6,'Receiver address; a multicast address is used for SOME/IP-SD or AVB streams.'],['Source MAC','6 B','arb',6,'Sender address.'],['802.1Q tag','4 B','ctl',4,'Optional VLAN tag: 0x8100, 3-bit priority (PCP) and 12-bit VLAN ID. Vehicles separate domains and traffic classes with VLANs.'],['EtherType','2 B','ctl',2,'Payload protocol: 0x0800 IPv4, 0x86DD IPv6, 0x22F0 AVTP, 0x88F7 PTP.'],['Payload','46–1500 B','dat',40,'At least 46 bytes (42 with a VLAN tag); short payloads are padded.'],['FCS','4 B','crc',4,'CRC-32 over destination address to payload.'],['IFG','12 B','ctl',6,'Inter-frame gap of 96 bit times before the next frame.']],
+ fields:[['Preamble','7 B','e-pre',7,'0x55 repeated: lets the receiver lock onto the bit clock. Not part of the frame counted in the 64–1518 bytes.'],['SFD','1 B','e-sfd',1,'Start frame delimiter 0xD5: the frame starts after it.'],['Destination MAC','6 B','e-da',6,'Receiver address; a multicast address is used for SOME/IP-SD or AVB streams.'],['Source MAC','6 B','e-sa',6,'Sender address.'],['802.1Q tag','4 B','e-vl',4,'Optional VLAN tag: 0x8100, 3-bit priority (PCP) and 12-bit VLAN ID. Vehicles separate domains and traffic classes with VLANs.'],['EtherType','2 B','e-ty',2,'Payload protocol: 0x0800 IPv4, 0x86DD IPv6, 0x22F0 AVTP, 0x88F7 PTP.'],['Payload','46–1500 B','e-pl',40,'At least 46 bytes (42 with a VLAN tag); short payloads are padded.'],['FCS','4 B','e-fcs',4,'CRC-32 over destination address to payload.'],['IFG','12 B','ctl',6,'Inter-frame gap of 96 bit times before the next frame.']],
  wire:{inputs:[['dst','Destination MAC','text','01 00 5E 40 FF FB','hex, 6 bytes'],['src','Source MAC','text','02 00 00 00 00 0A','hex, 6 bytes'],['vlan','VLAN','select','1',[['1','tagged'],['0','untagged']]],['vid','VLAN ID / PCP','text','20 5','VID (hex) and PCP 0–7'],['et','EtherType','text','0800','hex'],['data','Payload','text','45 00 00 1C','hex'],['br','PHY','select','100',[['10','10BASE-T1S'],['100','100BASE-T1'],['1000','1000BASE-T1']]]],
   run(v){const dst=parseHex(v.dst),src=parseHex(v.src),et=parseInt(v.et,16),pl=parseHex(v.data);const vv=v.vid.trim().split(/\s+/),vid=parseInt(vv[0],16),pcp=+(vv[1]||0),tag=v.vlan==='1';
    if(!dst||dst.length!==6||!src||src.length!==6)return {err:'MAC addresses need 6 bytes'};if(!(et>=0&&et<=0xFFFF))return {err:'EtherType 0000–FFFF'};if(!pl||pl.length>1500)return {err:'Payload: whole bytes, at most 1500'};if(tag&&!(vid>=0&&vid<=0xFFF&&pcp>=0&&pcp<=7))return {err:'VLAN ID 000–FFF, PCP 0–7'};
    const minP=tag?42:46,pad=Math.max(0,minP-pl.length);const fr=[];const seg=[];const put=(name,cls,bytes)=>{seg.push([name,cls,fr.length,bytes.length]);fr.push(...bytes)};
-   put('DA','arb',dst);put('SA','arb',src);if(tag)put('VLAN','ctl',[0x81,0x00,(pcp<<5)|(vid>>8),vid&255]);put('Type','ctl',[et>>8,et&255]);put('Payload','dat',pl);if(pad)put('Pad','pad',Array(pad).fill(0));
-   let c=0xFFFFFFFF;for(const b of fr){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1))}c=(c^0xFFFFFFFF)>>>0;const fcs=[c&255,(c>>>8)&255,(c>>>16)&255,(c>>>24)&255];put('FCS','crc',fcs);
-   const all=[[ 'Preamble','ctl',Array(7).fill(0x55)],['SFD','ctl',[0xD5]]];let cells=all.map(([n,c,b])=>b.map((x,i)=>[x,c,i?'':n])).flat();
+   put('DA','e-da',dst);put('SA','e-sa',src);if(tag)put('VLAN','e-vl',[0x81,0x00,(pcp<<5)|(vid>>8),vid&255]);put('Type','e-ty',[et>>8,et&255]);put('Payload','e-pl',pl);if(pad)put('Pad','e-pad',Array(pad).fill(0));
+   let c=0xFFFFFFFF;for(const b of fr){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1))}c=(c^0xFFFFFFFF)>>>0;const fcs=[c&255,(c>>>8)&255,(c>>>16)&255,(c>>>24)&255];put('FCS','e-fcs',fcs);
+   const all=[[ 'Preamble','e-pre',Array(7).fill(0x55)],['SFD','e-sfd',[0xD5]]];let cells=all.map(([n,c,b])=>b.map((x,i)=>[x,c,i?'':n])).flat();
    seg.forEach(([n,cls,st,len])=>{for(let i=0;i<len;i++)cells.push([fr[st+i],cls,i?'':n])});
    const grid='<div class="fe-bytes">'+cells.map(([x,c,n])=>`<span class="fe-by b-${c}">${n?`<i>${n}</i>`:''}${hx(x)}</span>`).join('')+'</div>';
    const bitsWire=(fr.length+8+12)*8,rate=+v.br*1e6,t=bitsWire/rate;
