@@ -1688,7 +1688,18 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
         <div class="ctl" style="flex:3">IFS<small>3</small></div>
       </div>
     </div>
-    <div class="fig-f">After five identical bits the transmitter inserts one opposite bit (bit stuffing) so receivers keep their clocks in sync. CAN FD adds the FDF and BRS bits and switches to the fast data rate after BRS.</div>
+    <div class="fig-b cw-gen">
+      <h3 class="cw-h">On the wire, bit by bit</h3>
+      <div class="bt-grid">
+        <label><span>Identifier <i>(hex, 000–7FF)</i></span><input type="text" id="cw-id" value="1A4" spellcheck="false" autocomplete="off"></label>
+        <label style="grid-column:span 2"><span>Data field <i>(hex, 0–8 bytes)</i></span><input type="text" id="cw-data" value="3C" spellcheck="false" autocomplete="off"></label>
+        <label><span>Bit rate</span><select id="cw-br"><option value="125000">125 kbit/s</option><option value="250000">250 kbit/s</option><option value="500000" selected>500 kbit/s</option><option value="1000000">1 Mbit/s</option></select></label>
+      </div>
+      <div class="state" id="cw-sum"></div>
+      <div class="cw-leg"><span class="cw-k cw-f-ctl">control</span><span class="cw-k cw-f-arb">arbitration</span><span class="cw-k cw-f-dat">data</span><span class="cw-k cw-f-crc">CRC</span><span class="cw-k cw-stuff">S = stuff bit</span><span>Line low = dominant (0) · line high = recessive (1)</span></div>
+      <div id="cw-wave" class="cw-wave"></div>
+    </div>
+    <div class="fig-f">Type an identifier and data bytes: DLC, CRC-15 and stuff bits are recalculated, and the wave shows what a scope on the bus would see (logic level, ACK slot as driven by the receivers). After five identical bits the transmitter inserts one opposite bit (bit stuffing) so receivers keep their clocks in sync. CAN FD adds the FDF and BRS bits and switches to the fast data rate after BRS.</div>
   </figure>
 
   <h2>CAN arbitration</h2>
@@ -6515,5 +6526,63 @@ document.querySelectorAll('figure.fig').forEach(fig=>{
   const hint=fig.querySelector('.fig-f');if(hint&&!/Click any/.test(hint.textContent))hint.insertAdjacentHTML('afterbegin','Click a block or label for a short explanation. ');
 });
 })();
+</script>
+<style>
+.cw-gen{border-top:1px dashed var(--rule-2)}
+.cw-h{margin:0 0 10px;font:600 15px var(--f-body)}
+.cw-leg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px;color:var(--ink-2);margin:4px 0 8px}
+.cw-k{display:inline-block;padding:2px 8px;border:1px solid var(--rule-2);border-radius:4px;font:600 11px var(--f-mono);color:var(--ink)}
+.cw-f-ctl{background:var(--paper)}.cw-f-arb{background:var(--accent-soft)}.cw-f-dat{background:var(--signal-soft)}.cw-f-crc{background:var(--sheet)}
+.cw-k.cw-stuff{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.cw-wave{overflow-x:auto}
+.cw-wave svg{display:block;width:100%;min-width:640px;height:auto}
+.cw-wave .b-ctl{fill:var(--paper)}.cw-wave .b-arb{fill:var(--accent-soft)}.cw-wave .b-dat{fill:var(--signal-soft)}.cw-wave .b-crc{fill:var(--sheet)}
+.cw-wave .b-stuff{fill:var(--bad-soft)}
+.cw-wave .cell{stroke:var(--rule);stroke-width:.6}
+.cw-wave .wv{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
+.cw-wave .bv{font:600 10.5px var(--f-mono);fill:var(--ink);text-anchor:middle}
+.cw-wave .bv.st{fill:var(--bad)}
+.cw-wave .fl{font:600 9.5px var(--f-mono);fill:var(--ink-2)}
+.cw-wave .ix{font:9px var(--f-mono);fill:var(--ink-2)}
+</style>
+<script>
+/* Fig 7.2: on-wire bit generator */
+(()=>{const idI=document.getElementById('cw-id');if(!idI)return;
+const dI=document.getElementById('cw-data'),brI=document.getElementById('cw-br'),sum=document.getElementById('cw-sum'),wave=document.getElementById('cw-wave');
+const bitsOf=(v,n)=>[...Array(n)].map((_,k)=>(v>>(n-1-k))&1);
+function crc15(bits){let c=0;for(const b of bits){const n=b^((c>>14)&1);c=(c<<1)&0x7FFF;if(n)c^=0x4599}return c}
+function run(){
+  const idT=idI.value.replace(/^0x/i,'').trim(),id=parseInt(idT,16);
+  const dT=dI.value.replace(/0x/gi,'').replace(/[^0-9a-f]/gi,'');
+  const err=[];if(!/^[0-9a-f]{1,3}$/i.test(idT)||id>0x7FF)err.push('Identifier must be 000–7FF');
+  if(dT.length%2)err.push('Data needs whole bytes (two hex digits each)');if(dT.length>16)err.push('Classical CAN carries at most 8 data bytes');
+  idI.classList.toggle('bad',/Identifier/.test(err.join()));dI.classList.toggle('bad',/Data|8 data/.test(err.join()));
+  if(err.length){sum.innerHTML=err.map(e=>`<span class="chip bad">${e}</span>`).join('');wave.innerHTML='';return}
+  const data=[];for(let k=0;k<dT.length;k+=2)data.push(parseInt(dT.substr(k,2),16));
+  const F=[];const add=(name,cls,bits)=>F.push({name,cls,bits});
+  add('SOF','ctl',[0]);add('ID 0x'+id.toString(16).toUpperCase().padStart(3,'0'),'arb',bitsOf(id,11));add('RTR','arb',[0]);add('IDE','ctl',[0]);add('r0','ctl',[0]);add('DLC '+data.length,'ctl',bitsOf(data.length,4));
+  data.forEach((x,k)=>add('D'+k+' 0x'+x.toString(16).toUpperCase().padStart(2,'0'),'dat',bitsOf(x,8)));
+  const pre=F.flatMap(f=>f.bits);const crc=crc15(pre);add('CRC 0x'+crc.toString(16).toUpperCase().padStart(4,'0'),'crc',bitsOf(crc,15));
+  // stuffing over SOF..CRC
+  const seq=[];let run=0,last=-1;
+  F.forEach((f,fi)=>f.bits.forEach(b=>{seq.push({b,fi,st:false});if(b===last)run++;else{run=1;last=b}if(run===5){const sb=1-b;seq.push({b:sb,fi,st:true});last=sb;run=1}}));
+  const nStuff=seq.filter(x=>x.st).length;
+  const tail=[['DEL','crc',[1]],['ACK','ctl',[0]],['DEL','ctl',[1]],['EOF','ctl',[1,1,1,1,1,1,1]],['IFS','ctl',[1,1,1]]];
+  tail.forEach(([n,c,b])=>{F.push({name:n,cls:c,bits:b});b.forEach(x=>seq.push({b:x,fi:F.length-1,st:false}))});
+  const br=+brI.value,us=seq.length/br*1e6;
+  sum.innerHTML=`<span class="chip">DLC ${data.length}</span><span class="chip sig">CRC-15 0x${crc.toString(16).toUpperCase().padStart(4,'0')}</span><span class="chip">${pre.length+15} bits SOF → CRC</span><span class="chip ${nStuff?'warn':''}">${nStuff} stuff bit${nStuff===1?'':'s'}</span><span class="chip">${seq.length} bits incl. EOF + IFS</span><span class="chip good">${us<1000?us.toFixed(1)+' µs':(us/1000).toFixed(2)+' ms'} at ${br/1000} kbit/s</span>`;
+  // draw
+  const per=40,cw=20,top=16,bh=18,lh=30,rowH=top+bh+lh+30,W=per*cw+20;let o='';const rows=Math.ceil(seq.length/per);
+  for(let r=0;r<rows;r++){const y0=r*rowH,seg=seq.slice(r*per,r*per+per);let path='',prevFi=-1;
+    seg.forEach((x,k)=>{const X=10+k*cw,f=F[x.fi];
+      o+=`<rect class="cell b-${x.st?'stuff':f.cls}" x="${X}" y="${y0+top}" width="${cw}" height="${bh+lh}"/>`;
+      if(x.fi!==prevFi){let n2=0;while(k+n2<seg.length&&seg[k+n2].fi===x.fi)n2++;const room=n2*cw-1,fits=t=>t.length*5.6<=room;const lab=fits(f.name)?f.name:fits(f.name.split(' ')[0])?f.name.split(' ')[0]:'';if(lab)o+=`<text class="fl" x="${X+2}" y="${y0+top-4}">${lab}</text>`;if(k>0)o+=`<line x1="${X}" x2="${X}" y1="${y0+top-12}" y2="${y0+top+bh+lh}" stroke="var(--ink-2)" stroke-width="1"/>`;prevFi=x.fi}
+      o+=`<text class="bv${x.st?' st':''}" x="${X+cw/2}" y="${y0+top+13}">${x.st?'S':x.b}</text>`;
+      const yl=y0+top+bh+(x.b?6:lh-6);path+=(k?`L${X} ${yl}`:`M${X} ${yl}`)+`L${X+cw} ${yl}`});
+    o+=`<path class="wv" d="${path}"/>`;
+    o+=`<text class="ix" x="10" y="${y0+top+bh+lh+12}">bit ${r*per+1}</text>`;
+  }
+  wave.innerHTML=`<svg viewBox="0 0 ${W} ${rows*rowH}" role="img" aria-label="CAN frame bits on the wire">${o}</svg>`}
+[idI,dI].forEach(e=>e.addEventListener('input',run));brI.addEventListener('change',run);run();})();
 </script>
 </body></html>
