@@ -1689,7 +1689,13 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
       <p class="fe-cap" id="fe-note"></p>
     </div>
     <div class="fig-b cw-gen">
-      <h3 class="cw-h">3 · Where it fits</h3>
+      <h3 class="cw-h">3 · Typical topologies</h3>
+      <div class="tp-tabs" id="fe-tpt" role="tablist"></div>
+      <div class="tp-wrap" id="fe-tps"></div>
+      <div class="tp-desc" id="fe-tpd"></div>
+    </div>
+    <div class="fig-b cw-gen">
+      <h3 class="cw-h">4 · Where it fits</h3>
       <div class="fe-cards" id="fe-cards"></div>
     </div>
     <div class="fig-f">Field layouts follow the cited standards; MOST shows the MOST25 frame, Ethernet an IEEE 802.3 frame with an optional 802.1Q tag. CRCs for CAN, CAN FD, J1939, LIN, FlexRay and Ethernet are calculated from your input.</div>
@@ -6576,6 +6582,16 @@ document.querySelectorAll('figure.fig').forEach(fig=>{
 .fe-bytes{display:grid;grid-template-columns:repeat(16,minmax(34px,1fr));gap:3px;font:600 12px var(--f-mono);min-width:600px}
 .fe-by{position:relative;padding:14px 2px 5px;text-align:center;border:1px solid var(--rule-2);border-radius:4px}
 .fe-by i{position:absolute;top:1px;left:3px;font:600 8.5px var(--f-mono);font-style:normal;color:var(--ink-2);white-space:nowrap}
+.tp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tp-tabs button{font:600 12.5px var(--f-body);padding:6px 12px;border:1px solid var(--rule-2);border-radius:999px;background:var(--sheet);color:var(--ink);cursor:pointer}
+.tp-tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tp-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:8px;background:var(--paper);padding:6px}
+.tp-svg{display:block;width:100%;min-width:620px;height:auto}
+.tp-n{fill:var(--sheet);stroke:var(--ink-2);stroke-width:1.2}.tp-k{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}.tp-s{fill:var(--signal-soft);stroke:var(--signal);stroke-width:1.6}
+.tp-w{stroke:var(--ink-2);stroke-width:1.5;fill:none}.tp-bus{stroke-width:2.6;stroke:var(--ink)}.tp-w2{stroke:var(--accent);stroke-width:3}.tp-d{stroke-dasharray:6 4}.tp-ring{stroke:var(--signal);stroke-width:2}
+.tp-dot{fill:var(--ink)}.tp-r{fill:var(--paper);stroke:var(--signal);stroke-width:1.4}.tp-ah{fill:var(--signal)}.tp-lb{fill:var(--paper);stroke:var(--rule-2)}
+.tp-t{font:500 11px var(--f-body);fill:var(--ink);text-anchor:middle;dominant-baseline:middle}.tp-a{font:500 10px var(--f-mono);fill:var(--ink-2);stroke:var(--paper);stroke-width:4px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:middle}
+.tp-desc p{margin:10px 0 4px}.tp-desc ul{margin:0;padding-left:20px}.tp-desc li{margin:2px 0}
 .fe-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
 .fe-card{padding:12px 14px 6px;border:1px solid var(--rule);border-top:3px solid var(--rule-2);border-radius:8px;background:var(--sheet)}
 .fe-card.ok{border-top-color:var(--good)}.fe-card.bad{border-top-color:var(--bad)}.fe-card.warn{border-top-color:var(--warn)}.fe-card.sig{border-top-color:var(--signal)}
@@ -6766,6 +6782,113 @@ P.eth={name:'Automotive Ethernet',
  sdv:['The backbone of zonal and central-compute architectures.','TSN gives deterministic, time-synchronised communication for control and sensor fusion.','SOME/IP and SOVD enable service-oriented software and remote diagnostics; 10BASE-T1S brings Ethernet to the edge.']};
 const ORDER=['can','canfd','j1939','canxl','lin','flexray','most','eth'];
 
+/* ---------- Topology drawings ---------- */
+const TP=(()=>{
+ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const txt=(x,y,s,c='tp-t',a)=>{const ls=String(s).split('\n'),h=12;return `<text class="${c}" x="${x}" y="${y-(ls.length-1)*h/2}"${a?` style="text-anchor:${a}"`:''}>${ls.map((l,i)=>`<tspan x="${x}" dy="${i?h:0}">${esc(l)}</tspan>`).join('')}</text>`};
+ const N=(x,y,w,h,l,c='tp-n')=>`<rect class="${c}" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="5"/>`+txt(x,y,l);
+ const W=(x1,y1,x2,y2,c='tp-w')=>`<line class="${c}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+ const D=(x,y)=>`<circle class="tp-dot" cx="${x}" cy="${y}" r="3"/>`;
+ const R=(x,y,l)=>`<rect class="tp-r" x="${x-7}" y="${y-13}" width="14" height="26" rx="2"/>`+(l?txt(x,y+24,l,'tp-a'):'');
+ const A=(x,y,s,a)=>txt(x,y,s,'tp-a',a);
+ const svg=(h,inner)=>`<svg viewBox="0 0 720 ${h}" role="img" class="tp-svg"><defs><marker id="tpah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="tp-ah"/></marker></defs>${inner}</svg>`;
+ /* linear bus with nodes alternating above / below */
+ function bus(o){const y=o.y||130,x1=60,x2=660,pair=o.pair!==false,n=o.nodes.length;let s='';
+  const yb=pair?y+8:y;s+=W(x1,y,x2,y,'tp-w tp-bus');if(pair)s+=W(x1,yb,x2,yb,'tp-w tp-bus');
+  if(o.lines)s+=A(x1+4,y-10,o.lines[0],'start')+(pair?A(x1+4,yb+14,o.lines[1],'start'):'');
+  if(o.term){s+=R(x1-18,(y+yb)/2,o.term)+W(x1-18,y,x1,y)+W(x1-18,yb,x1,yb)+R(x2+18,(y+yb)/2,o.term)+W(x2,y,x2+18,y)+W(x2,yb,x2+18,yb)}
+  o.nodes.forEach((nd,i)=>{const l=nd.l||nd,c=nd.k?'tp-k':'tp-n',x=120+i*(480/Math.max(n-1,1)),up=o.oneSide||i%2===0;
+   const ny=up?y-80:yb+80,ey=up?ny+19:ny-19,by=up?y:yb;s+=W(x,ey,x,by)+D(x,by)+N(x,ny,112,38,l,c)});
+  (o.notes||[]).forEach(([x,yy,t,a])=>s+=A(x,yy,t,a));return svg(o.h||260,s)}
+ /* star: centre box, nodes around an ellipse */
+ function star(o){const cx=360,cy=o.cy||140,n=o.nodes.length;let s='';const pts=o.nodes.map((nd,i)=>{const a=-Math.PI/2+2*Math.PI*(i+.5)/n;return[cx+275*Math.cos(a),cy+100*Math.sin(a),nd]});
+  pts.forEach(([x,y,nd])=>{s+=W(cx,cy,x,y,nd.w||'tp-w');if(nd.ll){const mx=(cx+x)/2,my=(cy+y)/2;s+=`<rect class="tp-lb" x="${mx-38}" y="${my-8}" width="76" height="16" rx="8"/>`+A(mx,my,nd.ll)}});
+  pts.forEach(([x,y,nd])=>{s+=nd.bus?'':N(x,y,112,36,nd.l||nd,nd.k?'tp-k':'tp-n')});
+  pts.filter(p=>p[2].bus).forEach(([x,y,nd])=>{const bx1=x-80,bx2=x+80;s+=W(bx1,y,bx2,y,'tp-w tp-bus')+D(x,y)+R(bx1-10,y,'')+R(bx2+10,y,'');nd.bus.forEach((b,j)=>{const nx=bx1+30+j*50;s+=W(nx,y,nx,y+26)+D(nx,y)+N(nx,y+40,46,26,b)});s+=A(x,y-12,nd.l)});
+  s+=N(cx,cy,o.cw||150,44,o.center,'tp-s');(o.notes||[]).forEach(([x,yy,t,a])=>s+=A(x,yy,t,a));return svg(o.h||280,s)}
+ return{txt,N,W,D,R,A,svg,bus,star};
+})();
+const TOPO={
+ can:[
+  {n:'Linear bus',d:'One twisted pair (CAN_H, CAN_L) runs through the vehicle; every ECU taps in with a short stub. A 120 Ω resistor at each physical end matches the cable impedance so reflections die out.',
+   tips:['Total termination about 60 Ω between CAN_H and CAN_L (measure with power off).','Stubs as short as possible: about 0.3 m at 1 Mbit/s.','Length limited by bit time: about 40 m at 1 Mbit/s, 100 m at 500 kbit/s, 500 m at 125 kbit/s.'],
+   s:()=>TP.bus({nodes:['Engine ECU','ABS / ESC','Transmission','Gateway','Steering','Airbag'],term:'120 Ω',lines:['CAN_H','CAN_L']})},
+  {n:'Domain buses + gateway',d:'Cars use several CAN buses split by function and criticality. A central gateway routes only the needed signals between them and owns the diagnostic connector.',
+   tips:['Keeps bus load below about 50–60 % per bus.','A fault or flood on one bus does not spread to the others.','The gateway is also the natural firewall for diagnostic access.'],
+   s:()=>{const {N,W,D,A,svg,R}=TP;let s=N(360,42,150,40,'Central gateway','tp-k')+N(600,42,120,34,'OBD-II connector')+W(435,42,540,42);
+    [['Powertrain CAN',120,['ECM','TCU','BMS']],['Chassis CAN',360,['ABS','EPS','ADAS']],['Body CAN',600,['BCM','Doors','HVAC']]].forEach(([t,x,ns])=>{const y=150;s+=W(x-100,y,x+100,y,'tp-w tp-bus')+R(x-106,y,'')+R(x+106,y,'')+A(x,y-14,t);
+     s+=`<path class="tp-w" d="M360 62 V100 H${x} V${y}"/>`+D(x,y);ns.forEach((nn,j)=>{const nx=x-65+j*65;s+=W(nx,y,nx,y+40)+D(nx,y)+N(nx,y+58,56,30,nn)})});return svg(240,s)}}],
+ canfd:[
+  {n:'Linear bus',d:'Same wiring as classical CAN, but the fast data phase makes reflections matter much more. A clean linear bus with very short stubs is the safe choice at 2 Mbit/s and above.',
+   tips:['120 Ω at both ends; stubs well under 0.3 m at 5 Mbit/s.','All nodes must use matching bit timing and transmitter delay compensation.','Classical-CAN-only nodes cannot share the bus.'],
+   s:()=>TP.bus({nodes:['Zone ECU','Radar','Camera ECU','BMS','Inverter','Gateway'],term:'120 Ω',lines:['CAN_H','CAN_L']})},
+  {n:'Passive star (SIC)',d:'Several branches meet at one splice. Without help this rings badly at FD rates; SIC transceivers (CiA 601-4) actively damp the ringing so star and hybrid layouts work up to about 5–8 Mbit/s.',
+   tips:['Termination is often split: 2 × 60 Ω + capacitor at the star point, or at the two farthest nodes.','Keep branch lengths similar.','Needs SIC transceivers in every node.'],
+   s:()=>TP.star({center:'Star point\n(termination)',nodes:['ECU A','ECU B','ECU C','ECU D','ECU E','ECU F']})}],
+ j1939:[
+  {n:'Backbone + stubs',d:'Trucks, buses and off-highway machines use one shielded or unshielded twisted-pair backbone with 120 Ω terminators and short drops to each ECU and to the 9-pin diagnostic connector.',
+   tips:['J1939-15: backbone up to 40 m, stubs up to 3 m, up to 30 ECUs at 250 kbit/s (J1939-14: 500 kbit/s, shorter stubs).','Terminators are separate plug-in parts on the backbone ends, not inside ECUs.','The diagnostic connector (Deutsch 9-pin) sits on a stub.'],
+   s:()=>TP.bus({nodes:['Engine','Transmission','Brakes (EBS)','Retarder','Instrument\ncluster','Diagnostic\nconnector'],term:'120 Ω',lines:['CAN_H','CAN_L']})},
+  {n:'Tractor–trailer',d:'The tractor and each trailer have their own networks. The link between them is ISO 11992 (point-to-point CAN through the ISO 7638 connector), bridged by gateways, so a coupled trailer never loads the tractor bus.',
+   tips:['ISO 11992-2 carries brake and running-gear data; -3 other equipment.','Agricultural machines use ISOBUS (ISO 11783), built on J1939.'],
+   s:()=>{const {N,W,D,A,svg,R}=TP;let s=A(180,30,'Tractor J1939 network')+A(560,30,'Trailer network');
+    s+=W(40,120,320,120,'tp-w tp-bus')+R(34,120,'')+R(326,120,'');['Engine','Transmission','EBS'].forEach((t,i)=>{const x=80+i*90;s+=W(x,120,x,82)+D(x,120)+N(x,64,80,32,t)});
+    s+=W(300,120,300,160)+D(300,120)+N(300,180,110,36,'Tractor gateway','tp-k');
+    s+=`<path class="tp-w tp-w2 tp-d" d="M355 180 H445"/>`+A(400,168,'ISO 11992')+A(400,200,'ISO 7638 plug');
+    s+=N(500,180,110,36,'Trailer EBS','tp-k')+W(500,162,500,120)+D(500,120)+W(480,120,690,120,'tp-w tp-bus')+R(474,120,'')+R(696,120,'');['Axle module','Lights','Body ECU'].forEach((t,i)=>{const x=[535,605,670][i];s+=W(x,120,x,82)+D(x,120)+N(x,64,62,30,t)});return svg(220,s)}}],
+ canxl:[
+  {n:'Linear bus',d:'CAN XL keeps the CAN bus topology. In the fast phase SIC XL transceivers switch to a push-pull mode, so the bus must be clean: short stubs, correct termination, controlled length.',
+   tips:['Typically up to about 40 m at 10 Mbit/s data phase.','120 Ω at both ends.','CAN FD and CAN XL nodes can share the bus if all use SIC XL-compatible transceivers.'],
+   s:()=>TP.bus({nodes:['Zone controller','Lidar','Seat ECU','Light ECU','Door ECU','Sensor hub'],term:'120 Ω',lines:['CAN_H','CAN_L']})},
+  {n:'Zonal edge',d:'Below a zone controller, one CAN XL bus collects several small ECUs. Because CAN XL can tunnel Ethernet frames (SDT), the edge nodes can talk IP-based services to the central computer without an Ethernet PHY each.',
+   tips:['Ethernet backbone above, CAN XL below.','VCID splits one cable into several virtual networks.','CANsec protects the link layer.'],
+   s:()=>{const {N,W,D,A,svg,R}=TP;let s=N(360,36,180,40,'Central computer','tp-s')+W(360,56,360,104,'tp-w tp-w2')+A(372,80,'Automotive Ethernet','start')+N(360,124,170,40,'Zone controller','tp-k');
+    s+=W(360,144,360,196)+D(360,196)+W(100,196,620,196,'tp-w tp-bus')+R(92,196,'')+R(628,196,'')+A(110,184,'CAN XL','start');['Sensor','Actuator','Small ECU','IP node (SDT)'].forEach((t,i)=>{const x=160+i*130;s+=W(x,196,x,232)+D(x,196)+N(x,250,108,34,t)});return svg(280,s)}}],
+ lin:[
+  {n:'Commander + responders',d:'One single wire plus ground. The commander has a 1 kΩ pull-up to battery and runs the schedule; responders hang on the same wire with 30 kΩ pull-ups. No termination resistors are needed at these slow edges.',
+   tips:['Up to 40 m and 16 nodes (1 commander + 15 responders).','Signal levels relative to battery and local ground (about 40 % / 60 %).','Usually local to one area: a door, the roof, a seat.'],
+   s:()=>TP.bus({pair:false,oneSide:false,nodes:[{l:'Commander\n(1 kΩ pull-up)',k:1},'Window motor','Mirror','Door lock','Switch panel','Ambient light'],lines:['LIN (single wire, VBAT level)'],notes:[[60,250,'Ground through the chassis / harness','start']]})},
+  {n:'Sub-bus below CAN',d:'Each LIN cluster is a local sub-network below an ECU that sits on CAN (or below a zone controller). The commander ECU translates between the backbone and its LIN responders.',
+   tips:['Cheap smart actuators stay off the main bus.','Diagnostics reach LIN nodes through the commander.','Software updates for LIN nodes also go through it.'],
+   s:()=>{const {N,W,D,A,svg}=TP;let s=W(40,70,680,70,'tp-w tp-bus')+A(46,58,'CAN backbone','start')+N(360,30,120,32,'Gateway')+W(360,46,360,70)+D(360,70);
+    [['Body ECU',180,['Rain sensor','Wiper','Sunroof']],['Door ECU',540,['Window','Mirror','Lock']]].forEach(([t,x,ns])=>{s+=W(x,70,x,110)+D(x,70)+N(x,128,140,40,t+'\nLIN commander','tp-k');s+=W(x,146,x,190)+W(x-140,190,x+140,190,'tp-w tp-bus')+D(x,190)+A(x-138,180,'LIN','start');ns.forEach((nn,j)=>{const nx=x-100+j*100;s+=W(nx,190,nx,222)+D(nx,190)+N(nx,238,84,30,nn)})});return svg(270,s)}}],
+ flexray:[
+  {n:'Dual-channel bus',d:'Two independent buses, channel A and channel B. Critical nodes connect to both for redundancy or double bandwidth; others use one channel only. Each bus is terminated at its ends.',
+   tips:['80–110 Ω terminations; bus length up to about 24 m per channel.','A node can be single- or dual-channel.','Long passive buses limit how many nodes fit at 10 Mbit/s.'],
+   s:()=>{const {N,W,D,A,svg,R}=TP;let s='';[[110,'Channel A'],[160,'Channel B']].forEach(([y,t])=>{s+=W(60,y,660,y,'tp-w tp-bus')+R(46,y,'')+R(674,y,'')+A(66,y-10,t,'start')});
+    [['Steering\n(A+B)',1],['Brake\n(A+B)',1],['Damper\n(A)',0],['Engine\n(A+B)',1],['Body\n(A)',0]].forEach(([t,b],i)=>{const x=140+i*110;s+=W(x,68,x,110)+D(x,110);if(b){s+=`<path class="tp-w" d="M${x+10} 68 V160"/>`+D(x+10,160)}s+=N(x+5,48,96,40,t,b?'tp-k':'tp-n')});return svg(200,s)}},
+  {n:'Active star',d:'An active star coupler regenerates the signal and connects point-to-point branches. A fault on one branch is cut off and does not disturb the rest; two stars give separate channels A and B.',
+   tips:['Each branch is a short, terminated point-to-point link.','Branch faults are isolated by the star.','Adds a star device and a small delay per star.'],
+   s:()=>TP.star({center:'Active star\ncoupler',nodes:['Steering','Brake FL','Brake FR','Damper','Engine','Chassis ECU']})},
+  {n:'Hybrid',d:'Star and bus mixed: some branches of the active star are short passive buses with two or three nodes. This is how real FlexRay networks usually look.',
+   tips:['Balances cost (fewer star ports) against robustness.','Each bus segment is terminated at its ends.'],
+   s:()=>TP.star({center:'Active star',h:300,nodes:['Steering','Brake ECU',{l:'Passive bus branch',bus:['N1','N2','N3']},'Engine','Damper']})}],
+ most:[
+  {n:'Ring',d:'MOST nodes form a unidirectional ring: each node receives on one fibre and transmits on the next. The timing master (usually the head unit) generates the frame clock; every other node locks to it.',
+   tips:['MOST25 / 50 / 150: plastic optical fibre (MOST50 also electrical UTP), up to 64 nodes.','Data passes every node in turn, so ring latency grows with node count.','A single broken fibre or a dead node stops the whole ring; ring-break diagnostics locate it.'],
+   s:()=>{const {N,A,svg}=TP;const cx=360,cy=135,ns=[{l:'Head unit\n(timing master)',k:1},'Amplifier','CD / media','Rear-seat\ndisplay','Navigation','Telephone','Speech module'],n=ns.length;let s='';
+    const p=ns.map((_,i)=>{const a=-Math.PI/2+2*Math.PI*i/n;return[cx+270*Math.cos(a),cy+100*Math.sin(a)]});
+    s+=`<ellipse class="tp-w tp-ring" cx="${cx}" cy="${cy}" rx="270" ry="100"/>`;
+    for(let i=0;i<n;i++){const a=-Math.PI/2+2*Math.PI*(i+.5)/n,x=cx+270*Math.cos(a),y=cy+100*Math.sin(a),tx=-270*Math.sin(a),ty=100*Math.cos(a),L=Math.hypot(tx,ty);s+=`<line class="tp-ring" x1="${x-tx/L*8}" y1="${y-ty/L*8}" x2="${x+tx/L*8}" y2="${y+ty/L*8}" marker-end="url(#tpah)"/>`}
+    p.forEach(([x,y],i)=>{s+=N(x,y,112,40,ns[i].l||ns[i],ns[i].k?'tp-k':'tp-n')});s+=A(cx,cy,'Optical ring: one direction');return svg(270,s)}}],
+ eth:[
+  {n:'Switched star',d:'Automotive Ethernet links are point-to-point and full duplex: every ECU connects to a port of a switch, and switches connect to each other in a tree. There is no shared medium and no collisions.',
+   tips:['100BASE-T1 / 1000BASE-T1 links up to 15 m on one twisted pair.','Switch configuration (VLANs, priorities, TSN schedules) defines the real network.','Each extra hop adds a few microseconds of latency.'],
+   s:()=>TP.star({center:'Ethernet switch',nodes:[{l:'Front camera',ll:'1000BASE-T1'},{l:'Radar',ll:'100BASE-T1'},{l:'Telematics',ll:'100BASE-T1'},{l:'Head unit',ll:'1000BASE-T1'},{l:'Diagnostics\n(DoIP)',ll:'100BASE-TX'},{l:'ADAS ECU',ll:'2.5GBASE-T1'}]})},
+  {n:'Zonal architecture',d:'A central computer connects to zone controllers by multi-gigabit links, often with a ring or mesh between zones for redundancy. Each zone controller serves the sensors and actuators in its area over CAN FD, LIN or 10BASE-T1S.',
+   tips:['Shorter, lighter harness: wiring follows location, not function.','Redundant paths (ring) keep a zone reachable after one link fails.','TSN and 802.1CB frame replication for safety-relevant traffic.'],
+   s:()=>{const {N,W,A,svg}=TP;const z=[[130,60,'Zone front-left'],[590,60,'Zone front-right'],[130,230,'Zone rear-left'],[590,230,'Zone rear-right']];let s='';
+    z.forEach(([x,y])=>s+=W(360,145,x,y,'tp-w tp-w2'));s+=`<path class="tp-w tp-d" d="M130 60 H590 M590 60 V230 M590 230 H130 M130 230 V60"/>`;
+    s+=N(360,145,170,48,'Central computer\n(HPC)','tp-s');z.forEach(([x,y,t])=>s+=N(x,y,170,46,t+'\nCAN FD · LIN · 10BASE-T1S','tp-k'));
+    s+=A(360,48,'redundant ring link (dashed)')+A(360,190,'2.5–10 Gbit/s links');return svg(275,s)}},
+  {n:'10BASE-T1S multidrop',d:'10BASE-T1S puts up to 8 or more nodes on one shared, terminated twisted pair, like CAN. PLCA (physical layer collision avoidance) gives each node a transmit opportunity in turn, so latency is bounded.',
+   tips:['10 Mbit/s shared, at least 25 m and 8 nodes.','PLCA node 0 is the coordinator and sends the beacon.','100 Ω termination at both ends.'],
+   s:()=>TP.bus({nodes:[{l:'Zone controller\nPLCA ID 0',k:1},'Light\nID 1','Sensor\nID 2','Actuator\nID 3','Speaker\nID 4','Mic array\nID 5'],term:'100 Ω',lines:['10BASE-T1S pair','']})}]
+};
+let tpI=0;
+function topo(k,i){const L=TOPO[k];if(!L){return}tpI=Math.min(i||0,L.length-1);const t=L[tpI];
+  $('#fe-tpt').innerHTML=L.map((x,j)=>`<button type="button" data-t="${j}" class="${j===tpI?'on':''}">${x.n}</button>`).join('');
+  $('#fe-tps').innerHTML=t.s();$('#fe-tpd').innerHTML=`<p>${t.d}</p><ul>${t.tips.map(x=>`<li>${x}</li>`).join('')}</ul>`}
 /* ---------- UI ---------- */
 const sel=$('#fe-sel');sel.innerHTML=ORDER.map(k=>`<option value="${k}">${P[k].name}</option>`).join('');
 let cur=null;
@@ -6775,6 +6898,7 @@ function render(){const k=sel.value,p=P[k];cur=k;
   $('#fe-fi').innerHTML='';
   $('#fe-in').innerHTML=p.wire.inputs.map(([id,lab,type,val,hint])=>type==='select'?`<label><span>${lab}</span><select data-k="${id}">${hint.map(([v,t])=>`<option value="${v}"${v===val?' selected':''}>${t}</option>`).join('')}</select></label>`:`<label${id==='data'||id==='dst'||id==='src'?' class="wide"':''}><span>${lab} <i>(${hint})</i></span><input type="${type==='number'?'number':'text'}" data-k="${id}" value="${val}" spellcheck="false" autocomplete="off"></label>`).join('');
   root.querySelectorAll('#fe-in [data-k]').forEach(e=>e.addEventListener(e.tagName==='SELECT'?'change':'input',wire));
+  topo(k,0);
   const card=(t,a,c)=>`<div class="fe-card ${c}"><h4>${t}</h4>${L(a)}</div>`;
   $('#fe-cards').innerHTML=card('Strengths',p.strengths,'ok')+card('Weaknesses',p.weak,'bad')+card('Typical use cases',p.use,'')+card('When to avoid it',p.avoid,'warn')+card('EMC / ESD characteristics',p.emc,'')+card('Future in software-defined vehicles',p.sdv,'sig');
   wire()}
@@ -6786,6 +6910,7 @@ function wire(){const p=P[cur],v={};root.querySelectorAll('#fe-in [data-k]').for
   $('#fe-leg').hidden=!r.svg}
 $('#fe-frame').addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(!d)return;const f=P[cur].fields[+d.dataset.i];root.querySelectorAll('#fe-frame [data-i]').forEach(x=>x.classList.toggle('ci-on',x===d));$('#fe-fi').innerHTML=`<h4>${f[0]} <small>${f[1]}</small></h4><p>${f[4]}</p>`});
 $('#fe-frame').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.i!==undefined){e.preventDefault();e.target.click()}});
+$('#fe-tpt').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)topo(cur,+b.dataset.t)});
 sel.addEventListener('change',render);render();
 })();
 </script>
