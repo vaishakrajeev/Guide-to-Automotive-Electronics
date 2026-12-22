@@ -1105,6 +1105,18 @@ tr.dx-hide{display:none}
 .jx-bar{display:flex;height:22px;border:1px solid var(--rule-2);border-radius:6px;overflow:hidden;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--warn) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),var(--paper)}
 .jx-bar i{display:block;height:100%}#jx-bb{background:var(--ch)}#jx-bw{background:repeating-linear-gradient(135deg,var(--ch) 0 3px,transparent 3px 8px)}
 @media(max-width:480px){#j1939 .bt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ci-hit{cursor:pointer}
+svg rect.ci-hit{transition:stroke-width .1s}
+svg rect.ci-hit:hover,svg rect.ci-hit:focus-visible{stroke:var(--signal)!important;stroke-width:2.2!important;outline:none}
+svg rect.ci-on{stroke:var(--signal)!important;stroke-width:3!important}
+svg text.ci-on{fill:var(--signal)!important;font-weight:700}
+svg text.ci-hit:focus-visible{outline:none;fill:var(--signal)}
+.fig-b div.ci-hit:hover,.fig-b td.ci-hit:hover,.fig-b div.ci-hit:focus-visible,.fig-b td.ci-hit:focus-visible{box-shadow:inset 0 0 0 2px var(--signal);outline:none}
+.fig-b div.ci-on,.fig-b td.ci-on{box-shadow:inset 0 0 0 3px var(--signal)!important}
+.ci-info{margin-top:14px;padding:14px 16px;border:1px solid var(--rule);border-left:4px solid var(--ch,var(--accent));border-radius:8px;background:var(--paper);font-size:14.5px}
+.ci-info:empty{display:none}
+.ci-info h4{margin:0 0 4px;font:600 16px var(--f-body)}
+.ci-info p{margin:0}
 .et-svg{display:block;width:100%;height:auto}
 .et-t{font:500 12px var(--f-body);fill:var(--ink)}
 .et-a{font:500 10.5px var(--f-mono);fill:var(--ink-2)}
@@ -1226,7 +1238,22 @@ table.et-stack .et-k:hover,table.et-stack .et-k.on{outline:2px solid var(--signa
       <div class="scroll"><div id="jx-idv"></div></div>
       <div class="et-sum" id="jx-ids"></div>
     </div>
-    <div class="fig-f">To go the other way, from a CAN ID to its fields and signals, use the decoder in <a href="./#networks">Chapter 07</a>. A receive filter for one PGN from any sender masks out priority and source address.</div>
+    <div class="fig-f">A receive filter for one PGN from any sender masks out priority and source address.</div>
+  </figure>
+
+  <p>The source address at the end also keeps arbitration safe. Two ECUs may send the same parameter group, but their identifiers still differ in the last byte, so they never collide. Priority 0 wins and 7 loses; engine and transmission control usually use 3, and information messages use 6.</p>
+  <h3>Reading a frame from a trace</h3>
+  <p>The decoder below goes the other way. Paste an identifier and data bytes, or start from an example.</p>
+  <figure class="fig" id="fig-4">
+    <div class="fig-h"><span class="cap"><b>Fig. 4</b> · Frame decoder: identifier fields, PGN and signal values</span>
+      <div class="ctrls"><div class="seg" id="jd-ex" role="group" aria-label="Example frame"><button aria-pressed="true" data-i="0">EEC1</button><button aria-pressed="false" data-i="1">CCVS</button><button aria-pressed="false" data-i="2">ET1</button><button aria-pressed="false" data-i="3">DM1</button><button aria-pressed="false" data-i="4">Request</button></div></div></div>
+    <div class="fig-b">
+      <div class="bt-grid"><label>29-bit CAN ID <i>hex</i><input type="text" id="jd-id" value="0CF00400" maxlength="8" spellcheck="false" autocomplete="off"></label><label style="grid-column:span 2">Data bytes <i>hex, byte 1 first</i><input type="text" id="jd-data" value="F0 96 96 40 1F 00 F0 7D" spellcheck="false" autocomplete="off"></label></div>
+      <div class="scroll"><div id="dg-jd"></div></div>
+      <div class="status" id="jd-out"></div>
+      <div class="tbl" id="jd-sig"></div>
+    </div>
+    <div class="fig-f">Multi-byte J1939 signals are little-endian (least significant byte first). Values 0xFE… mean "error" and 0xFF… mean "not available"; the decoder shows these instead of a number.</div>
   </figure>
 
   <h3>Parameter groups worth knowing</h3>
@@ -1237,8 +1264,8 @@ table.et-stack .et-k:hover,table.et-stack .et-k.on{outline:2px solid var(--signa
 
   <h2 id="signals">Signals: SPN, scaling and special values</h2>
   <p>Each signal has a <b>suspect parameter number (SPN)</b> with a fixed place, resolution and offset. The physical value is <b>raw × resolution + offset</b>. Values longer than one byte are sent low byte first. The top of each range is reserved, so a receiver can tell a real value from "sensor broken" and "not fitted".</p>
-  <figure class="fig" id="fig-4">
-    <div class="fig-h"><span class="cap"><b>Fig. 4</b> · Signal encoder: from a physical value to bytes on the bus</span></div>
+  <figure class="fig" id="fig-5">
+    <div class="fig-h"><span class="cap"><b>Fig. 5</b> · Signal encoder: from a physical value to bytes on the bus</span></div>
     <div class="fig-b">
       <div class="bt-grid et-in"><label style="grid-column:span 2">Signal<select id="jx-ss"></select></label><label><span id="jx-su">Value</span><input id="jx-sv" type="number" step="any"></label><label>State<select id="jx-st"><option value="ok">Valid value</option><option value="err">Error (sensor failed)</option><option value="na">Not available</option></select></label></div>
       <div class="scroll"><div id="jx-sb"></div></div>
@@ -1257,8 +1284,8 @@ table.et-stack .et-k:hover,table.et-stack .et-k.on{outline:2px solid var(--signa
 
   <h2 id="address">Network management: NAME and address claiming</h2>
   <p>An address is only 8 bits and can change. The identity of an ECU is its 64-bit <b>NAME</b>, which must be unique on the network. Before it talks, an ECU sends <b>Address Claimed</b> (PGN 60928) with its NAME. If nobody objects within 250 ms, it keeps the address. If two ECUs want the same address, the <b>numerically lower NAME wins</b>. The top bit of the NAME, "arbitrary address capable", is therefore a handicap: an ECU that can move to another address loses against one that cannot.</p>
-  <figure class="fig" id="fig-5">
-    <div class="fig-h"><span class="cap"><b>Fig. 5</b> · Address claim contest</span><div class="ctrls"><div class="seg" id="jx-ap" role="group" aria-label="Example"><button type="button" aria-pressed="true" data-i="0">One can move</button><button type="button" aria-pressed="false" data-i="1">Neither can move</button><button type="button" aria-pressed="false" data-i="2">No conflict</button></div></div></div>
+  <figure class="fig" id="fig-6">
+    <div class="fig-h"><span class="cap"><b>Fig. 6</b> · Address claim contest</span><div class="ctrls"><div class="seg" id="jx-ap" role="group" aria-label="Example"><button type="button" aria-pressed="true" data-i="0">One can move</button><button type="button" aria-pressed="false" data-i="1">Neither can move</button><button type="button" aria-pressed="false" data-i="2">No conflict</button></div></div></div>
     <div class="fig-b">
       <div class="et-cols" id="jx-ae"></div>
       <div class="scroll"><div id="jx-as"></div></div>
@@ -1307,8 +1334,15 @@ table.et-stack .et-k:hover,table.et-stack .et-k.on{outline:2px solid var(--signa
 
   <h2 id="transport">Transport protocol: messages up to 1785 bytes</h2>
   <p>Longer messages are cut into packets of 7 bytes, each led by a sequence number. <b>BAM</b> broadcasts them with a fixed gap and no feedback. <b>RTS/CTS</b> sends them to one ECU, which controls the pace and confirms the end. The maximum is 255 packets × 7 bytes = 1785 bytes.</p>
-  <figure class="fig" id="fig-6">
-    <div class="fig-h"><span class="cap"><b>Fig. 6</b> · Segment a message and read every frame</span><div class="ctrls"><div class="seg" id="jx-tm" role="group" aria-label="Transfer type"><button type="button" aria-pressed="true" data-v="bam">BAM</button><button type="button" aria-pressed="false" data-v="cts">RTS/CTS</button></div></div></div>
+  <p>A connection-management frame (TP.CM, PGN 60416) announces the message and names the PGN it carries. Data-transfer frames (TP.DT, PGN 60160) follow.</p>
+  <figure class="fig" id="fig-7">
+    <div class="fig-h"><span class="cap"><b>Fig. 7</b> · The two transport sequences, step by step</span>
+      <div class="ctrls"><div class="seg" id="tp-mode" role="group" aria-label="Mode"><button aria-pressed="true" data-v="bam">BAM (broadcast)</button><button aria-pressed="false" data-v="cts">RTS/CTS (to one ECU)</button></div><button class="btn pri" id="tp-step">Next step</button><button class="btn" id="tp-reset">Reset</button></div></div>
+    <div class="fig-b scroll"><div id="dg-tp"></div></div>
+    <div class="fig-f" id="tp-desc"></div>
+  </figure>
+  <figure class="fig" id="fig-8">
+    <div class="fig-h"><span class="cap"><b>Fig. 8</b> · Segment a message and read every frame</span><div class="ctrls"><div class="seg" id="jx-tm" role="group" aria-label="Transfer type"><button type="button" aria-pressed="true" data-v="bam">BAM</button><button type="button" aria-pressed="false" data-v="cts">RTS/CTS</button></div></div></div>
     <div class="fig-b">
       <div class="bt-grid et-in"><label style="grid-column:span 2"><span>Text to send <i>as VIN, PGN 65260</i></span><input id="jx-tt" value="1M8GDM9AXKP042788*" maxlength="60" spellcheck="false" autocomplete="off"></label><label><span>Packet gap for BAM <i>ms</i></span><input id="jx-tg" type="number" min="10" max="200" value="50"></label><label>Packets per CTS<input id="jx-tc" type="number" min="1" max="255" value="2"></label></div>
       <div class="tbl jx-fr"><table><thead><tr><th>#</th><th>From → to</th><th>CAN ID</th><th>Data</th><th>Meaning</th></tr></thead><tbody id="jx-tf"></tbody></table></div>
@@ -1333,8 +1367,8 @@ table.et-stack .et-k:hover,table.et-stack .et-k.on{outline:2px solid var(--signa
 
   <h2 id="diagnostics">Diagnostics: DM messages and fault codes</h2>
   <p>A J1939 fault code answers three questions: <b>what</b> (SPN, 19 bits), <b>how</b> it failed (failure mode identifier, FMI, 5 bits) and <b>how often</b> (occurrence count, 7 bits). With one more bit for the conversion method, that is 4 bytes. DM1 puts two lamp bytes in front. The engine sends it every second, and at once when a fault appears or goes away.</p>
-  <figure class="fig" id="fig-7">
-    <div class="fig-h"><span class="cap"><b>Fig. 7</b> · DM1 builder: faults to frames</span></div>
+  <figure class="fig" id="fig-9">
+    <div class="fig-h"><span class="cap"><b>Fig. 9</b> · DM1 builder: faults to frames</span></div>
     <div class="fig-b">
       <div class="jx-lamps" id="jx-dl" role="group" aria-label="Lamps"></div>
       <div id="jx-dr"></div>
@@ -1344,6 +1378,15 @@ table.et-stack .et-k:hover,table.et-stack .et-k.on{outline:2px solid var(--signa
     </div>
     <div class="fig-f">One fault fits in a single frame. From the second fault on, DM1 needs a BAM, which takes far longer. A tool that ignores the transport protocol will miss these.</div>
   </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>DTC field</th><th>Bits</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>SPN</td><td>19</td><td>Which parameter or component has the fault (e.g. 110 = engine coolant temperature, 190 = engine speed)</td></tr>
+      <tr><td>FMI, failure mode identifier</td><td>5</td><td>How it failed: 0 above normal (most severe), 1 below normal, 2 erratic, 3 voltage high or shorted to high, 4 voltage low or shorted to low, 5 current low or open circuit, 9 abnormal update rate, 31 condition exists, and so on</td></tr>
+      <tr><td>OC, occurrence count</td><td>7</td><td>How many times the fault has gone from inactive to active (127 = not available)</td></tr>
+      <tr><td>CM, conversion method</td><td>1</td><td>0 for the current SPN byte order; 1 marks old (pre-1996) layouts</td></tr>
+    </tbody></table></div>
+  <p>A tool reads the messages below by sending a Request for the PGN. Only DM1 comes by itself.</p>
   <div class="tbl"><table>
     <thead><tr><th>Message</th><th class="num">PGN</th><th>Purpose</th></tr></thead>
     <tbody>
@@ -1362,8 +1405,8 @@ table.et-stack .et-k:hover,table.et-stack .et-k.on{outline:2px solid var(--signa
 
   <h2 id="busload">Bus load</h2>
   <p>An 8-byte frame with a 29-bit identifier takes 131 bits including the gap before the next frame, and up to 160 with worst-case bit stuffing. At 250 kbit/s that is 0.52 to 0.64 ms per frame. Because J1939 broadcasts at fixed rates, the load is easy to predict.</p>
-  <figure class="fig" id="fig-8">
-    <div class="fig-h"><span class="cap"><b>Fig. 8</b> · Bus load estimator</span></div>
+  <figure class="fig" id="fig-10">
+    <div class="fig-h"><span class="cap"><b>Fig. 10</b> · Bus load estimator</span></div>
     <div class="fig-b">
       <div class="bt-grid et-in" id="jx-bl"></div>
       <div class="jx-bar"><i id="jx-bb"></i><i id="jx-bw"></i></div>
@@ -1379,8 +1422,8 @@ table.et-stack .et-k:hover,table.et-stack .et-k.on{outline:2px solid var(--signa
     <li><b>FD transport protocol.</b> Longer packets and several sessions in parallel, in place of one 7-byte stream.</li>
     <li><b>Room for assurance data.</b> Space is reserved for functional safety and cybersecurity trailers, which 8-byte frames never had.</li>
   </ul>
-  <figure class="fig" id="fig-9">
-    <div class="fig-h"><span class="cap"><b>Fig. 9</b> · Five parameter groups: classical CAN and CAN FD compared</span></div>
+  <figure class="fig" id="fig-11">
+    <div class="fig-h"><span class="cap"><b>Fig. 11</b> · Five parameter groups: classical CAN and CAN FD compared</span></div>
     <div class="fig-b"><div class="scroll"><div id="jx-fd"></div></div></div>
     <div class="fig-f">Drawn to scale in time. Approximate: no stuff bits, classical CAN at 500 kbit/s, CAN FD at 500 kbit/s and 2 Mbit/s.</div>
   </figure>
@@ -1461,7 +1504,7 @@ for m in bus:
 </section>
 
 
-<footer class="solo-foot">Part of <a href="./">Vaishak Rajeev's Guide to Automotive Electronics</a>. The J1939 introduction, frame decoder and automotive network protocol explorer are in <a href="./#networks">Chapter 07</a>; UDS is on the <a href="diagnostics.html">diagnostics page</a>.</footer>
+<footer class="solo-foot">Part of <a href="./">Vaishak Rajeev's Guide to Automotive Electronics</a>. To see a J1939 frame bit by bit on the wire, use the automotive network protocol explorer in <a href="./#networks">Chapter 07</a>; UDS is on the <a href="diagnostics.html">diagnostics page</a>.</footer>
 </main>
 </div>
 <dialog class="fx-dlg" id="fx-dlg" aria-label="Enlarged figure"><button class="fx-x" type="button" aria-label="Close enlarged figure">×</button><span class="fx-hint">Esc or click outside to close</span></dialog>
@@ -1598,7 +1641,7 @@ function idv(){const t=$('#jx-ig').value.trim(),pgnRaw=/^0x[0-9a-f]+$/i.test(t)?
 $('#jx-ip').addEventListener('change',()=>{const p=PG.find(p=>String(p[0])===$('#jx-ip').value);if(p){$('#jx-ig').value=p[0];$('#jx-ir').value=p[5];idv()}});
 ['#jx-ig','#jx-ir','#jx-id','#jx-is'].forEach(q=>$(q).addEventListener('input',idv));idv();
 
-/* ---------- Fig 4: signals [name,spn,pgn,start byte,bytes,res,offset,unit,example] ---------- */
+/* ---------- Fig 5: signals [name,spn,pgn,start byte,bytes,res,offset,unit,example] ---------- */
 const SG=[['Engine speed',190,61444,4,2,.125,0,'rpm',1250],['Vehicle speed',84,65265,2,2,1/256,0,'km/h',82.5],['Coolant temperature',110,65262,1,1,1,-40,'°C',88],['Engine oil temperature',175,65262,3,2,.03125,-273,'°C',96.5],['Oil pressure',100,65263,4,1,4,0,'kPa',320],['Accelerator pedal',91,61443,2,1,.4,0,'%',45],['Current gear',523,61445,4,1,1,-125,'',9],['Battery voltage',168,65271,5,2,.05,0,'V',27.6],['Outside temperature',171,65269,4,2,.03125,-273,'°C',31],['Fuel rate',183,65266,1,2,.05,0,'L/h',24.5]];
 $('#jx-ss').innerHTML=SG.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('');
 function sig(reset){const s=SG[+$('#jx-ss').value],[n,spn,pgn,b0,len,res,off,un,ex]=s,g=PG.find(p=>p[0]===pgn);if(reset===true)$('#jx-sv').value=ex;
@@ -1614,7 +1657,7 @@ function sig(reset){const s=SG[+$('#jx-ss').value],[n,spn,pgn,b0,len,res,off,un,
   $('#jx-so').innerHTML=msg+chip('SPN '+spn,'sig')+' '+chip(`${g[1]} · PGN ${pgn}`)+' '+chip(`raw ${raw} = 0x${hx(raw,len*2)}`)+'<br>'+(st==='ok'?`${raw} × ${rs}${off?(off<0?' − ':' + ')+Math.abs(off):''} = <b>${real} ${un}</b>`+(Math.abs(real-v)>1e-6&&!msg?`. The nearest step to ${v}; the resolution is ${rs} ${un}`:'')+'.':st==='err'?'The sender knows the signal, but the sensor has failed. A receiver should use a substitute value.':'The sender does not have this signal. A receiver should ignore it.')}
 $('#jx-ss').addEventListener('change',()=>{$('#jx-st').value='ok';sig(true)});$('#jx-sv').addEventListener('input',sig);$('#jx-st').addEventListener('change',sig);sig(true);
 
-/* ---------- Fig 5: address claim ---------- */
+/* ---------- Fig 6: address claim ---------- */
 const FN=[[0,'Engine'],[3,'Transmission'],[9,'Brakes'],[19,'Instrument cluster'],[21,'Cab climate control']];
 const EXA=[[{sa:0x19,aac:0,fn:21,mf:300,id:1000},{sa:0x19,aac:1,fn:21,mf:120,id:5}],[{sa:0x03,aac:0,fn:3,mf:300,id:1000},{sa:0x03,aac:0,fn:3,mf:120,id:5}],[{sa:0x00,aac:0,fn:0,mf:300,id:1000},{sa:0x0B,aac:0,fn:9,mf:120,id:5}]];
 const nameOf=e=>{let n=0n;[[e.aac,1],[1,3],[0,4],[0,7],[0,1],[e.fn,8],[0,5],[0,3],[e.mf,11],[e.id,21]].forEach(([v,b])=>{n=(n<<BigInt(b))|BigInt(v)});return n};
@@ -1639,7 +1682,7 @@ function claim(){const rd=k=>{const sa=parseInt(af(k,'sa').value,16),c=(f,m)=>Ma
 $('#jx-ap').addEventListener('click',e=>{const b=e.target.closest('button');if(b){press($('#jx-ap'),b);loadA(+b.dataset.i)}});
 $('#jx-ae').addEventListener('input',claim);loadA(0);
 
-/* ---------- Fig 6: transport protocol ---------- */
+/* ---------- Fig 8: transport protocol ---------- */
 const packets=d=>{const n=Math.ceil(d.length/7);return [...Array(n)].map((_,i)=>[i+1,...Array.from({length:7},(_,j)=>d[i*7+j]??255)])};
 const bam=(d,pgn,sa)=>{const p=packets(d);return[[hx(canId(7,60416,255,sa),8),[32,d.length&255,d.length>>8,p.length,255,...pgnB(pgn)],`BAM: ${d.length} bytes in ${p.length} packets, PGN ${pgn}`],...p.map(x=>[hx(canId(7,60160,255,sa),8),x,`Data packet ${x[0]}`])]};
 let tm='bam';
@@ -1657,7 +1700,7 @@ function tp(){const t=[...$('#jx-tt').value].map(c=>c.charCodeAt(0)&255),L=t.len
 $('#jx-tm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tm=b.dataset.v;press($('#jx-tm'),b);tp()}});
 ['#jx-tt','#jx-tg','#jx-tc'].forEach(q=>$(q).addEventListener('input',tp));tp();
 
-/* ---------- Fig 7: DM1 ---------- */
+/* ---------- Fig 9: DM1 ---------- */
 const FMI={0:'Above normal, most severe',1:'Below normal, most severe',2:'Erratic or incorrect',3:'Voltage high, or shorted high',4:'Voltage low, or shorted low',5:'Current low, or open circuit',6:'Current high, or grounded',7:'Mechanical system not responding',8:'Abnormal frequency or pulse width',9:'Abnormal update rate',10:'Abnormal rate of change',11:'Root cause not known',12:'Bad device or component',13:'Out of calibration',14:'Special instructions',15:'Above normal, least severe',16:'Above normal, moderately severe',17:'Below normal, least severe',18:'Below normal, moderately severe',19:'Received network data in error',20:'Data drifted high',21:'Data drifted low',31:'Condition exists'};
 const SPN={84:'Vehicle speed',91:'Accelerator pedal',100:'Oil pressure',110:'Coolant temperature',168:'Battery voltage',190:'Engine speed',639:'J1939 network 1'};
 const LAMP=[['Protect',0],['Amber warning',2],['Red stop',4],['MIL',6]],ADD=[[100,1,1],[168,4,2],[91,2,4],[639,9,1]];
@@ -1674,7 +1717,7 @@ $('#jx-dr').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){F7[+t.
 $('#jx-dr').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){F7.splice(+b.dataset.x,1);dmRows();dm()}});
 $('#jx-da').addEventListener('click',()=>{F7.push([...(ADD.find(a=>!F7.some(f=>f[0]===a[0]))||[190,2,1])]);dmRows();dm()});dmRows();dm();
 
-/* ---------- Fig 8: bus load ---------- */
+/* ---------- Fig 10: bus load ---------- */
 const BL=[[10,6],[20,4],[50,4],[100,20],[250,5],[500,6],[1000,30]];
 $('#jx-bl').innerHTML='<label>Bit rate<select id="jx-br"><option value="250000">250 kbit/s</option><option value="500000">500 kbit/s</option></select></label>'+BL.map(([t,n])=>`<label>Messages every ${t>=1000?t/1000+' s':t+' ms'}<input type="number" min="0" max="500" data-t="${t}" value="${n}"></label>`).join('');
 function load(){const br=+$('#jx-br').value,f=$$('#jx-bl [data-t]').reduce((a,i)=>a+Math.max(0,+i.value||0)*1000/ +i.dataset.t,0),a=f*131/br*100,b=f*160/br*100,p=x=>x.toFixed(1)+' %';
@@ -1682,13 +1725,143 @@ function load(){const br=+$('#jx-br').value,f=$$('#jx-bl [data-t]').reduce((a,i)
   $('#jx-bo').innerHTML=chip(Math.round(f)+' frames/s')+' '+chip(`${p(a)} to ${p(b)}`,b>=100?'bad':b>50?'warn':'good')+' '+(b>=100?'The bus cannot carry this in the worst case. Low-priority messages will be lost.':b>50?'Above the usual 50 % target in the worst case. Move messages to a second bus, slow some down, or use 500 kbit/s.':'Comfortable. There is room for diagnostics and transport protocol traffic.')}
 $('#jx-bl').addEventListener('input',load);load();
 
-/* ---------- Fig 9: CAN vs CAN FD ---------- */
+/* ---------- Fig 11: CAN vs CAN FD ---------- */
 (()=>{const cc=131/500,arb=(1+29+2+1+1+1+1+13)/500,dat=(1+1+4+512+4+21+5)/2000,tot=arb+dat,full=cc*5,W=720,x0=110,sc=(W-x0-70)/full;let s='';
   s+=T(0,37,'Classical CAN','et-t')+T(0,107,'CAN FD','et-t');
   for(let i=0;i<5;i++)s+=`<rect class="et-acc" x="${x0+i*cc*sc}" y="16" width="${cc*sc-3}" height="34" rx="4"/>`+T(x0+(i+.5)*cc*sc-1,37,'PG '+(i+1),'et-a','middle');
   s+=T(x0+full*sc+4,37,full.toFixed(2)+' ms','et-a');
   s+=`<rect class="et-acc" x="${x0}" y="86" width="${tot*sc}" height="34" rx="4"/>`+T(x0+tot*sc/2,107,'PG 1–5 in one frame','et-a','middle')+T(x0+tot*sc+6,107,tot.toFixed(2)+' ms','et-a');
   $('#jx-fd').innerHTML=svg(W,128,s,'Five classical frames compared with one CAN FD frame')})();
+})();
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);if(!$('#dg-jd'))return;
+const B=(x,y,w,h,t,s,c='')=>{let o=`<rect class="blk ${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`;const subs=s?s.split('|'):[];const top=y+h/2-subs.length*7+4;o+=`<text class="t" x="${x+w/2}" y="${top}" text-anchor="middle">${t}</text>`;subs.forEach((l,i)=>o+=`<text class="s" x="${x+w/2}" y="${top+14*(i+1)}" text-anchor="middle">${l}</text>`);return o};
+const T=(x,y,s,c='s',a='start',st='')=>`<text class="${c}" x="${x}" y="${y}" text-anchor="${a}" ${st?`style="${st}"`:''}>${s}</text>`;
+const mount=(id,w,h,inner,label)=>{const el=$('#'+id);if(el)el.innerHTML=`<svg class="dg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inner}</svg>`};
+const press=(g,b)=>g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const hx=(n,d)=>'0x'+n.toString(16).toUpperCase().padStart(d,'0');
+const SA={0x00:'Engine #1',0x01:'Engine #2',0x03:'Transmission #1',0x0B:'Brakes – system controller',0x0F:'Retarder, engine',0x11:'Cruise control',0x17:'Instrument cluster #1',0x21:'Body controller',0x31:'Cab controller',0xF9:'Off-board diagnostic tool #1',0xFA:'Off-board diagnostic tool #2',0xFE:'Null address',0xFF:'Global (all)'};
+// value: [bytePos(1-based), lenBits, startBit(0=lsb of byte), scale, offset, unit, name, spn]
+const PG={
+ 61444:['EEC1','Electronic Engine Controller 1',[[3,8,0,1,-125,'%','Actual engine torque (percent)',513],[2,8,0,1,-125,'%','Driver demand engine torque',512],[4,16,0,0.125,0,'rpm','Engine speed',190],[6,8,0,1,0,'','Source address of controlling device',1483]]],
+ 65265:['CCVS1','Cruise Control / Vehicle Speed 1',[[2,16,0,1/256,0,'km/h','Wheel-based vehicle speed',84],[1,2,2,1,0,'','Parking brake switch (00 off, 01 on)',70],[4,2,0,1,0,'','Cruise control active (00 off, 01 on)',595]]],
+ 65262:['ET1','Engine Temperature 1',[[1,8,0,1,-40,'°C','Engine coolant temperature',110],[2,8,0,1,-40,'°C','Fuel temperature',174],[3,16,0,0.03125,-273,'°C','Engine oil temperature 1',175]]],
+ 65226:['DM1','Active Diagnostic Trouble Codes',null],
+ 65227:['DM2','Previously Active DTCs',null],
+ 59904:['RQST','Request',null],
+ 60928:['ACL','Address Claimed',null],
+ 60416:['TP.CM','Transport Protocol – Connection Management',null],
+ 60160:['TP.DT','Transport Protocol – Data Transfer',null],
+ 65259:['CI','Component Identification',null],
+ 65260:['VI','Vehicle Identification (VIN)',null]};
+const EX=[['0CF00400','F0 96 96 40 1F 00 F0 7D'],['18FEF100','F3 00 50 C1 00 00 00 FF'],['18FEEE00','82 46 20 2B FF FF FF FF'],['18FECA00','04 FF 6E 00 00 01 FF FF'],['18EA00F9','CA FE 00']];
+$('#jd-ex').querySelectorAll('button').forEach(b=>b.onclick=()=>{press($('#jd-ex'),b);const e=EX[+b.dataset.i];$('#jd-id').value=e[0];$('#jd-data').value=e[1];drawJd()});
+$('#jd-id').oninput=drawJd;$('#jd-data').oninput=drawJd;
+function drawJd(){
+  const raw=$('#jd-id').value.replace(/[^0-9a-f]/gi,'');let id=parseInt(raw||'0',16);
+  const out=$('#jd-out');if(!raw||isNaN(id)||id>0x1FFFFFFF){out.textContent='Enter up to 8 hex digits (29-bit identifier, max 1FFFFFFF).';out.style.color='var(--bad)';return}
+  out.style.color='';
+  const pri=id>>>26&7,edp=id>>>25&1,dp=id>>>24&1,pf=id>>>16&0xFF,ps=id>>>8&0xFF,sa=id&0xFF;
+  const pdu1=pf<240,pgn=(edp<<17)|(dp<<16)|(pf<<8)|(pdu1?0:ps);
+  const data=($('#jd-data').value.match(/[0-9a-f]{1,2}/gi)||[]).map(x=>parseInt(x,16));
+  // bit field diagram
+  const F=[['Priority',3,pri,'#e03131',String(pri)],['EDP',1,edp,'#868e96',String(edp)],['DP',1,dp,'#868e96',String(dp)],['PF · PDU format',8,pf,'#1c7ed6',hx(pf,2)],[pdu1?'PS · destination':'PS · group ext.',8,ps,pdu1?'#f08c00':'#1c7ed6',hx(ps,2)],['SA · source',8,sa,'#2f9e44',hx(sa,2)]];
+  let s='',x=20;const W=700,u=(W-40)/29;
+  F.forEach(([n,len,v,c,txt])=>{const w=len*u;s+=`<rect x="${x}" y="34" width="${w-2}" height="40" rx="4" style="fill:color-mix(in srgb,${c} 20%,var(--sheet));stroke:${c}"/>`+T(x+w/2-1,52,txt,'t','middle')+T(x+w/2-1,67,v.toString(2).padStart(len,'0'),'s','middle','font-size:10px;letter-spacing:.5px')+T(x+w/2-1,26,n,'s','middle',len<3?'font-size:9.5px':'');x+=w});
+  const px0=20+5*u,px1=20+(pdu1?13:21)*u;
+  s+=`<path d="M${20+3*u} 84 V90 H${px1-2} V84" style="fill:none;stroke:#1c7ed6;stroke-width:1.5"/>`+T((20+3*u+px1)/2,104,`PGN = ${pgn} (${hx(pgn,5)})`,'t','middle','fill:#1c7ed6');
+  s+=T(20,12,'bit 28','s','start','font-size:10px')+T(W-20,12,'bit 0','s','end','font-size:10px');
+  mount('dg-jd',W,112,s,'J1939 identifier fields');
+  const pg=PG[pgn];
+  const dst=pdu1?(ps===0xFF?'global (all ECUs)':hx(ps,2)+(SA[ps]?' '+SA[ps]:'')):'broadcast';
+  out.innerHTML=`<b>${pdu1?'PDU1 (peer-to-peer)':'PDU2 (broadcast)'}</b> · priority ${pri} · PGN ${pgn}${pg?' <b>'+pg[0]+'</b> '+esc(pg[1]):' (not in this demo dictionary)'} · from ${hx(sa,2)}${SA[sa]?' '+SA[sa]:''} · to ${dst}`;
+  // signals
+  const box=$('#jd-sig');let rows='';
+  const get=(b,len,sb)=>{let v=0;const n=Math.ceil((sb+len)/8);for(let i=n-1;i>=0;i--){const by=data[b-1+i];if(by===undefined)return null;v=v*256+by}return (v>>>sb)&(len>=32?0xFFFFFFFF:(2**len-1))};
+  if(pg&&pg[2]){pg[2].forEach(([b,len,sb,sc,off,unit,name,spn])=>{const v=get(b,len,sb);let val;
+      const hi=len<8?v:v>>>(len-8);if(v===null)val='—';else if(hi===(len<8?3:0xFF))val='not available';else if(hi===(len<8?2:0xFE))val='error indicator';else val=(+(v*sc+off).toFixed(3))+(unit?' '+unit:'');
+      rows+=`<tr><td>SPN ${spn}</td><td>${esc(name)}</td><td>byte ${b}${len>8?'–'+(b+len/8-1):''}${len<8?' bits '+(sb+1)+'–'+(sb+len):''}</td><td>${sc===1?'1':Math.abs(1/sc-Math.round(1/sc))<1e-9&&1/sc>8?'1/'+Math.round(1/sc):+sc.toFixed(5)}${unit?' '+unit:''}/bit, offset ${off}</td><td><b>${val}</b></td></tr>`});
+    box.innerHTML=`<table><thead><tr><th>SPN</th><th>Signal</th><th>Position</th><th>Scaling</th><th>Value</th></tr></thead><tbody>${rows}</tbody></table>`;}
+  else if(pgn===65226||pgn===65227){
+    const L=['MIL','Red stop','Amber warning','Protect'],st=['off','on','reserved','n/a'];
+    const lb=data[0]??0xFF;let l=L.map((n,i)=>`${n}: ${st[(lb>>(6-2*i))&3]}`).join(' · ');
+    for(let i=2;i+3<data.length;i+=4){const b3=data[i],b4=data[i+1],b5=data[i+2],b6=data[i+3];if(b6===undefined)break;
+      const spn=b3|(b4<<8)|((b5>>5)<<16),fmi=b5&0x1F,cm=b6>>7,oc=b6&0x7F;
+      if(spn===0&&fmi===0&&oc===0)continue;
+      const SPN={110:'Engine coolant temperature',190:'Engine speed',100:'Engine oil pressure',84:'Wheel-based vehicle speed',168:'Battery potential',91:'Accelerator pedal position'};
+      const FMI={0:'above normal (most severe)',1:'below normal (most severe)',2:'data erratic',3:'voltage above normal / short to high',4:'voltage below normal / short to low',5:'current below normal / open circuit',6:'current above normal / grounded',7:'mechanical system not responding',8:'abnormal frequency',9:'abnormal update rate',10:'abnormal rate of change',11:'root cause not known',12:'bad device',13:'out of calibration',14:'special instructions',15:'above normal (least severe)',16:'above normal (moderately severe)',17:'below normal (least severe)',18:'below normal (moderately severe)',19:'received network data in error',31:'condition exists'};
+      rows+=`<tr><td>SPN ${spn}${SPN[spn]?' · '+SPN[spn]:''}</td><td>FMI ${fmi}${FMI[fmi]?' · '+FMI[fmi]:''}</td><td>${oc===127?'n/a':oc}</td><td>${cm}</td></tr>`;}
+    box.innerHTML=`<p style="margin:8px 0">Lamps (byte 1): ${l}</p><table><thead><tr><th>SPN (19 bits)</th><th>FMI (5 bits)</th><th>Occurrences</th><th>CM</th></tr></thead><tbody>${rows||'<tr><td colspan="4">No DTC in these bytes</td></tr>'}</tbody></table>`;}
+  else if(pgn===59904){const r=(data[0]??0)|((data[1]??0)<<8)|((data[2]??0)<<16);box.innerHTML=`<p style="margin:8px 0">Requested PGN (bytes 1–3, little-endian): <b>${r} (${hx(r,5)})</b>${PG[r]?' = '+PG[r][0]+', '+esc(PG[r][1]):''}. The addressed ECU answers by sending that parameter group, or a NACK (PGN 59392) if it does not support it.</p>`;}
+  else box.innerHTML='';
+}
+drawJd();
+
+/* ---------- Fig 7.7 transport protocol ---------- */
+let mode='bam',step=0;
+const SEQ={
+ bam:[[null,'An engine controller (SA 0x00) must broadcast DM1 with three DTCs: 2 lamp bytes + 3 × 4 = 14 bytes, too long for one frame.'],
+  ['L','R','TP.CM BAM','PGN 60416 to 0xFF. Byte 1 = 32 (BAM), bytes 2–3 = 14 (total size), byte 4 = 2 packets, bytes 6–8 = PGN 65226 being transported.'],
+  ['L','R','TP.DT #1','PGN 60160. Byte 1 = sequence number 1, bytes 2–8 = first 7 data bytes. Sent 50–200 ms after the announcement.'],
+  ['L','R','TP.DT #2','Sequence number 2, the remaining 7 bytes (unused bytes padded with 0xFF). No acknowledgement: every listener reassembles the message on its own.']],
+ cts:[[null,'A service tool (SA 0xF9) asks the engine (SA 0x00) for its software identification, 40 bytes long, so the engine must send it peer-to-peer.'],
+  ['L','R','TP.CM RTS','Request to send: byte 1 = 16, total 40 bytes, 6 packets, max packets per CTS = 0xFF, PGN being sent.'],
+  ['R','L','TP.CM CTS','Clear to send: byte 1 = 17, "send 3 packets starting at #1". The receiver controls the pace.'],
+  ['L','R','TP.DT #1–3','Three data packets with sequence numbers 1, 2 and 3, each carrying 7 bytes.'],
+  ['R','L','TP.CM CTS','Clear to send packets 4–6. A CTS with 0 packets would mean "wait" and hold the connection open.'],
+  ['L','R','TP.DT #4–6','The last three packets (40 bytes = 6 × 7 − 2 padding bytes).'],
+  ['R','L','TP.CM EoMA','End of message acknowledgement: byte 1 = 19, total size and packet count confirmed. A problem at any point is answered with Abort (byte 1 = 255).']]};
+$('#tp-mode').querySelectorAll('button').forEach(b=>b.onclick=()=>{press($('#tp-mode'),b);mode=b.dataset.v;step=0;drawTp()});
+$('#tp-step').onclick=()=>{if(step<SEQ[mode].length-1){step++;drawTp()}};$('#tp-reset').onclick=()=>{step=0;drawTp()};
+function drawTp(){
+  const Q=SEQ[mode],xl=140,xr=560,top=60,dy=40,H=top+(Q.length-1)*dy+24;let s='';
+  s+=B(xl-90,8,180,40,mode==='bam'?'Engine ECU':'Engine ECU','SA 0x00 · sender','hv')+B(xr-90,8,180,40,mode==='bam'?'All ECUs':'Service tool',mode==='bam'?'DA 0xFF · listeners':'SA 0xF9 · receiver','acc');
+  s+=`<path d="M${xl} 48 V${H}" style="stroke:var(--rule-2);stroke-dasharray:4 4"/><path d="M${xr} 48 V${H}" style="stroke:var(--rule-2);stroke-dasharray:4 4"/>`;
+  for(let i=1;i<=step;i++){const [a,b,l]=Q[i];const y=top+i*dy-14,x1=a==='L'?xl:xr,x2=b==='L'?xl:xr,cur=i===step;
+    s+=`<path class="${cur?'flow':'wire'}" d="M${x1} ${y} L${x2+(x2>x1?-4:4)} ${y}" marker-end="url(#${cur?'ahs':'ah'})"/>`+T((xl+xr)/2,y-6,l,cur?'t':'s','middle');}
+  mount('dg-tp',700,H,s,'J1939 transport protocol sequence');
+  $('#tp-desc').textContent=step===0?Q[0][1]:'Step '+step+' of '+(Q.length-1)+': '+Q[step][3];
+  $('#tp-step').textContent=step>=Q.length-1?'Done':'Next step';
+}
+drawTp();
+})();
+</script>
+<script>
+/* Clickable figure parts: click a block or label for a short explanation (data keyed by caption) */
+(()=>{
+const DATA={"Fig. 7": {"Engine ECU": ["Sender · source address 0x00", "In J1939, address 0x00 is the first engine controller. It sends the multi-packet message."], "All ECUs": ["Global destination 0xFF", "A BAM (broadcast announce message) goes to everyone and has no flow control; a peer-to-peer transfer uses RTS / CTS instead."]}};
+const norm=s=>s.replace(/\s+/g,' ').trim();
+document.querySelectorAll('figure.fig').forEach(fig=>{
+  const capB=fig.querySelector('.cap b');if(!capB)return;const map=DATA[capB.textContent.trim()];if(!map)return;
+  const body=fig.querySelector('.fig-b');if(!body)return;
+  const box=document.createElement('div');box.className='am-info ci-info';box.setAttribute('aria-live','polite');body.appendChild(box);
+  let cur=null;
+  const ownText=el=>{let t='';el.childNodes.forEach(n=>{if(n.nodeType===3)t+=n.textContent});return norm(t)};
+  function rectFor(text){const svg=text.ownerSVGElement;if(!svg)return null;let tb;try{tb=text.getBBox()}catch(e){return null}if(!tb.width)return null;
+    const cx=tb.x+tb.width/2,cy=tb.y+tb.height/2,vb=svg.viewBox.baseVal,area=vb&&vb.width?vb.width*vb.height:1e12;let best=null,ba=1e12;
+    svg.querySelectorAll('rect').forEach(r=>{let b;try{b=r.getBBox()}catch(e){return}const a=b.width*b.height;if(a>area*0.45||a<=0)return;if(cx>=b.x&&cx<=b.x+b.width&&cy>=b.y&&cy<=b.y+b.height&&a<ba){best=r;ba=a}});return best}
+  function textsIn(r){const b=r.getBBox();return [...r.ownerSVGElement.querySelectorAll('text')].filter(t=>{let tb;try{tb=t.getBBox()}catch(e){return false}const cx=tb.x+tb.width/2,cy=tb.y+tb.height/2;return cx>=b.x&&cx<=b.x+b.width&&cy>=b.y&&cy<=b.y+b.height})}
+  function keyOf(el){
+    if(el.closest('svg')){
+      let t=el.closest('text'),r=el.tagName==='rect'?el:null;
+      if(t){const k=norm(t.textContent);if(map[k])return [k,rectFor(t)||t];r=rectFor(t)}
+      if(r){for(const x of textsIn(r)){const k=norm(x.textContent);if(map[k])return [k,r]}}
+      return null}
+    for(let e=el;e&&e!==body;e=e.parentElement){const k=ownText(e)||norm(e.textContent);if(map[k])return [k,e]}
+    return null}
+  function show(k,el){const d=map[k];if(cur)cur.classList.remove('ci-on');cur=el;if(el)el.classList.add('ci-on');box.innerHTML=`<h4>${d[0]}</h4><p>${d[1]}</p>`}
+  body.addEventListener('click',e=>{if(e.target.closest('button,input,select,textarea,a,.ci-info'))return;const r=keyOf(e.target);if(r){e.stopPropagation();show(r[0],r[1])}});
+  function mark(){
+    body.querySelectorAll('svg text').forEach(t=>{const k=norm(t.textContent);if(map[k]){t.classList.add('ci-hit');const r=rectFor(t);if(r&&!r.classList.contains('ci-hit')){r.classList.add('ci-hit');r.setAttribute('tabindex','0');r.setAttribute('role','button');r.setAttribute('aria-label',k+': show explanation');textsIn(r).forEach(x=>x.classList.add('ci-hit'))}else if(!r){t.setAttribute('tabindex','0');t.setAttribute('role','button')}}});
+    body.querySelectorAll('div,td,th,span').forEach(e=>{if(e.closest('svg,.ci-info'))return;const k=ownText(e);if(k&&map[k]){e.classList.add('ci-hit');e.setAttribute('tabindex','0');e.setAttribute('role','button')}})}
+  body.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ci-hit')){const r=keyOf(e.target);if(r){e.preventDefault();show(r[0],r[1])}}});
+  const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){mark()}},{threshold:0.05});io.observe(fig);
+  fig.addEventListener('pointerenter',mark);
+  const hint=fig.querySelector('.fig-f');if(hint&&!/Click any/.test(hint.textContent))hint.insertAdjacentHTML('afterbegin','Click a block or label for a short explanation. ');
+});
 })();
 </script>
 <script src="deep-search.js"></script>
