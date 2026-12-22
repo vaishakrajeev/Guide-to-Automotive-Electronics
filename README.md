@@ -7,7 +7,7 @@ A static, single-page website: no build step, no server code, no database. All d
 | File | Purpose |
 |---|---|
 | `index.html` | The main guide (HTML, CSS and JavaScript in one file) |
-| `diagnostics.html`, `ethernet.html`, `crypto.html` | Deep-dive pages, each opened only from its "Click here" link in the main guide |
+| `diagnostics.html`, `ethernet.html`, `j1939.html`, `crypto.html` | Deep-dive pages, each opened only from its "Click here" link in the main guide |
 | `favicon.svg` | Browser-tab icon |
 | `deep-search.js` | Search for the deep-dive pages |
 | `robots.txt` | Allows search engines to index the site |
@@ -47,7 +47,7 @@ Create a new project, choose "direct upload" (Cloudflare) or import the GitHub r
 
 From any page, press **Ctrl K** (**⌘ K** on Mac) or **/**, or use the search pill that floats at the top centre of the page, to open search. The best match comes first and the rest are grouped by type. It finds chapters, sections, figures, calculators and glossary terms. The search index is built from the page itself when the palette first opens, so new headings, figures and calculators show up without extra work. Every `h2`, `h3` and numbered figure gets a stable id (e.g. `#networks-can-arbitration`, `#fig-7-3`) that can be shared as a deep link. The rail lists the open chapter's sections and highlights the one being read. On phones, each chapter has an *In this chapter* list instead. Each chapter ends with previous/next links, and long pages show a back-to-top button.
 
-The deep-dive pages (`diagnostics.html`, `ethernet.html`, `crypto.html`) share one file, `deep-search.js`, which adds the same pill and panel. It searches the page it is on, including section text and table rows such as UDS service IDs, and links to the other pages.
+The deep-dive pages (`diagnostics.html`, `ethernet.html`, `j1939.html`, `crypto.html`) share one file, `deep-search.js`, which adds the same pill and panel. It searches the page it is on, including section text and table rows such as UDS service IDs, and links to the other pages.
 
 ## Updating
 

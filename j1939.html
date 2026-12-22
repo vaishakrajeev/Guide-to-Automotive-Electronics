@@ -1,0 +1,1695 @@
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("ae-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script><title>SAE J1939 · Vaishak Rajeev&#39;s Guide to Automotive Electronics</title><meta name="description" content="SAE J1939 in depth: PGNs, SPNs, address claiming, transport protocol, DM1 fault codes, bus load, CAN FD (J1939-22) and security, with interactive tools."><meta name="author" content="Vaishak Rajeev"><meta property="og:title" content="Vaishak Rajeev&#39;s Guide to Automotive Electronics"><meta property="og:description" content="Diagrams, simulations and calculators for students and working engineers."><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>  <script data-goatcounter="https://vaishakrajeev.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</head><body><style>
+.theme-tg{position:fixed;top:14px;right:16px;z-index:1000;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border:1px solid var(--rule-2);border-radius:999px;background:var(--sheet);color:var(--ink);font:600 13px var(--f-body);cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.45)}
+.theme-tg:hover{border-color:var(--accent)}
+.theme-tg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme-tg svg{width:20px;height:20px}
+.theme-tg .sun{display:none}
+:root[data-theme="dark"] .theme-tg .sun{display:block}
+:root[data-theme="dark"] .theme-tg .moon{display:none}
+@media (max-width:720px){.theme-tg{top:10px;right:10px;padding:0 10px}.theme-tg .lbl-t{display:none}}
+</style>
+<button type="button" class="theme-tg" id="theme-tg" aria-label="Switch to dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><span class="lbl-t">Dark</span></button>
+<script>
+(()=>{const r=document.documentElement,b=document.getElementById('theme-tg'),l=b.querySelector('.lbl-t');
+const sync=()=>{const d=r.getAttribute('data-theme')==='dark';l.textContent=d?'Light':'Dark';b.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme');b.title=b.getAttribute('aria-label')};
+b.addEventListener('click',()=>{const n=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('ae-theme',n)}catch(e){}sync();window.dispatchEvent(new Event('themechange'))});
+sync();})();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: engineering-notebook — fixed chapter rail on the left, a single reading column with figure panels (Fig. n.m) for diagrams and simulations */
+:root{
+  --paper:#edf0f3; --sheet:#fafbfc; --ink:#15202b; --ink-2:#4d5b69; --rule:#cfd6dd; --rule-2:#97a4b0;
+  --accent:#0b6b73; --accent-soft:#dbebed; --on-accent:#ffffff;
+  --signal:#d4520e; --signal-soft:#fbe7dc; --lv:#1f6fbf; --violet:#6a3fd1;
+  --good:#2b7a3b; --good-soft:#e0f0e3; --bad:#bf322b; --bad-soft:#f8e1df; --warn:#a86400; --warn-soft:#fbefd9;
+  --f-disp:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#10171e; --sheet:#17212b; --ink:#e2e8ee; --ink-2:#9aa9b7; --rule:#2b3947; --rule-2:#526476;
+  --accent:#45b9c1; --accent-soft:#15343a; --on-accent:#0b1a1d;
+  --signal:#ff8a47; --signal-soft:#3a2418; --lv:#5aa5f0; --violet:#a28bf5;
+  --good:#5ccf73; --good-soft:#173322; --bad:#ff7b72; --bad-soft:#3a1d1c; --warn:#f0b54a; --warn-soft:#3a2d14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#10171e; --sheet:#17212b; --ink:#e2e8ee; --ink-2:#9aa9b7; --rule:#2b3947; --rule-2:#526476;
+  --accent:#45b9c1; --accent-soft:#15343a; --on-accent:#0b1a1d;
+  --signal:#ff8a47; --signal-soft:#3a2418; --lv:#5aa5f0; --violet:#a28bf5;
+  --good:#5ccf73; --good-soft:#173322; --bad:#ff7b72; --bad-soft:#3a1d1c; --warn:#f0b54a; --warn-soft:#3a2d14; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15.5px/1.62 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px;border-radius:4px}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;max-width:1300px;margin:0 auto}
+
+/* Rail */
+.side{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;overflow:auto;padding-block:28px 24px;display:flex;flex-direction:column;gap:28px}
+.brand{text-decoration:none;color:var(--ink);display:block}
+.brand .by{display:block;font:500 11px/1.2 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
+.brand .nm{display:block;font:700 30px/.95 var(--f-disp);text-transform:uppercase;letter-spacing:.005em}
+.brand .nm em{font-style:normal;color:var(--accent)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:grid;grid-template-columns:28px 1fr;align-items:baseline;padding:7px 10px;border-radius:6px;text-decoration:none;color:var(--ink-2);font-weight:500;font-size:14.5px}
+.nav a .n{font:500 11.5px var(--f-mono);color:var(--rule-2)}
+.nav a:hover{color:var(--ink);background:var(--sheet)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--ink)}
+.nav a[aria-current="page"] .n{color:var(--accent)}
+.side .foot{margin-top:auto;font:12px/1.5 var(--f-mono);color:var(--ink-2)}
+
+main{padding-block:32px 96px;min-width:0}
+.view{max-width:980px}
+
+/* Type */
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+h1,h2{font-family:var(--f-disp);text-transform:uppercase;text-wrap:balance;letter-spacing:.005em;margin:0}
+h1{font-weight:700;font-size:clamp(40px,6vw,62px);line-height:.95}
+h2{font-weight:600;font-size:28px;line-height:1.05;margin-top:56px;margin-bottom:14px}
+h3{font-size:16.5px;font-weight:600;margin:28px 0 8px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:18px;color:var(--ink-2);max-width:62ch;margin-top:16px}
+ul.plain{margin:0 0 12px;padding-left:20px;max-width:68ch}
+ul.plain li{margin:4px 0}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+code{background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.muted{color:var(--ink-2)}
+.small{font-size:13px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 32px}
+.cols > *{min-width:0}
+
+/* Figures */
+.fig{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;margin:22px 0 26px;overflow:hidden}
+.fig-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.fig-h .cap{font:500 12.5px/1.3 var(--f-mono);color:var(--ink-2)}
+.fig-h .cap b{color:var(--ink);font-weight:600}
+.fig-b{padding:18px 16px}
+.fig-f{padding:10px 16px 14px;border-top:1px dashed var(--rule);font-size:13.5px;color:var(--ink-2)}
+.scroll{overflow-x:auto}
+.scroll > svg{min-width:640px}
+svg.dg{width:100%;height:auto;display:block}
+
+/* Controls */
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:500 12.5px/1 var(--f-mono);border:1px solid var(--rule-2);background:var(--paper);color:var(--ink);padding:8px 12px;border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{color:var(--on-accent);filter:brightness(1.08)}
+.btn.warn{border-color:var(--bad);color:var(--bad)}
+.seg{display:inline-flex;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden}
+.seg button{font:500 12.5px/1 var(--f-mono);border:0;background:var(--paper);color:var(--ink-2);padding:8px 12px;cursor:pointer;border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+label.rng{display:flex;align-items:center;gap:8px;font:12.5px var(--f-mono);color:var(--ink-2)}
+input[type=range]{accent-color:var(--accent);width:130px}
+select,input[type=number],input[type=text]{font:14px var(--f-mono);color:var(--ink);background:var(--paper);border:1px solid var(--rule-2);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
+.chip{display:inline-block;font:600 11.5px/1 var(--f-mono);padding:5px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);letter-spacing:.03em}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.sig{background:var(--signal-soft);color:var(--signal)}
+
+/* Tables */
+.tbl{overflow-x:auto;margin:14px 0 22px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:600 11px/1.3 var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);background:var(--paper);white-space:nowrap}
+td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:13px}
+
+/* SVG diagram vocabulary */
+.dg text{font-family:var(--f-body);fill:var(--ink);font-size:12px}
+.dg .t{font-weight:600;font-size:12.5px}
+.dg .s{fill:var(--ink-2);font-size:11px}
+.dg .lbl{font:500 10.5px var(--f-mono);fill:var(--ink-2);letter-spacing:.06em}
+.dg .blk{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2}
+.dg .blk.acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.dg .blk.hv{fill:var(--signal-soft);stroke:var(--signal);stroke-width:1.5}
+.dg .blk.sel{stroke:var(--signal);stroke-width:2.4}
+.dg .grp{fill:none;stroke:var(--rule-2);stroke-dasharray:4 4;stroke-width:1}
+.dg .wire{stroke:var(--rule-2);stroke-width:1.6;fill:none}
+.dg .bus{stroke:var(--ink);stroke-width:3;fill:none}
+.dg .can{stroke:var(--accent);stroke-width:1.4;stroke-dasharray:3 4;fill:none}
+.dg .flow{stroke:var(--signal);stroke-width:2.6;fill:none;stroke-dasharray:7 7;animation:flow .9s linear infinite}
+.dg .flow.rev{animation-direction:reverse;stroke:var(--good)}
+.dg .flow.off{opacity:0}
+.dg .ah{fill:var(--rule-2)} .dg .ahs{fill:var(--signal)}
+@keyframes flow{to{stroke-dashoffset:-14}}
+#dg-ems .sn{cursor:pointer}
+#dg-ems .sn:focus{outline:none}
+#dg-ems .sn:hover .blk,#dg-ems .sn:focus-visible .blk{stroke:var(--signal);stroke-width:2}
+#dg-ems .sn.sel .blk{fill:var(--signal-soft);stroke:var(--signal);stroke-width:2.4}
+.sn-d{padding:16px;border-top:1px solid var(--rule);background:var(--paper)}
+.sn-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.sn-hd h3{margin:0;font-size:17px}
+.sn-ty{font:500 11.5px var(--f-mono);color:var(--ink-2);letter-spacing:.04em}
+.sn-x{margin-left:auto}
+.sn-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 24px;margin-top:10px}
+.sn-g h4{margin:6px 0 4px;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ch-ink,var(--ink-2))}
+.sn-g p{margin:0;font-size:14.5px}
+.sn-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 24px;margin-top:14px}
+.sn-m div{border-left:3px solid var(--ch,var(--accent));padding:4px 0 4px 10px;font-size:13.5px;color:var(--ink-2)}
+.sn-m b{display:block;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ink);margin-bottom:2px}
+.sn-more{margin:12px 0 0}
+.vstage{cursor:pointer}
+.vstage:hover rect{stroke:var(--signal)}
+
+/* Home */
+.hero{padding-top:12px}
+.hero .by{font:500 13px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);display:block;margin-bottom:14px}
+.hero h1{font-size:clamp(48px,8.5vw,96px);line-height:.88}
+.hero h1 span{color:var(--accent)}
+.wave{margin-top:28px}
+.wave .scan{animation:scan 6s linear infinite}
+@keyframes scan{from{transform:translateX(0)}to{transform:translateX(650px)}}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:20px}
+.idx a{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0}
+.idx a:hover{border-color:var(--accent)}
+.idx .n{font:500 11.5px var(--f-mono);color:var(--accent);letter-spacing:.1em}
+.idx .tt{font:600 22px/1.05 var(--f-disp);text-transform:uppercase}
+.idx .d{font-size:13.5px;color:var(--ink-2)}
+.idx .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.idx .tags span{font:500 10.5px var(--f-mono);color:var(--ink-2);border:1px solid var(--rule);border-radius:4px;padding:2px 6px}
+
+/* Revision box */
+.revise{margin-top:56px;border-top:3px solid var(--ink);padding-top:14px}
+.revise h2{margin-top:0;font-size:22px}
+.revise ol{padding-left:22px;max-width:70ch;margin:8px 0 0}
+.revise li{margin:6px 0}
+
+/* Engine & PMSM */
+.engine-wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+.engine-wrap canvas{width:100%;max-width:340px;aspect-ratio:340/400;height:auto;display:block}
+.strokes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 14px}
+.strokes div{border:1px solid var(--rule);border-radius:6px;padding:8px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.strokes div b{display:block;font:600 15px var(--f-disp);text-transform:uppercase;color:var(--ink)}
+.strokes div.on{border-color:var(--signal);background:var(--signal-soft)}
+.readout{font:500 13px var(--f-mono);color:var(--ink-2);display:flex;gap:18px;flex-wrap:wrap}
+.readout b{color:var(--ink)}
+#pmsm{width:100%;height:auto;display:block;aspect-ratio:700/270}
+
+/* ECU catalogue */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.ecugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ecu{border:1px solid var(--rule);background:var(--paper);border-radius:8px;padding:10px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;min-width:0}
+.ecu b{display:block;font:600 13px var(--f-mono)}
+.ecu span{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.35;margin-top:2px}
+.ecu:hover{border-color:var(--accent)}
+.ecu[aria-pressed="true"]{border-color:var(--signal);background:var(--signal-soft)}
+.ecu-detail{margin-top:16px;border-top:1px dashed var(--rule);padding-top:16px}
+.io{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:12px 0}
+.io .col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.io .col span{border:1px solid var(--rule-2);border-radius:6px;padding:6px 9px;font-size:13px;background:var(--sheet)}
+.io .core{border:2px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:14px 12px;text-align:center;font:600 14px var(--f-mono);min-width:110px}
+.io .core small{display:block;font:400 11.5px var(--f-body);color:var(--ink-2);margin-top:4px}
+.io .arr{font:16px var(--f-mono);color:var(--signal)}
+.io-wrap{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(110px,auto) 22px minmax(0,1fr);gap:8px;align-items:center}
+.io-wrap .arr{text-align:center;color:var(--signal);font:600 18px var(--f-mono)}
+.io-h{font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--ink-2)}
+.meta b{color:var(--ink)}
+
+/* AUTOSAR stack */
+.rf-main{border-left:4px solid var(--accent);background:var(--sheet);border-radius:8px;padding:12px 16px;margin:8px 0 18px}
+.rf-main p{margin:0 0 6px}
+.rf-ch{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px;padding:12px 0;border-top:1px solid var(--rule)}
+.rf-ch h3{margin:0;font-size:17px}
+.rf-n{font:600 12px var(--f-mono);color:var(--accent);margin-right:10px}
+.rf-go{font:500 12px var(--f-mono);text-decoration:none;white-space:nowrap}
+.rf-ch ul{grid-column:1/-1;margin:4px 0 0;padding-left:20px}
+.rf-ch li,.rf-std li{margin:3px 0;line-height:1.5}
+.rf-std{padding-left:20px;margin:6px 0 16px}
+.rf-std b{font-weight:600;margin-right:4px}
+.ecu-more{margin-top:18px;padding-top:14px;border-top:1px dashed var(--rule)}
+.ecu-more h4{margin:0 0 6px;font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.ecu-more p{margin:0 0 14px}
+.ecu-links{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 16px}
+.ecu-links li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start;font-size:14px;line-height:1.45}
+.ecu-links b{font-weight:600}
+.ecu-lk{font:600 12.5px var(--f-mono);padding:4px 0;border:1px solid var(--accent);border-radius:6px;background:var(--accent-soft);color:var(--accent);cursor:pointer;touch-action:manipulation}
+.ecu-lk:hover{background:var(--accent);color:var(--on-accent)}
+@media (max-width:600px){.ecu-links{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:6px;font-size:13.5px}
+.stack > div{border:1px solid var(--rule-2);border-radius:6px;padding:10px 12px;background:var(--paper);min-width:0}
+.stack .app{background:var(--accent-soft);border-color:var(--accent)}
+.stack .rte{background:var(--ink);color:var(--paper);border-color:var(--ink);text-align:center;font:600 13px var(--f-mono)}
+.stack .bsw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;background:transparent;border-style:dashed}
+.stack .bsw > div{border:1px solid var(--rule-2);border-radius:5px;padding:8px;background:var(--sheet);min-width:0}
+.stack .bsw .cdd{grid-row:span 3}
+.stack .mc{background:var(--signal-soft);border-color:var(--signal)}
+.stack b{font-weight:600}
+.stack .hw{text-align:center;font:600 12.5px var(--f-mono);background:var(--paper)}
+
+/* CAN */
+.frame{display:flex;min-width:680px;border:1px solid var(--ink);border-radius:6px;overflow:hidden;font:500 11px var(--f-mono)}
+.frame div{padding:8px 4px;text-align:center;border-right:1px solid var(--ink);min-width:28px;line-height:1.3}
+.frame div:last-child{border-right:0}
+.frame div small{display:block;color:var(--ink-2);font-size:10px}
+.frame .arb{background:var(--accent-soft)} .frame .ctl{background:var(--paper)} .frame .dat{background:var(--signal-soft)} .frame .crc{background:var(--sheet)}
+.can-nodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.can-nodes label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}
+.bits{border-collapse:collapse;font:500 12.5px var(--f-mono);width:100%;min-width:560px}
+.bits th,.bits td{border:1px solid var(--rule);text-align:center;padding:6px 2px;white-space:nowrap}
+.bits th{background:var(--paper);font-size:10.5px;letter-spacing:0;text-transform:none}
+.bits td.nm{text-align:left;padding-left:8px;font-weight:600}
+.bits td.d{background:var(--ink);color:var(--paper)}
+.bits td.r{background:var(--sheet)}
+.bits td.lost{background:var(--bad-soft);color:var(--bad)}
+.bits td.gone{color:var(--rule-2)}
+.bits td.cur{outline:2px solid var(--signal);outline-offset:-2px}
+.bits th.race{background:var(--good-soft);color:var(--good);font-weight:700;box-shadow:inset 0 -3px 0 var(--good)}
+.bits td.race{outline:2px solid var(--good);outline-offset:-2px;animation:racein .35s ease-out}
+.bits td.r.race{background:var(--good-soft);color:var(--good);font-weight:700}
+.bits td.d.race{background:var(--good);color:var(--paper)}
+.bits td.lost.cur{outline-color:var(--bad)}
+.bits td.nm.in{box-shadow:inset 4px 0 0 var(--good)}
+.bits td.nm.out{opacity:.55}
+@keyframes racein{from{box-shadow:0 0 0 4px var(--good-soft)}to{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.bits td.race{animation:none}}
+.bits tr.busrow td{font-weight:700}
+.status{margin-top:12px;font-size:14px;min-height:1.6em}
+
+/* Calculators */
+.calcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:18px}
+.calc{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;display:flex;flex-direction:column;min-width:0}
+.calc header{padding:14px 16px 10px;border-bottom:1px solid var(--rule)}
+.calc header .tag{font:500 10.5px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.calc header h3{margin:4px 0 0;font:600 21px/1.05 var(--f-disp);text-transform:uppercase}
+.calc .ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:14px 16px}
+.calc .ins label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.calc .ins label i{font-style:normal;font-family:var(--f-mono);font-size:11px}
+.calc .outs{padding:10px 16px 14px;border-top:1px dashed var(--rule);display:grid;gap:2px}
+.calc .outs div{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:3px 0;border-bottom:1px dotted var(--rule)}
+.calc .outs div:last-child{border-bottom:0}
+.calc .outs b{font:600 14px var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+.calc .outs .key b{color:var(--accent);font-size:16px}
+.calc .eq{padding:0 16px 14px;font:12px/1.5 var(--f-mono);color:var(--ink-2)}
+
+/* Process */
+.vdetail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 28px;margin-top:6px}
+.vdetail h3{margin-top:0;grid-column:1/-1}
+.xil{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.xil div{border:1px solid var(--rule-2);border-radius:6px;padding:10px;font-size:13px;background:var(--sheet);min-width:0}
+.xil div b{display:block;font:600 16px var(--f-disp);text-transform:uppercase}
+.asil-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.asil-in label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}
+.asil-out{display:flex;align-items:center;gap:16px;margin:16px 0 6px;flex-wrap:wrap}
+.badge{font:700 40px/1 var(--f-disp);padding:8px 16px;border-radius:8px;border:2px solid currentColor;min-width:96px;text-align:center}
+.asil-t td,.asil-t th{text-align:center;font-family:var(--f-mono);font-size:12.5px;padding:6px}
+.asil-t td.hit{outline:2px solid var(--signal);outline-offset:-2px;background:var(--signal-soft);font-weight:700}
+
+/* Security */
+.layers{display:grid;gap:8px}
+.layers > div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:start;border:1px solid var(--rule);border-radius:8px;padding:12px 14px;background:var(--sheet)}
+.layers > div:nth-child(1){margin-inline:0}
+.layers > div:nth-child(2){margin-inline:14px}
+.layers > div:nth-child(3){margin-inline:28px}
+.layers > div:nth-child(4){margin-inline:42px;border-color:var(--accent)}
+.layers > div:nth-child(5){margin-inline:56px;border-color:var(--signal);background:var(--signal-soft)}
+.layers b{font:600 17px/1.1 var(--f-disp);text-transform:uppercase}
+.layers .ms{display:flex;flex-wrap:wrap;gap:6px}
+.layers .ms span{font-size:12.5px;border:1px solid var(--rule-2);border-radius:4px;padding:2px 7px;background:var(--paper)}
+.flowlist{counter-reset:s;list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;max-width:none}
+.flowlist li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px dotted var(--rule)}
+.flowlist li::before{content:counter(s,decimal-leading-zero);font:600 13px var(--f-mono);color:var(--accent)}
+.log{font:12.5px/1.45 var(--f-mono);max-height:300px;overflow:auto;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
+.log div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;padding:7px 10px;border-bottom:1px solid var(--rule)}
+.log div:last-child{border-bottom:0}
+.log .who{font-weight:600}
+.log .req .who{color:var(--accent)} .log .res .who{color:var(--signal)}
+.log .bytes{font-weight:600}
+.log .why{color:var(--ink-2);font-family:var(--f-body);font-size:12.5px}
+.log .neg .bytes{color:var(--bad)}
+.log .pos .bytes{color:var(--good)}
+.log .empty{display:block;color:var(--ink-2);font-family:var(--f-body)}
+.state{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+.xcp-opt{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:4px}
+.xcp-pk,.xcp-daq{margin:10px 0}
+.xcp-pk .lbl,.xcp-daq .lbl{display:block;font-size:11.5px;color:var(--ink-2);margin:6px 0 4px}
+.xb-row{display:flex;flex-wrap:wrap;gap:4px}
+.xb{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--rule-2);border-radius:5px;padding:4px 8px;background:var(--paper);min-width:44px}
+.xb b{font:600 12.5px var(--f-mono)}
+.xb small{font-size:10.5px;color:var(--ink-2);white-space:nowrap}
+.xb:first-child{background:var(--accent-soft);border-color:var(--accent)}
+.xb-row.neg .xb:first-child,.xb-row.neg .xb:nth-child(2){background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.e2e-ctl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 12px;align-items:center}
+.e2e-lbl{font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.e2e-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0}
+.e2e-p{border:1px solid var(--rule);border-radius:10px;padding:12px 14px;background:var(--paper)}
+.e2e-p h4{margin:0 0 10px;font-size:13px}
+.e2e-bytes{display:flex;gap:6px}
+.e2e-b{flex:1;text-align:center;border:1px solid var(--rule-2);border-radius:6px;padding:8px 4px;background:var(--sheet)}
+.e2e-b b{display:block;font:600 16px var(--f-mono)}
+.e2e-b small{display:block;font-size:11px;color:var(--ink-2);margin-top:2px}
+.e2e-b.crc{border-color:var(--ink)} .e2e-b.cnt{border-color:var(--accent);background:var(--accent-soft)} .e2e-b.dat{border-color:var(--signal);background:var(--signal-soft)}
+.e2e-b.hit{outline:2px solid var(--bad);outline-offset:1px}
+.e2e-note{font-size:12.5px;color:var(--ink-2);margin:10px 0 0}
+.e2e-res{border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.45;background:var(--sheet);border-left:4px solid var(--rule-2)}
+.e2e-res b{display:block;font:600 13px var(--f-mono);margin-bottom:2px}
+.e2e-res.ok{border-left-color:var(--good)} .e2e-res.ok b{color:var(--good)}
+.e2e-res.err{border-left-color:var(--bad)} .e2e-res.err b{color:var(--bad)}
+.e2e-res.mid{border-left-color:var(--warn)} .e2e-res.mid b{color:var(--warn)}
+.e2e-sub{font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:12px 0 6px}
+.e2e-win{display:flex;gap:5px}
+.e2e-win span{flex:1;text-align:center;font:600 11.5px var(--f-mono);padding:6px 0;border-radius:5px;border:1px dashed var(--rule-2);color:var(--ink-2)}
+.e2e-win .ok{background:var(--good-soft);border:1px solid var(--good);color:var(--good)}
+.e2e-win .err{background:var(--bad-soft);border:1px solid var(--bad);color:var(--bad)}
+.e2e-win .mid{background:var(--warn-soft);border:1px solid var(--warn);color:var(--warn)}
+.e2e-sm{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;line-height:1.4}
+.e2e-sm b{font:700 12.5px var(--f-mono);padding:5px 10px;border-radius:999px;color:#fff;flex:none}
+.e2e-hist{list-style:none;padding:0;margin:0;max-height:190px;overflow:auto;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font-size:13px}
+.e2e-hist li{display:grid;grid-template-columns:28px 96px minmax(0,1fr);gap:8px;padding:6px 10px;border-bottom:1px solid var(--rule);align-items:baseline}
+.e2e-hist li:last-child{border-bottom:0}
+.e2e-hist .n{font:11px var(--f-mono);color:var(--ink-2)}
+.e2e-hist .st{font:600 11.5px var(--f-mono)}
+.e2e-hist .empty{display:block;color:var(--ink-2)}
+@media (max-width:560px){.e2e-ctl{grid-template-columns:1fr}.e2e-hist li{grid-template-columns:22px 84px minmax(0,1fr)}}
+.ids-t{font-size:12.5px} .ids-t td,.ids-t th{padding:5px 8px} .ids-t td.num{font-family:var(--f-mono);text-align:right}
+.ids-t .bad{color:var(--bad);font-weight:600}
+.ids-rules{list-style:none;margin:0;padding:0;font-size:13px}
+.ids-rules li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px dotted var(--rule);align-items:baseline}
+.ids-rules li:last-child{border-bottom:0}
+.ids-rules .tag{font:600 11px var(--f-mono);text-align:center;padding:3px 0;border-radius:4px;background:var(--good-soft);color:var(--good)}
+.ids-rules .al .tag{background:var(--bad-soft);color:var(--bad)}
+.ids-rules small{display:block;color:var(--bad);font-size:12px}
+.ids-pipe{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.ids-pipe div{flex:1;min-width:84px;border:1px solid var(--rule-2);border-radius:8px;padding:8px 10px;background:var(--paper);text-align:center}
+.ids-pipe b{display:block;font:600 18px var(--f-mono)}
+.ids-pipe small{font-size:11.5px;color:var(--ink-2)}
+.ids-pipe i{align-self:center;font-style:normal;color:var(--ink-2)}
+.pdu .ar{border:0;padding:6px 2px;color:var(--ink-2)}
+.pdu{display:flex;flex-wrap:wrap;gap:4px;font:500 12.5px var(--f-mono);margin:10px 0}
+.pdu span{padding:6px 9px;border-radius:5px;border:1px solid var(--rule-2)}
+.pdu .id{background:var(--paper)} .pdu .pl{background:var(--signal-soft);border-color:var(--signal)} .pdu .fv{background:var(--accent-soft);border-color:var(--accent)} .pdu .mac{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.matrix td,.matrix th{text-align:center;font-family:var(--f-mono)}
+.matrix td.hit{outline:2px solid var(--signal);outline-offset:-2px;font-weight:700;background:var(--signal-soft)}
+.feas{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 14px}
+.feas label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}
+
+@media (max-width: 920px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0}
+  .side{position:sticky;height:auto;padding-block:12px 10px;gap:10px;background:var(--paper);z-index:5;border-bottom:1px solid var(--rule);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .brand .nm{font-size:21px}
+  .brand .by{font-size:10px;margin-bottom:3px}
+  .nav{flex-direction:row;overflow-x:auto;gap:4px;scrollbar-width:none}
+  .nav a{display:flex;gap:6px;white-space:nowrap;padding:6px 10px;font-size:13.5px}
+  .side .foot{display:none}
+  main{padding-top:24px}
+  .engine-wrap{grid-template-columns:minmax(0,1fr)}
+  .engine-wrap canvas{margin:0 auto}
+}
+@media (max-width: 600px){
+  .calc .ins{grid-template-columns:minmax(0,1fr)}
+  .can-nodes,.asil-in{grid-template-columns:minmax(0,1fr)}
+  .strokes{grid-template-columns:repeat(2,1fr)}
+  .vdetail{grid-template-columns:minmax(0,1fr)}
+  .xil{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .layers > div{grid-template-columns:minmax(0,1fr);margin-inline:0!important}
+  .stack .bsw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .stack .bsw .cdd{grid-row:auto;grid-column:1/-1}
+  .io-wrap{grid-template-columns:minmax(0,1fr)}
+  .io-wrap .arr{transform:rotate(90deg)}
+  h2{margin-top:44px}
+}
+@media (prefers-reduced-motion: reduce){
+  .dg .flow,.wave .scan{animation:none}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah" style="fill:var(--rule-2)"/></marker>
+    <marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--signal)"/></marker>
+  </defs>
+</svg>
+
+<style>
+  #cat-fig svg{width:100%;height:auto;display:block;min-width:680px}
+  #cat-fig text{font:500 12.5px var(--f-mono);fill:var(--ink)}
+  #cat-fig text.t{font:600 13px var(--f-mono)}
+  #cat-fig text.s{font-size:11px;fill:var(--ink-2)}
+  #cat-fig .co circle{fill:var(--ch,#e8590c)}
+  #cat-fig .co text{fill:#fff;font:700 12px var(--f-mono);text-anchor:middle}
+  #cat-fig .co line{stroke:var(--ink-2);stroke-width:1.2}
+  #cat-fig [data-part]{transition:opacity .2s;cursor:pointer}
+  #cat-fig svg.sel [data-part]{opacity:.18}
+  #cat-fig svg.sel [data-part].hl{opacity:1}
+  #cat-fig .co.hl circle{fill:var(--ink)}
+  #cat-fig .flow{fill:none;stroke-width:3;stroke-dasharray:10 8;animation:catflow 1.1s linear infinite}
+  #cat-fig.paused .flow{animation-play-state:paused}
+  @keyframes catflow{to{stroke-dashoffset:-36}}
+  @media (prefers-reduced-motion:reduce){#cat-fig .flow{animation:none}}
+  .cat-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-top:14px}
+  .cat-legend button{display:flex;gap:8px;align-items:center;text-align:left;font:500 12.5px/1.25 var(--f-mono);border:1px solid var(--rule);background:var(--paper);color:var(--ink);padding:7px 9px;border-radius:6px;cursor:pointer}
+  .cat-legend button:hover{border-color:var(--ch,var(--accent))}
+  .cat-legend button[aria-pressed="true"]{border-color:var(--ch,var(--accent));background:var(--sheet);box-shadow:inset 3px 0 0 var(--ch,var(--accent))}
+  .cat-legend .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ch,#e8590c);color:#fff;font:700 11px/20px var(--f-mono);text-align:center}
+  .cat-info{margin-top:12px;padding:10px 14px;border:1px solid var(--rule);border-left:3px solid var(--ch,var(--accent));border-radius:8px;background:var(--paper);font-size:14px;min-height:46px}
+  .cat-info b{font-family:var(--f-mono);font-size:13.5px}
+  .rx{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:14px 0 22px}
+  .rx div{border:1px solid var(--rule);border-radius:8px;background:var(--sheet);padding:10px 14px}
+  .rx h4{margin:0 0 6px;font:600 12px var(--f-mono);color:var(--ink-2)}
+  .rx code{display:block;font:500 13.5px/1.7 var(--f-mono);background:none;padding:0}
+  .cat-gloss{border:1px solid var(--rule);border-radius:10px;background:var(--sheet);margin:16px 0 24px;overflow:hidden}
+  .cat-gloss .gh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:11px 16px;border-bottom:1px solid var(--rule)}
+  .cat-gloss .gh b{font:600 13px var(--f-mono)}
+  .cat-gloss .gh a{font:500 12px var(--f-mono);color:var(--ch,var(--accent))}
+  .cat-gloss dl{margin:0;display:grid;grid-template-columns:minmax(150px,210px) 1fr}
+  .cat-gloss dt,.cat-gloss dd{margin:0;padding:9px 16px;border-top:1px solid var(--rule)}
+  .cat-gloss dl > :nth-child(-n+2){border-top:0}
+  .cat-gloss dt{font:600 13px/1.35 var(--f-mono);color:var(--ink)}
+  .cat-gloss dt small{display:block;font:400 11.5px var(--f-mono);color:var(--ink-2);margin-top:2px}
+  .cat-gloss dd{font-size:14px;color:var(--ink)}
+  @media (max-width:620px){.cat-gloss dl{grid-template-columns:1fr}.cat-gloss dd{border-top:0;padding-top:0}}
+  </style>
+<style>
+  /* Fig. 3.2: clickable ECU hardware blocks (explainer styles shared with Fig. 3.3) */
+  #dg-ecu .hk{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #dg-ecu .hk:focus{outline:none}
+  #dg-ecu .hk:hover .blk,#dg-ecu .hk:focus-visible .blk{stroke:var(--signal);stroke-width:2}
+  #dg-ecu .hk.hk-on>.blk{fill:var(--signal-soft);stroke:var(--signal);stroke-width:2.4}
+  #dg-ecu .hk.hk-nb>.blk{stroke:var(--signal);stroke-dasharray:4 3;stroke-width:1.6}
+  .fig > .as-exp{margin:0 16px 16px}
+  </style>
+<style>
+  /* Fig. 3.3: clickable AUTOSAR blocks with an explainer under the diagram */
+  .as-hint{margin:0 0 10px}
+  #as-stack [data-k]{cursor:pointer;transition:box-shadow .15s,transform .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  #as-stack [data-k]:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
+  #as-stack [data-k]:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  #as-stack [data-k][aria-pressed="true"]{box-shadow:0 0 0 2px var(--signal);position:relative;z-index:1}
+  #as-stack [data-k].as-nb{box-shadow:0 0 0 2px color-mix(in srgb,var(--signal) 35%,transparent) inset}
+  .as-exp{margin-top:14px;border:1px solid var(--rule);border-left:4px solid var(--signal);border-radius:10px;background:var(--sheet);padding:14px 18px}
+  .as-exp .as-tag{font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--signal)}
+  .as-exp h4{margin:2px 0 8px;font:700 21px/1.15 var(--f-disp);text-transform:uppercase;letter-spacing:.01em}
+  .as-exp p{margin:0 0 10px}
+  .as-exp dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;margin:6px 0 10px;font-size:14px}
+  .as-exp dt{font:600 12.5px var(--f-mono);color:var(--ink-2);padding-top:1px}
+  .as-exp dd{margin:0}
+  .as-exp dd code{font:500 12.5px var(--f-mono);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:0 4px}
+  .as-exp .as-ex{margin:0;padding:10px 12px;border-radius:8px;background:var(--paper);font-size:14px}
+  .as-exp .as-ex b{font-weight:600}
+  .as-nav{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+  .as-nav button{border:1px solid var(--rule-2);background:var(--paper);color:var(--ink);border-radius:999px;padding:5px 12px;font:500 12.5px var(--f-mono);cursor:pointer}
+  .as-nav button:hover{border-color:var(--accent);color:var(--accent)}
+  @media (max-width:600px){.as-exp{padding:12px 14px}.as-exp dl{grid-template-columns:minmax(0,1fr);gap:2px}.as-exp dd{margin-bottom:8px}}
+  @media (prefers-reduced-motion:reduce){#as-stack [data-k]{transition:none}}
+  </style>
+<style>
+  .cp-segw{max-width:100%;overflow-x:auto}
+  .cp-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font:500 12.5px var(--f-mono);margin:0 0 14px}
+  .cp-crumbs button{border:0;background:none;padding:5px 3px;color:var(--rule-2);cursor:pointer;font:inherit;border-radius:4px}
+  .cp-crumbs button+button::before{content:"→";margin-right:5px;color:var(--rule)}
+  .cp-crumbs .seen{color:var(--ink)}
+  .cp-crumbs .on{color:var(--accent);font-weight:600}
+  .cp-stage{position:relative}
+  .cp-ecus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .cp-col{display:flex;flex-direction:column;justify-content:flex-end;gap:5px}
+  .cp-col h3{margin:0 0 4px;font:600 15px/1.25 var(--f-body)}
+  .cp-col h3 span{display:block;font-weight:400;font-size:13px;color:var(--ink-2)}
+  .cp-box{border:1px solid var(--rule-2);border-radius:6px;padding:6px 10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;font-size:14px;transition:background .3s,border-color .3s,color .3s}
+  .cp-box b{font-weight:600}
+  .cp-box small{font:500 11.5px var(--f-mono);color:var(--ink-2)}
+  .cp-box.app{background:var(--accent-soft)}
+  .cp-box.rte{background:var(--ink);color:var(--paper);border-color:var(--ink)}.cp-box.rte small{color:var(--rule)}
+  .cp-box.svc{background:var(--sheet)}
+  .cp-box.ecual{background:var(--paper)}
+  .cp-box.mcal{background:var(--signal-soft);border-color:var(--signal)}
+  .cp-box.hw{background:var(--paper);border-style:solid;font-family:var(--f-mono)}
+  .cp-box.ext{background:var(--sheet);border-style:dashed}
+  .cp-box.seen{box-shadow:inset 0 0 0 2px var(--accent)}
+  .cp-box.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:none}.cp-box.on small{color:var(--on-accent)}
+  .cp-bus{margin-top:14px;position:relative;height:40px;display:flex;align-items:center}
+  .cp-bus::before,.cp-bus::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--ink);border-radius:2px}
+  .cp-bus::before{top:12px}.cp-bus::after{bottom:12px}
+  .cp-bus span{position:relative;z-index:1;margin:0 auto 0 8px;background:var(--sheet);padding:0 10px;font:500 12px var(--f-mono);color:var(--ink-2)}
+  .cp-bus.on::before,.cp-bus.on::after{background:var(--accent)}
+  .cp-chip{position:absolute;left:0;top:0;z-index:3;background:var(--signal);color:var(--sheet);font:600 12px/1 var(--f-mono);padding:5px 9px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:transform .55s cubic-bezier(.5,0,.2,1)}
+  .cp-info{margin-top:18px;border-top:1px solid var(--rule);padding-top:14px}
+  .cp-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--ink-2)}
+  .cp-info h3{margin:8px 0 10px;font:600 22px/1.1 var(--f-disp);text-transform:uppercase}
+  .cp-api{display:block;background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font:500 13px var(--f-mono);overflow-wrap:anywhere;margin-bottom:12px}
+  .cp-info p{margin:0 0 12px}
+  .cp-frame{display:flex;flex-wrap:wrap;gap:4px}
+  .cp-fld{border:1px solid var(--rule);border-radius:6px;padding:4px 8px;flex:1 1 auto;background:var(--paper)}
+  .cp-fld small{display:block;font-size:12px;color:var(--ink-2)}
+  .cp-fld code,.cp-data{font:500 13px var(--f-mono);overflow-wrap:anywhere}
+  .cp-data{display:block;border:1px dashed var(--rule-2);border-radius:6px;padding:8px 10px}
+  @media (prefers-reduced-motion:reduce){.cp-chip,.cp-box{transition:none}}
+  </style>
+<style>
+  /* Defence in depth: clickable layers and controls with an explainer */
+  #dd-layers [data-k]{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  #dd-layers > div > b[data-k]{border-radius:4px;padding:2px 4px;margin:-2px -4px}
+  #dd-layers > div > b[data-k]:hover{color:var(--accent)}
+  #dd-layers .ms span[data-k]:hover{border-color:var(--accent);color:var(--accent)}
+  #dd-layers [data-k]:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  #dd-layers .ms span[data-k][aria-pressed="true"],#dd-layers .ms span[data-k][aria-pressed="true"]:hover{border-color:var(--signal);background:var(--signal);color:#fff}
+  #dd-layers > div > b[data-k][aria-pressed="true"]{color:var(--signal)}
+  #dd-layers > div.dd-on{box-shadow:0 0 0 2px var(--signal)}
+  #dd-exp{margin-top:14px}
+  </style>
+<style>
+  .x5-wrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+  .x5-cert{font:12.5px/1.55 var(--f-mono);background:var(--paper);border:1px solid var(--rule-2);border-radius:10px;padding:10px;white-space:normal;overflow-wrap:anywhere;min-width:0}
+  .x5-grp{border-left:3px solid var(--accent);padding:4px 0 4px 8px;margin-bottom:8px}
+  .x5-sig{border-left-color:var(--signal);margin-bottom:0}
+  .x5-sub{border-left:3px solid var(--violet);padding:2px 0 2px 8px;margin:6px 0 0 4px}
+  .x5-lbl{display:block;font:600 10.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-bottom:2px;white-space:normal}
+  .x5-l{white-space:pre-wrap;padding:3px 6px;border-radius:5px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .x5-l i{font-style:normal;color:var(--ink-2)}
+  .x5-l:hover{background:var(--accent-soft)}
+  .x5-l[aria-pressed="true"]{background:var(--signal-soft);box-shadow:inset 3px 0 0 var(--signal)}
+  .x5-l:focus-visible,.x5-ca:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+  .x5-chain{display:flex;flex-direction:column;gap:6px}
+  .x5-ca{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--sheet);cursor:pointer;font-size:13px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .x5-ca b{font-weight:600}
+  .x5-ca span{color:var(--ink-2);font-size:12px}
+  .x5-ca .x5-tag{color:var(--accent);font:500 11px var(--f-mono)}
+  .x5-leaf{border-color:var(--accent)}
+  .x5-ca:hover{border-color:var(--accent)}
+  .x5-ca[aria-pressed="true"]{border-color:var(--signal);box-shadow:0 0 0 2px var(--signal)}
+  .x5-ar{text-align:center;font:500 11.5px var(--f-mono);color:var(--ink-2)}
+  .fig > #x5-exp{margin:0 16px 16px}
+  @media (max-width:860px){.x5-wrap{grid-template-columns:minmax(0,1fr)}.x5-cert{font-size:11.5px}}
+  </style>
+<style>
+  /* Fig. 11.8: clickable IDS blocks (explainer styles shared with the other figures) */
+  #dg-ids .hk{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #dg-ids .hk:focus{outline:none}
+  #dg-ids .hk:hover .blk,#dg-ids .hk:focus-visible .blk{stroke:var(--signal);stroke-width:2}
+  #dg-ids .hk.hk-on>.blk{fill:var(--signal-soft);stroke:var(--signal);stroke-width:2.4}
+  #dg-ids .hk.hk-nb>.blk{stroke:var(--signal);stroke-dasharray:4 3;stroke-width:1.6}
+  #dg-ids .hk:hover text,#dg-ids .hk:focus-visible text{fill:var(--signal)}
+  #dg-ids .hk.hk-on>text{fill:var(--signal);font-weight:700}
+  #dg-ids .hk .hit{fill:transparent;stroke:none}
+  </style>
+<style>
+.ref{font:12px/1.5 var(--f-mono);color:var(--ink-2);border-left:3px solid var(--accent);padding:4px 10px;margin:14px 0 0;max-width:80ch}
+.chips button.ld{font:500 12.5px var(--f-mono);border:1px solid var(--rule-2);background:var(--paper);color:var(--ink-2);padding:6px 10px;border-radius:999px;cursor:pointer}
+.chips button.ld[aria-pressed="true"]{background:var(--signal-soft);border-color:var(--signal);color:var(--ink)}
+.chips button.ld.shed{text-decoration:line-through;opacity:.6}
+.btn[aria-pressed="true"]{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.dg .flow.regen{stroke:var(--good)}
+.dg .mech{stroke:var(--ink);stroke-width:4;fill:none;stroke-linecap:round}
+.dg .elec{stroke:var(--accent);stroke-width:2;fill:none;stroke-dasharray:6 4}
+.dg .fuel{stroke:var(--warn);stroke-width:2;fill:none}
+.dg .blk.dim{opacity:.35}
+.dg .curve{fill:none;stroke:var(--accent);stroke-width:2.4}
+.dg .curve2{fill:none;stroke:var(--signal);stroke-width:2.4}
+.dg .grid{stroke:var(--rule);stroke-width:1}
+.dg .ld{stroke:var(--bad);stroke-width:2;stroke-dasharray:6 4}
+.dg .pt{fill:var(--signal);stroke:var(--sheet);stroke-width:2}
+.dg .on{stroke:var(--signal);stroke-width:3;fill:none}
+</style>
+<style>
+.bt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px;margin-bottom:12px}
+.bt-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.bt-grid label i{font-style:normal;font-family:var(--f-mono);font-size:11px}
+.bt-grid .bt-h{grid-column:1/-1;font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-top:4px}
+#bt-tbl td.lim{background:var(--signal-soft);font-weight:600}
+.hexrow{display:flex;flex-wrap:wrap;gap:4px;font:500 12.5px var(--f-mono)}
+</style>
+<style>
+.gl-bar{display:flex;flex-direction:column;gap:10px;margin:18px 0 6px}
+.gl-bar input{font:15px var(--f-body);padding:10px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--sheet);color:var(--ink);width:100%;max-width:520px}
+.gl-az{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 14px}
+.gl-az a{font:600 12px var(--f-mono);text-decoration:none;padding:4px 7px;border:1px solid var(--rule);border-radius:4px;color:var(--ink-2)}
+.gl-az a:hover{border-color:var(--accent);color:var(--accent)}
+.gl-az span{font:600 12px var(--f-mono);padding:4px 7px;color:var(--rule-2)}
+.gl-list{margin:0;max-width:820px}
+.gl-list h3.gl-l{font:700 22px var(--f-disp);color:var(--accent);margin:22px 0 4px;border-bottom:1px solid var(--rule);padding-bottom:4px}
+.gl-item{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:4px 18px;padding:10px 0;border-bottom:1px dotted var(--rule)}
+.gl-item dt{font:600 14px var(--f-mono);color:var(--ink)}
+.gl-item dt small{display:block;font:400 12.5px var(--f-body);color:var(--ink-2);margin-top:2px}
+.gl-item dd{margin:0;font-size:14.5px}
+.gl-item dd .gl-meta{display:flex;gap:8px;align-items:center;margin-top:4px;font-size:12px}
+.gl-item dd .gl-meta a{font:500 12px var(--f-mono)}
+.gl-meta a.cg-l{color:#4263eb}
+.gtip a.cg-l{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed var(--rule);font:500 11.5px var(--f-mono);color:#4263eb}
+.cg-ref{border-left-color:#4263eb!important}
+.cg-ref a{white-space:nowrap}
+@media (max-width:600px){.gl-item{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.gt{text-decoration:underline dotted var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help;border-radius:3px}
+.gt:hover,.gt:focus-visible,.gt[aria-expanded="true"]{background:var(--accent-soft);outline:none}
+.gtip{position:fixed;z-index:50;max-width:min(340px,calc(100vw - 24px));background:var(--sheet);color:var(--ink);border:1px solid var(--rule-2);border-left:3px solid var(--accent);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;font:13.5px/1.5 var(--f-body);pointer-events:auto}
+.gtip[hidden]{display:none}
+.gtip b{font:600 13.5px var(--f-mono)}
+.gtip .x{display:block;color:var(--ink-2);font-size:12px;margin:1px 0 5px}
+.gtip .m{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font:500 11.5px var(--f-mono)}
+.gtip .m span{color:var(--ink-2)}
+</style>
+<style>
+/* ---------- Chapter colours ---------- */
+#ice{--ch:#e8590c}#ev{--ch:#2f9e44}#ecus{--ch:#7048e8}#sensors{--ch:#0c8599}#power{--ch:#f08c00}#chassis{--ch:#e03131}
+#networks{--ch:#1c7ed6}#diagnostics{--ch:#a61e4d}#sdv{--ch:#ae3ec9}#process{--ch:#66a80f}#security{--ch:#4263eb}#tools{--ch:#1098ad}#glossary{--ch:#d6336c}#home{--ch:var(--accent)}
+section.view{--ch-soft:color-mix(in srgb,var(--ch) 12%,var(--sheet));--ch-ink:color-mix(in srgb,var(--ch) 82%,var(--ink))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) section.view{--ch-ink:color-mix(in srgb,var(--ch) 70%,white)}}
+:root[data-theme="dark"] section.view{--ch-ink:color-mix(in srgb,var(--ch) 70%,white)}
+
+section.view .eyebrow{color:var(--ch-ink);display:flex;align-items:center;gap:10px}
+section.view .eyebrow .ch-ic{width:34px;height:34px;border-radius:10px;display:inline-grid;place-items:center;background:var(--ch);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--ch) 35%,transparent)}
+section.view .eyebrow .ch-ic svg{width:20px;height:20px}
+section.view > h1{position:relative;padding-bottom:14px}
+section.view > h1::after{content:"";position:absolute;left:0;bottom:0;width:120px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--ch),color-mix(in srgb,var(--ch) 30%,transparent))}
+section.view h2{position:relative;padding-left:14px}
+section.view h2::before{content:"";position:absolute;left:0;top:.12em;bottom:.12em;width:5px;border-radius:3px;background:var(--ch)}
+section.view .revise h2::before,.gl-l::before{display:none}
+section.view .revise h2{padding-left:0}
+section.view .fig{border-top:3px solid var(--ch);box-shadow:0 1px 0 var(--rule),0 10px 30px -18px color-mix(in srgb,var(--ch) 45%,transparent)}
+section.view .fig-h{background:var(--ch-soft)}
+section.view .fig-h .cap b{color:var(--ch-ink)}
+section.view .revise{border-top-color:var(--ch);background:linear-gradient(180deg,var(--ch-soft),transparent 140px);padding:14px 16px 6px;border-radius:0 0 10px 10px}
+section.view .ref{border-left-color:var(--ch)}
+section.view .tbl th{background:var(--ch-soft)}
+section.view .btn.pri{background:var(--ch);border-color:var(--ch)}
+section.view .lede{border-left:3px solid color-mix(in srgb,var(--ch) 40%,transparent);padding-left:14px}
+
+/* nav: coloured chapter numbers */
+.nav a .n{font-weight:700}
+.nav a[href="#ice"] .n{color:#e8590c}.nav a[href="#ev"] .n{color:#2f9e44}.nav a[href="#ecus"] .n{color:#7048e8}.nav a[href="#sensors"] .n{color:#0c8599}.nav a[href="#power"] .n{color:#f08c00}.nav a[href="#chassis"] .n{color:#e03131}.nav a[href="#networks"] .n{color:#1c7ed6}.nav a[href="#diagnostics"] .n{color:#a61e4d}.nav a[href="#sdv"] .n{color:#ae3ec9}.nav a[href="#process"] .n{color:#66a80f}.nav a[href="#security"] .n{color:#4263eb}.nav a[href="#tools"] .n{color:#1098ad}.nav a[href="#glossary"] .n{color:#d6336c}
+
+/* ---------- Home ---------- */
+#home .hero{position:relative;isolation:isolate;padding:28px 26px 26px;border-radius:18px;overflow:hidden;background:var(--sheet);border:1px solid var(--rule)}
+#home .hero::before{content:"";position:absolute;inset:-40%;z-index:-1;background:
+ radial-gradient(closest-side at 18% 30%,color-mix(in srgb,#1c7ed6 28%,transparent),transparent),
+ radial-gradient(closest-side at 80% 20%,color-mix(in srgb,#ae3ec9 24%,transparent),transparent),
+ radial-gradient(closest-side at 70% 85%,color-mix(in srgb,#2f9e44 22%,transparent),transparent),
+ radial-gradient(closest-side at 25% 90%,color-mix(in srgb,#f08c00 22%,transparent),transparent)}
+#home .hero h1 span{background:linear-gradient(90deg,#1c7ed6,#ae3ec9 45%,#e8590c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.idx a{position:relative;overflow:hidden;border-top:4px solid var(--c,var(--accent));transition:transform .15s ease,box-shadow .15s ease}
+.idx a:hover{transform:translateY(-3px);box-shadow:0 14px 28px -16px var(--c,var(--accent));border-color:var(--c)}
+.idx a .n{color:var(--c)!important}
+.idx a .ic{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.idx a .ic svg{width:24px;height:24px}
+.idx a .tt{padding-right:46px}
+.idx a .tags span{border-color:color-mix(in srgb,var(--c) 40%,var(--rule));color:var(--c)}
+@media (prefers-reduced-motion: reduce){.idx a{transition:none}.idx a:hover{transform:none}}
+
+/* ---------- Photos ---------- */
+.photo{display:grid;grid-template-columns:minmax(220px,320px) 1fr;margin:18px 0 22px;background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--ch,var(--accent));border-radius:12px;overflow:hidden;box-shadow:0 12px 26px -20px color-mix(in srgb,var(--ch,#000) 70%,transparent)}
+.photo img{display:block;width:100%;height:100%;min-height:200px;max-height:240px;object-fit:cover;background:var(--ch-soft,var(--paper))}
+.photo figcaption{padding:14px 16px;font-size:14px;line-height:1.55;align-self:center}
+.photo figcaption b{display:block;font:600 14px var(--f-body);color:var(--ch-ink,var(--ink));margin-bottom:4px}
+.photo .look{display:block;margin-top:6px}
+.photo .look::before{content:"Look for: ";font-weight:600;color:var(--ch-ink,var(--ink))}
+.photo .credit{display:block;margin-top:8px;font:11px/1.4 var(--f-mono);color:var(--ink-2)}
+.photo .credit a{color:var(--ink-2)}
+.photo.err{grid-template-columns:1fr}
+.photo.err img{display:none}
+.photo.err figcaption::after{content:"(The photo could not load in this view. Use the Commons link to see it.)";display:block;font-size:12px;color:var(--ink-2);margin-top:6px}
+@media (max-width:720px){.photo{grid-template-columns:1fr}.photo img{height:200px}}
+.credits-list{columns:2 300px;font-size:13px;color:var(--ink-2);padding-left:18px}
+.credits-list li{margin:4px 0;break-inside:avoid}
+</style>
+<style>
+.ap-stack{display:grid;gap:8px;min-width:0}
+.ap-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:stretch}
+.ap-lab{font:600 11.5px/1.3 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);display:flex;align-items:center}
+.ap-band{border:1px solid var(--rule-2);border-radius:8px;padding:10px 12px;background:var(--paper);font-size:14px}
+.ap-band.app{background:color-mix(in srgb,var(--ch) 14%,var(--sheet));border-color:color-mix(in srgb,var(--ch) 45%,var(--rule))}
+.ap-band.ara{background:var(--ch);color:#fff;border-color:var(--ch);font-weight:600;text-align:center}
+.ap-fcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.ap-grp{border:1px solid var(--rule);border-top:3px solid var(--g);border-radius:8px;padding:8px;background:var(--sheet)}
+.ap-grp h4{margin:0 0 6px;font:600 11.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--g)}
+.ap-grp button{display:block;width:100%;text-align:left;margin:4px 0 0;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);font:500 12.5px/1.25 var(--f-body);cursor:pointer}
+.ap-grp button:hover{border-color:var(--g)}
+.ap-grp button[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#fff}
+.ap-grp button small{display:block;font:11px var(--f-mono);opacity:.75}
+.callout{border:1px solid color-mix(in srgb,var(--warn) 50%,var(--rule));background:color-mix(in srgb,var(--warn) 10%,var(--sheet));border-radius:8px;padding:10px 14px;font-size:14px}
+@media (max-width:720px){.ap-row{grid-template-columns:1fr}.ap-lab{padding-top:4px}}
+</style>
+<style>
+#about{--ch:#0ca678}
+.nav a[href="#about"] .n{color:#0ca678}
+.me-card{display:grid;grid-template-columns:minmax(200px,280px) 1fr;gap:24px;align-items:center;background:var(--sheet);border:1px solid var(--rule);border-top:4px solid var(--ch);border-radius:16px;padding:18px;margin:18px 0 22px;box-shadow:0 14px 30px -22px color-mix(in srgb,var(--ch) 70%,transparent)}
+.me-card img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:12px;display:block}
+.me-name{font:700 30px/1.1 var(--f-disp);margin:0;letter-spacing:-.01em}
+.me-role{margin:6px 0 12px;font-weight:600;color:var(--ch-ink)}
+.me-facts{margin:0 0 14px;padding-left:18px;line-height:1.6}
+.me-links{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.me-links .btn{text-decoration:none}
+.me-tl{list-style:none;padding:0;margin:10px 0;border-left:3px solid color-mix(in srgb,var(--ch) 45%,var(--rule));max-width:none}
+.me-tl>li{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:6px 0 18px 20px}
+.me-tl>li::before{content:"";position:absolute;left:-8px;top:10px;width:13px;height:13px;border-radius:50%;background:var(--ch);box-shadow:0 0 0 3px var(--paper)}
+.me-tl .when{font:600 12.5px var(--f-mono);color:var(--ch-ink);padding-top:3px}
+.me-tl .where{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.me-tl p{margin:6px 0}
+.me-award{border-left:3px solid var(--warn);padding:4px 10px;background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:0 6px 6px 0}
+.me-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.me-grid article{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.me-grid h3{margin:0 0 4px;font-size:16px}
+.me-tag{margin:0 0 8px;font:12px var(--f-mono);color:var(--ch-ink)}
+.me-grid p{margin:0 0 6px;font-size:14px;line-height:1.55}
+.me-skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 24px}
+.me-skills h4{margin:8px 0 6px;font:600 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.me-skills p{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.me-skills span{padding:4px 10px;border-radius:999px;font-size:13px;background:color-mix(in srgb,var(--ch) 12%,var(--sheet));border:1px solid color-mix(in srgb,var(--ch) 35%,var(--rule))}
+@media (max-width:720px){.me-card{grid-template-columns:1fr}.me-card img{max-width:280px;margin:0 auto}.me-tl>li{grid-template-columns:1fr;gap:2px}}
+</style>
+<style>
+.cpick{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:18px 0 14px;padding:14px 16px;background:var(--sheet);border:1px solid var(--rule);border-top:4px solid var(--ch);border-radius:12px}
+.cpick label{font:600 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ch-ink)}
+.cpick select{flex:1 1 320px;max-width:520px;font:600 15px var(--f-body);padding:10px 38px 10px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.cpick select:focus-visible{outline:2px solid var(--ch);outline-offset:2px}
+.cpick-n{font:12px var(--f-mono);color:var(--ink-2)}
+.cstage{display:grid;grid-template-columns:minmax(260px,400px) minmax(0,1fr);gap:16px;align-items:start}
+.cstage .calcs{margin-top:0;grid-template-columns:minmax(0,1fr)}
+.cill{margin:0;background:linear-gradient(160deg,var(--ch-soft),var(--sheet) 70%);border:1px solid var(--rule);border-radius:12px;padding:14px;position:sticky;top:70px}
+.cill svg{display:block;width:100%;height:auto}
+.cill figcaption{margin-top:10px;font-size:14px;line-height:1.55}
+.cill figcaption b{display:block;color:var(--ch-ink);font-size:15px;margin-bottom:4px}
+.cill .ink{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cill .thin{fill:none;stroke:var(--ink-2);stroke-width:1.4;stroke-linecap:round}
+.cill text{font:600 12px var(--f-mono);fill:var(--ink)}
+.cill text.m{fill:var(--ink-2);font-weight:500;font-size:11px}
+.cstage.cruise{grid-template-columns:minmax(0,1fr)}
+.cstage.cruise .cill{position:static;display:grid;grid-template-columns:minmax(220px,360px) 1fr;gap:16px;align-items:center}
+.cstage.cruise .calcs{display:none}
+@media (max-width:900px){.cstage{grid-template-columns:1fr}.cill{position:static}.cstage.cruise .cill{grid-template-columns:1fr}}
+</style>
+<style>
+/* Sidebar: fixed rail instead of sticky (fixes mis-targeted taps in iPadOS Safari landscape) */
+@media (min-width: 921px){
+  .side{position:fixed;top:0;bottom:0;height:auto;width:240px;left:max(16px,env(safe-area-inset-left,0px),calc((100vw - 1300px)/2));
+    padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));gap:20px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:4}
+  .shell>main{grid-column:2}
+  .nav a{padding:6px 10px}
+}
+@media (min-width: 921px) and (max-height: 820px){
+  .side{gap:14px}
+  .brand .nm{font-size:25px}
+  .nav a{padding:4px 10px;font-size:14px}
+}
+.nav a,.idx a,.btn,.theme-tg{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+</style>
+<style>
+.bitmap{border-collapse:collapse;width:100%;min-width:640px;table-layout:fixed;font:12.5px/1.3 var(--f-mono)}
+.bitmap th{font-weight:500;color:var(--ink-2);padding:4px 0;border-bottom:1px solid var(--rule);text-align:left}
+.bitmap th.off,.bitmap td.off{width:80px;white-space:nowrap;color:var(--ink-2);text-align:right;padding-right:10px;background:none;border:none}
+.bitmap td{padding:10px 6px;text-align:center;border:2px solid var(--sheet);border-radius:6px;font-weight:600}
+.bitmap .f-id{background:color-mix(in srgb,#1c7ed6 22%,var(--sheet))}
+.bitmap .f-len{background:color-mix(in srgb,#ae3ec9 20%,var(--sheet))}
+.bitmap .f-req{background:color-mix(in srgb,#2f9e44 22%,var(--sheet))}
+.bitmap .f-ver{background:color-mix(in srgb,#f08c00 24%,var(--sheet))}
+.bitmap .f-typ{background:color-mix(in srgb,#e03131 18%,var(--sheet))}
+.bitmap .f-pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 6%,var(--sheet)) 0 8px,var(--sheet) 8px 16px);font-weight:500}
+.bitmap .f-tp{background:color-mix(in srgb,#0c8599 18%,var(--sheet));font-weight:500;border-style:dashed;border-color:color-mix(in srgb,#0c8599 50%,var(--sheet))}
+</style>
+<style>
+#dg-ry path{fill:none}#dg-ry .body{pointer-events:none}#dg-ry .pin{cursor:pointer}
+#dg-ry .pin:focus{outline:none}
+#dg-ry .pin:focus-visible rect,#dg-ry .pin:focus-visible circle{stroke-width:3.5}
+#dg-ry text{font-family:var(--f-mono)}
+</style>
+<style>
+.photo.wide{grid-template-columns:1fr}
+.photo.wide img{max-height:none;height:auto;min-height:0;aspect-ratio:auto;object-fit:contain;background:#eef0f2}
+.photo .parts{margin:8px 0 0;padding-left:0;list-style:none;counter-reset:pt;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 18px}
+.photo .parts li{counter-increment:pt;position:relative;padding-left:32px;font-size:14px;line-height:1.5}
+.photo .parts li::before{content:counter(pt);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--ch);color:#fff;font:700 12px/22px var(--f-mono);text-align:center}
+.photo .parts li b{display:inline;font-size:14px;margin:0;color:var(--ink)}
+</style>
+<style>
+#adas{--ch:#5f3dc4}
+.nav a[href="#adas"] .n{color:#5f3dc4}
+#dg-pipe .stg{cursor:pointer}
+#dg-pipe .stg:focus{outline:none}
+#dg-pipe .stg:focus-visible rect{stroke-width:3}
+#cv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#cv-chips button{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--rule-2);background:var(--paper);color:var(--ink);font:500 13px var(--f-body);cursor:pointer}
+#cv-chips button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+#cv-chips button[aria-pressed="false"]{opacity:.5}
+#cv-chips button[aria-pressed="false"] i{background:transparent;border:1px solid var(--c)}
+.lv-grid{display:grid;grid-template-columns:150px repeat(6,minmax(0,1fr));gap:6px;min-width:640px;font-size:13px}
+.lv-grid .h{font:600 12px var(--f-mono);text-align:center;padding:6px 2px;border-radius:6px;background:var(--paper);border:1px solid var(--rule);cursor:pointer;color:var(--ink)}
+.lv-grid .h.on{background:var(--ch);color:#fff;border-color:var(--ch)}
+.lv-grid .rl{font:600 11.5px var(--f-mono);color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center}
+.lv-grid .c{padding:7px 4px;text-align:center;border-radius:6px;font-weight:600;font-size:12.5px;opacity:.55}
+.lv-grid .c.on{opacity:1;outline:2px solid var(--ch);outline-offset:1px}
+.lv-grid .d{background:color-mix(in srgb,#f08c00 22%,var(--sheet))}
+.lv-grid .s{background:color-mix(in srgb,#5f3dc4 22%,var(--sheet))}
+.lv-grid .b{background:linear-gradient(90deg,color-mix(in srgb,#f08c00 22%,var(--sheet)),color-mix(in srgb,#5f3dc4 22%,var(--sheet)))}
+.lv-grid .n{background:var(--paper);color:var(--ink-2);font-weight:500}
+</style>
+<style>
+#news{--ch:#e67700}.nav a[href="#news"] .n{color:#e67700}
+.nw-trend{background:var(--sheet);border:1px solid var(--rule);border-top:4px solid var(--ch);border-radius:10px;padding:18px 20px 6px;margin:18px 0}
+.nw-trend h2{margin:0 0 6px}
+.nw-trend > p{color:var(--ink-2);margin:0 0 10px;max-width:72ch}
+.nw-items{list-style:none;margin:0;padding:0}
+.nw-items li{border-top:1px solid var(--rule);padding:12px 0}
+.nw-items a{font-weight:600;color:var(--ch-ink);text-decoration:none}
+.nw-items a:hover{text-decoration:underline}
+.nw-src{font:12px/1.4 var(--f-mono);color:var(--ink-2);margin:3px 0 4px}
+.nw-items p{margin:0}
+.nw-play{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:3px 9px 3px 6px;border:1px solid var(--ch);border-radius:999px;background:transparent;color:var(--ch-ink);font:600 11.5px/1 var(--f-mono);cursor:pointer;vertical-align:middle}
+.nw-play:hover,.nw-play.on{background:var(--ch);color:#fff}
+.nw-play em{font-style:normal;opacity:.75;margin-left:2px}
+.nw-play svg{width:13px;height:13px;fill:currentColor}.nw-play .st,.nw-play.on .pl{display:none}.nw-play.on .st{display:inline}
+.nw-kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nw-items li.nw-it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+.nw-th{width:84px;height:84px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ch) 30%,transparent);background:linear-gradient(140deg,color-mix(in srgb,var(--ch) 16%,var(--sheet)),color-mix(in srgb,var(--ch) 4%,var(--sheet)));color:var(--ch-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-top:4px}
+.nw-th svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nw-th small{font:600 9.5px/1 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;opacity:.8}
+@media (max-width:600px){.nw-th{width:56px;height:56px;gap:0}.nw-th svg{width:30px;height:30px}.nw-th small{display:none}.nw-items li.nw-it{gap:12px}}
+.nw-kw span{font:500 11.5px/1 var(--f-mono);padding:4px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ch) 45%,transparent);color:var(--ch-ink);background:color-mix(in srgb,var(--ch) 8%,var(--sheet))}
+</style>
+<style>
+/* ============ Quick jump: search palette (Ctrl/⌘+K or /), chapter section list, prev/next, back to top ============ */
+/* Section list for the open chapter, under its link in the rail (desktop) */
+.nav-sub{list-style:none;margin:2px 0 8px 24px;padding:0 0 0 12px;border-left:1px solid var(--rule)}
+.nav-sub a{display:block;padding:3px 8px;border-radius:5px;color:var(--ink-2);text-decoration:none;font-size:13px;line-height:1.35}
+.nav-sub a:hover{color:var(--ink);background:var(--sheet)}
+.nav-sub a.on{color:var(--accent);font-weight:600;box-shadow:-13px 0 0 -11px var(--accent)}
+@media (max-width:920px){.nav-sub{display:none}}
+
+/* "In this chapter" list (phones and tablets) */
+.ch-toc{display:none;margin:14px 0 6px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet)}
+.ch-toc summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--ink)}
+.ch-toc summary span{color:var(--ink-2);font-weight:400}
+.ch-toc ol{margin:0;padding:0 14px 12px 34px}
+.ch-toc li{padding:3px 0}
+.ch-toc a{text-decoration:none}
+@media (max-width:920px){.ch-toc{display:block}}
+
+/* Previous / next chapter */
+.ch-pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:56px 0 24px;padding-top:20px;border-top:1px solid var(--rule)}
+.ch-pn a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet);text-decoration:none;color:var(--ink)}
+.ch-pn a:hover{border-color:var(--accent)}
+.ch-pn a.nx{grid-column:2;text-align:right}
+.ch-pn small{font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.ch-pn b{font-weight:600}
+
+/* Back to top */
+.qj-top{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:900;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--rule-2);border-radius:50%;background:var(--sheet);color:var(--ink);cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.qj-top.show{opacity:1;pointer-events:auto;transform:none}
+.qj-top:hover{border-color:var(--accent);color:var(--accent)}
+.qj-top svg{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){.qj-top{transition:none}}
+.qj-open,.qj-fab,.qj-top,.qj-it,.nav-sub a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+</style>
+<style>
+/* ---------- Chapter 08 Diagnostics ---------- */
+.dx-stack{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
+.dx-stack th,.dx-stack td{border:1px solid var(--rule);padding:8px 10px;vertical-align:middle;text-align:center}
+.dx-stack td:first-child{text-align:left;font:600 11.5px var(--f-mono);color:var(--ink-2);white-space:nowrap;background:var(--paper)}
+.dx-stack td small{color:var(--ink-2);font-size:11.5px}
+.dx-stack td.u{background:var(--accent-soft)}
+.dx-stack td.m{background:var(--paper)}
+.dx-stack td.t{background:var(--signal-soft)}
+.dx-stack td.l{background:var(--sheet)}
+.dx-stack td.o{background:var(--warn-soft)}
+tr.dx-grp td{background:var(--paper);font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.ud-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:10px 12px;align-items:end}
+.ud-top label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.ud-top label i{font-style:normal;font-family:var(--f-mono);font-size:11px}
+.ud-top .btn{height:34px}
+.ud-opts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 2px;font-size:13px;color:var(--ink-2)}
+.ud-opts label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.ud-s3{display:flex;align-items:center;gap:10px;font:600 11.5px var(--f-mono);color:var(--ink-2);margin:-4px 0 12px}
+.ud-s3 div{flex:1;max-width:320px;height:8px;border-radius:4px;background:var(--rule);overflow:hidden}
+.ud-s3 i{display:block;height:100%;background:var(--accent);transition:width .1s linear}
+.ud-s3.low i{background:var(--bad)}
+.ud-wire{font:12px/1.5 var(--f-mono);margin:0 0 12px;display:grid;gap:3px}
+.ud-wire:empty{display:none}
+.ud-wire .wl{display:grid;grid-template-columns:64px 132px minmax(0,1fr);gap:8px;align-items:baseline;padding:4px 8px;border-radius:6px;background:var(--paper);border:1px solid var(--rule)}
+.ud-wire .wl.wrx{background:var(--sheet)}
+.ud-wire .wh{font-weight:600;color:var(--ink-2);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+.ud-wire .ty{font-size:11px;color:var(--ink-2)}
+.ud-wire .pci{color:var(--accent);font-weight:700}
+.ud-wire .pad{color:var(--rule-2)}
+.tp-frames{font:12px/1.5 var(--f-mono);display:grid;gap:3px;max-height:420px;overflow:auto}
+.tp-frames .wl{display:grid;grid-template-columns:44px 150px 40px minmax(0,1fr);gap:8px;align-items:baseline;padding:4px 8px;border-radius:6px;background:var(--paper);border:1px solid var(--rule)}
+.tp-frames .wl.fc{background:var(--signal-soft);border-color:var(--signal)}
+.tp-frames .pci{color:var(--accent);font-weight:700}
+.tp-frames .pad{color:var(--rule-2)}
+.tp-frames .ty{font-size:11px;color:var(--ink-2)}
+.tp-frames .more{padding:6px 8px;color:var(--ink-2);font-family:var(--f-body)}
+.dt-bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.dt-bits div{border:1px solid var(--rule-2);border-radius:8px;padding:8px 4px;text-align:center;background:var(--paper);min-width:0;transition:background .25s}
+.dt-bits b{display:block;font:700 22px var(--f-mono)}
+.dt-bits small{display:block;font:600 10.5px var(--f-mono);color:var(--ink-2)}
+.dt-bits span{display:block;font-size:10.5px;color:var(--ink-2);line-height:1.25;margin-top:3px}
+.dt-bits div.on{background:var(--accent-soft);border-color:var(--accent)}
+.dt-bits div.on b{color:var(--accent)}
+.dt-bits div.chg{box-shadow:0 0 0 3px var(--signal-soft)}
+.fl-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px}
+.fl-list{list-style:none;margin:0;padding:0;font:12.5px/1.35 var(--f-mono);display:grid;gap:2px;max-height:460px;overflow:auto}
+.fl-list li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;padding:5px 8px;border-radius:6px;border:1px solid transparent;cursor:pointer}
+.fl-list li .ph{grid-column:1/-1;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-top:6px}
+.fl-list li.ph{cursor:default;padding:2px 8px}
+.fl-list li.done{color:var(--ink-2)}
+.fl-list li.done .n{color:var(--good)}
+.fl-list li.cur{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.fl-list li .n{color:var(--ink-2)}
+.fl-det{border:1px solid var(--rule);border-radius:8px;background:var(--paper);padding:12px 14px;font-size:14px;min-height:200px}
+.fl-det h4{margin:0 0 8px;font:600 15px var(--f-body)}
+.fl-det .xb-row{margin:6px 0}
+.fl-det .lbl{display:block;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin-top:8px}
+#di-pkt .lbl{display:block;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin:8px 0 4px}
+#di-pkt .xb-row{margin-bottom:4px}
+.xb-row.ip .xb:first-child{background:var(--paper);border-color:var(--rule-2)}
+.xb.hd{background:var(--sheet)}
+.dg g.uf-ok .blk{stroke:var(--good);stroke-width:2;fill:var(--good-soft)}
+.dg g.uf-bad .blk{stroke:var(--bad);stroke-width:2.4;fill:var(--bad-soft)}
+.dg g.uf-skip{opacity:.35}
+.dg .nrc{fill:var(--paper);stroke:var(--rule-2);stroke-width:1}
+.dg g.uf-bad .nrc{fill:var(--bad-soft);stroke:var(--bad);stroke-width:2}
+.dg .nrc-t{font:600 11.5px var(--f-mono)}
+.dg .sup{fill:var(--ink-2);font-size:10px;font-style:italic}
+.dg .ok-l{fill:var(--good);font:600 10.5px var(--f-mono)}
+.dg .no-l{fill:var(--bad);font:600 10.5px var(--f-mono)}
+.dg .tl{stroke:var(--ink);stroke-width:1.4}
+.dg .msg{stroke:var(--accent);stroke-width:1.6;fill:none}
+.dg .msg.pend{stroke:var(--warn)}
+.dg .msg.fin{stroke:var(--good)}
+.dg .span{stroke:var(--ink-2);stroke-width:1;fill:none}
+@media (max-width:760px){
+  .ud-top{grid-template-columns:minmax(0,1fr)}
+  .fl-wrap{grid-template-columns:minmax(0,1fr)}
+  .dt-bits{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ud-wire .wl{grid-template-columns:56px minmax(0,1fr)}
+  .ud-wire .wl .ty{display:none}
+  .tp-frames .wl{grid-template-columns:34px 92px minmax(0,1fr)}
+  .tp-frames .wl .ty{display:none}
+}
+</style>
+<style>
+/* ---------- Click any figure to enlarge ---------- */
+.fx-btn{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--rule-2);border-radius:7px;background:var(--paper);color:var(--ink-2);cursor:pointer;flex:none}
+.fx-btn:hover,.fx-btn:focus-visible{color:var(--ch,var(--accent));border-color:var(--ch,var(--accent))}
+.fx-btn svg{width:16px;height:16px}
+.fig-h .fx-btn{margin-left:auto}
+.fig-h .ctrls + .fx-btn{margin-left:0}
+figure.photo{position:relative}
+figure.photo .fx-btn{position:absolute;top:8px;left:8px;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(4px)}
+figure.fx-static .fig-b,figure.photo img{cursor:zoom-in}
+.fx-ph{border:1px dashed var(--rule-2);border-radius:10px;margin:22px 0 26px;display:grid;place-items:center;color:var(--ink-2);font:500 12.5px var(--f-mono)}
+dialog.fx-dlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:max(14px,3vh) max(10px,2.5vw);border:0;background:transparent;overflow:auto;color:var(--ink)}
+dialog.fx-dlg[open]{display:grid;place-items:center}
+dialog.fx-dlg::backdrop{background:color-mix(in srgb,#05080a 72%,transparent);backdrop-filter:blur(3px)}
+.fx-x{position:fixed;top:12px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule-2);background:var(--paper);color:var(--ink);font:600 20px/1 var(--f-body);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.fx-x:hover{color:var(--ch,var(--accent));border-color:var(--ch,var(--accent))}
+.fx-dlg figure.fx-open{margin:0;width:min(1500px,100%);max-height:none;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.fx-dlg figure.fx-open .fx-btn{display:none}
+.fx-dlg figure.fx-open .fig-b{cursor:auto}
+.fx-dlg figure.fx-open svg.dg{max-height:calc(100dvh - 230px)}
+.fx-dlg figure.fx-open .log{max-height:min(520px,45dvh)}
+.fx-dlg figure.photo.fx-open{display:block;width:auto;max-width:min(1400px,100%)}
+.fx-dlg figure.photo.fx-open img{max-height:calc(100dvh - 240px);min-height:0;height:auto;width:auto;max-width:100%;margin:0 auto;object-fit:contain;cursor:auto}
+.fx-hint{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);font:500 11.5px var(--f-mono);color:#e9ecef;opacity:.8;pointer-events:none}
+@media (max-width:760px){
+  .fx-dlg figure.fx-open svg.dg{max-height:none}
+  .fx-dlg figure.fx-open .fig-b{overflow-x:auto}
+  .fx-dlg figure.fx-open svg.dg{min-width:860px}
+  .fx-hint{display:none}
+}
+</style>
+<style>
+.nrc-look{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr) minmax(0,1.6fr);gap:10px 12px;align-items:stretch;margin:12px 0 6px;padding:14px 16px;background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--ch,var(--accent));border-radius:10px}
+.nrc-look label,.nrc-look .nl-out{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nrc-look label > span,.nrc-look .nl-out > span{font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+.nrc-look input{font:600 15px var(--f-mono);height:100%;min-height:40px}
+.nl-box{flex:1;min-height:40px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:8px 10px;border:1px solid var(--rule-2);border-radius:6px;background:var(--paper);font-size:14px;line-height:1.4}
+#nrc-name{font:600 14px var(--f-mono);color:var(--ch-ink,var(--accent));word-break:break-word}
+.nl-box.bad{color:var(--bad)!important}
+.nl-box small{display:block;width:100%;font:12px var(--f-body);color:var(--ink-2)}
+#diagnostics tr.nrc-hit td{background:var(--ch-soft)}
+#diagnostics tr.nrc-row{cursor:pointer}
+@media (max-width:760px){.nrc-look{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+details.nrc-all{margin:10px 0 22px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet)}
+details.nrc-all > summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:10px 14px;font:600 13px var(--f-mono);color:var(--ch-ink,var(--ink));user-select:none}
+details.nrc-all > summary::-webkit-details-marker{display:none}
+details.nrc-all > summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.nrc-all[open] > summary::before{transform:rotate(45deg)}
+details.nrc-all > summary span{font-weight:400;color:var(--ink-2)}
+details.nrc-all > summary:hover{color:var(--ch,var(--accent))}
+details.nrc-all > .tbl{margin:0;border:0;border-top:1px solid var(--rule);border-radius:0 0 10px 10px}
+</style>
+<style>
+.nl-combo{position:relative;flex:1;display:flex}
+.nl-combo input{padding-right:36px;flex:1}
+.nl-tg{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:5px;background:transparent;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;padding:0}
+.nl-tg:hover{background:var(--ch-soft,var(--accent-soft));color:var(--ink)}
+.nl-tg .nl-car{display:block;font-size:16px;line-height:1;transition:transform .15s}
+.nl-combo input[aria-expanded="true"] + .nl-tg .nl-car{transform:rotate(180deg)}
+.nl-pop{position:absolute;z-index:30;top:calc(100% + 4px);left:0;width:min(420px,calc(100vw - 48px));max-height:320px;overflow:auto;margin:0;padding:4px;list-style:none;background:var(--sheet);border:1px solid var(--rule-2);border-radius:8px;box-shadow:0 14px 34px -10px rgba(0,0,0,.35)}
+.nl-pop li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 8px;border-radius:5px;cursor:pointer;font-size:13px;line-height:1.3}
+.nl-pop li b{font:600 12.5px var(--f-mono);color:var(--ch-ink,var(--accent))}
+.nl-pop li span{font-family:var(--f-mono);font-size:12px;word-break:break-word}
+.nl-pop li.sel{background:var(--paper)}
+.nl-pop li.act,.nl-pop li:hover{background:var(--ch-soft,var(--accent-soft))}
+.nrc-look .nl-in{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nrc-look .nl-in > span{font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+</style>
+<style>
+tr.dx-grp td{padding:0}
+.dx-gbtn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;cursor:pointer;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ch-ink,var(--accent))}
+.dx-gbtn:hover{background:var(--ch-soft,var(--accent-soft))}
+.dx-gbtn:focus-visible{outline:2px solid var(--ch,var(--accent));outline-offset:-2px}
+.dx-gbtn::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.dx-gbtn[aria-expanded="true"]::before{transform:rotate(45deg)}
+.dx-gbtn small{margin-left:auto;font:400 11px var(--f-mono);text-transform:none;letter-spacing:0;color:var(--ink-2)}
+tr.dx-hide{display:none}
+.dx-all{margin:-4px 0 8px;display:flex;justify-content:flex-end}
+</style>
+<style>
+#dg-sess .ss-n{cursor:pointer}
+#dg-sess .ss-n:focus{outline:none}
+#dg-sess .ss-n:hover .blk,#dg-sess .ss-n:focus-visible .blk{stroke:var(--signal);stroke-width:2}
+#dg-sess .ss-n.ss-on .blk{stroke:var(--signal);stroke-width:3}
+.ss-info{margin-top:14px;padding:14px 16px;border:1px solid var(--rule);border-left:4px solid var(--ch,var(--accent));border-radius:8px;background:var(--paper);font-size:14.5px}
+.ss-info:empty{display:none}
+.ss-info h4{margin:0 0 4px;font:600 16px var(--f-body);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.ss-info h4 code{font-size:12.5px}
+.ss-info .ss-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 24px;margin-top:8px}
+.ss-info .ss-g div b{display:block;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ch-ink,var(--ink-2));margin:6px 0 2px}
+.ss-info p{margin:0}
+</style>
+<style>
+.solo{max-width:1060px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px)) 96px}
+.solo-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:22px 120px 18px 0;border-bottom:1px solid var(--rule);margin-bottom:28px}
+.solo-top .brand{text-decoration:none}
+.solo-back{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--rule-2);border-radius:999px;background:var(--sheet);color:var(--ink);font:600 13px var(--f-body);text-decoration:none}
+.solo-back:hover{border-color:var(--ch,var(--accent));color:var(--ch-ink,var(--accent))}
+.solo-toc{margin:18px 0 8px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet)}
+.solo-toc summary{cursor:pointer;padding:10px 14px;font:600 13px var(--f-mono)}
+.solo-toc ol{margin:0;padding:4px 18px 14px 40px;columns:2 260px;column-gap:28px;font-size:14px}
+.solo-toc li{margin:3px 0;break-inside:avoid}
+.solo-toc a{color:var(--ink);text-decoration:none}
+.solo-toc a:hover{color:var(--ch-ink,var(--accent));text-decoration:underline}
+.solo-foot{margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
+@media (max-width:760px){.solo-top{padding-right:0;padding-top:64px}}
+</style>
+<style>
+#j1939{--ch:#2b8a3e}
+.jx-code{overflow-x:auto;margin:14px 0;padding:14px 16px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);font:13px/1.55 var(--f-mono);tab-size:4}
+.jx-code code{background:none;padding:0}
+.jx-fr td{white-space:nowrap}.jx-fr td:last-child{white-space:normal;min-width:170px}
+.jx-lamps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.jx-lamps .jx-l1.on{background:#b45f06;border-color:#b45f06}.jx-lamps .jx-l2.on{background:#c92a2a;border-color:#c92a2a}.jx-lamps .jx-l3.on{background:#a8480a;border-color:#a8480a}
+#jx-dr{display:grid;gap:8px}
+#jx-dr .et-bwr label{min-width:0}#jx-dr .et-bwr select{max-width:min(300px,68vw);font:500 14px var(--f-mono);padding:7px 8px;border:1px solid var(--rule-2);border-radius:6px;background:var(--paper);color:var(--ink)}
+.jx-act{margin:10px 0 4px}
+.jx-bar{display:flex;height:22px;border:1px solid var(--rule-2);border-radius:6px;overflow:hidden;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--warn) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),var(--paper)}
+.jx-bar i{display:block;height:100%}#jx-bb{background:var(--ch)}#jx-bw{background:repeating-linear-gradient(135deg,var(--ch) 0 3px,transparent 3px 8px)}
+@media(max-width:480px){#j1939 .bt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.et-svg{display:block;width:100%;height:auto}
+.et-t{font:500 12px var(--f-body);fill:var(--ink)}
+.et-a{font:500 10.5px var(--f-mono);fill:var(--ink-2)}
+.et-grid{stroke:var(--rule);stroke-width:1}.et-gb{stroke:var(--rule-2)}
+.et-bar{fill:color-mix(in srgb,var(--ink-2) 35%,var(--sheet))}.et-bar.eth{fill:var(--ch)}
+.et-hit{cursor:pointer}.et-hit:hover .et-bar,.et-hit.on .et-bar{stroke:var(--signal);stroke-width:2}.et-hit:focus{outline:none}.et-hit:focus-visible .et-bar{stroke:var(--signal);stroke-width:2}
+.ei-info{margin-top:12px;padding:12px 16px;border:1px solid var(--rule);border-left:4px solid var(--ch);border-radius:8px;background:var(--paper);font-size:14.5px}
+.ei-info:empty{display:none}.ei-info h4{margin:0 0 4px;font:600 15px var(--f-body)}.ei-info p{margin:0}
+.fig-h select{margin-left:auto;font:600 13px var(--f-body);padding:5px 8px;border:1px solid var(--rule-2);border-radius:6px;background:var(--sheet);color:var(--ink)}
+.fig-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.et-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.et-cards div{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;background:var(--sheet)}
+.et-cards b{display:block;font:600 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ch-ink);margin-bottom:2px}
+.et-cards span{font-size:13.5px}
+.et-p{margin:12px 0 0}
+.et-in{margin-bottom:10px}.et-in i{font-style:normal;font:11px var(--f-mono);color:var(--ink-2);margin-left:4px}
+.et-sum{margin-top:10px;font-size:14px;line-height:1.9}
+.et-lvl{stroke:var(--rule);stroke-dasharray:3 3}
+.et-wave{fill:none;stroke-width:2.2}.et-wave.w0{stroke:var(--ink-2)}.et-wave.w1{stroke:var(--ch)}.et-wave.w2{stroke:var(--signal)}
+.et-blk{fill:var(--sheet);stroke:var(--ink-2);stroke-width:1.2}.et-acc{fill:var(--ch-soft);stroke:var(--ch);stroke-width:1.6}.et-cab{fill:var(--ink-2)}
+.et-ar,.et-w{stroke:var(--ink-2);stroke-width:1.5;fill:none}.et-ahp{fill:var(--ink-2)}
+.et-sub{fill:var(--paper);stroke:var(--ink-2)}
+.et-k{cursor:pointer}.et-k:focus{outline:none}
+g.et-k:hover rect,g.et-k.on rect,g.et-k:focus-visible rect{stroke:var(--signal);stroke-width:2.4}
+table.et-stack{width:100%;border-collapse:separate;border-spacing:3px;font-size:13px}
+table.et-stack th,table.et-stack td{padding:8px 10px;border-radius:6px;background:var(--sheet);border:1px solid var(--rule);text-align:center}
+table.et-stack td:first-child{font:600 11px var(--f-mono);color:var(--ink-2);text-align:left;white-space:nowrap}
+table.et-stack td.u{background:color-mix(in srgb,var(--ch) 10%,var(--sheet))}table.et-stack td.t{background:color-mix(in srgb,var(--signal) 10%,var(--sheet))}
+table.et-stack td.l{background:color-mix(in srgb,var(--ink-2) 10%,var(--sheet))}table.et-stack td.m{background:color-mix(in srgb,var(--warn) 12%,var(--sheet))}
+table.et-stack .et-k:hover,table.et-stack .et-k.on{outline:2px solid var(--signal);outline-offset:-1px}
+.et-bytes{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.et-f{border:1px solid var(--rule-2);border-radius:6px;padding:6px 9px;cursor:pointer;background:var(--sheet);min-width:70px}
+.et-f span{display:block;font:600 10px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.et-f code{font-size:13.5px;background:none;padding:0}
+.et-f:hover,.et-f.on{border-color:var(--signal);box-shadow:0 0 0 1px var(--signal)}
+.f-svc,.f-mth{background:color-mix(in srgb,var(--ch) 14%,var(--sheet))}.f-len{background:color-mix(in srgb,var(--warn) 14%,var(--sheet))}
+.f-cli,.f-ses{background:color-mix(in srgb,#8b5cf6 14%,var(--sheet))}.f-pv,.f-ifv,.f-mt,.f-rc{background:color-mix(in srgb,var(--signal) 12%,var(--sheet))}.f-pl{background:color-mix(in srgb,#2f9e5b 14%,var(--sheet))}
+.et-life{stroke:var(--rule-2);stroke-dasharray:4 4}.et-life2{stroke:var(--ink-2);stroke-width:1.5}
+.et-msg{stroke:var(--ch);stroke-width:1.8}.et-mc{stroke-dasharray:6 3}
+.et-dot{fill:var(--signal)}.et-span{stroke:var(--ink-2);stroke-dasharray:2 3}
+.et-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.et-h4{margin:0 0 8px;font:600 13px var(--f-body);color:var(--ch-ink)}
+@media(max-width:760px){.et-cols{grid-template-columns:1fr}}
+.et-gate{fill:color-mix(in srgb,var(--ink-2) 10%,var(--sheet));stroke:var(--rule)}
+.et-open.g6{fill:var(--signal)}.et-open.g5{fill:var(--ch)}.et-open.g0{fill:color-mix(in srgb,var(--ink-2) 45%,var(--sheet))}
+.et-guard{fill:repeating-linear-gradient(45deg,red,red);fill:color-mix(in srgb,var(--warn) 30%,transparent);stroke:var(--warn);stroke-dasharray:3 2}
+.et-cyc{stroke:var(--ink);stroke-width:1.2}.et-ovr{fill:color-mix(in srgb,var(--bad) 40%,transparent);stroke:var(--bad)}
+.et-bw{display:grid;gap:8px;margin-bottom:10px}
+.et-bwr{display:flex;flex-wrap:wrap;align-items:end;gap:8px 10px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+.et-bwr b{flex:1 0 100%;font-size:13.5px}.et-bwr label{display:flex;flex-direction:column;font-size:11.5px;color:var(--ink-2);gap:3px}.et-bwr input{width:84px}
+.et-bwv{margin-left:auto;font:600 12px var(--f-mono);color:var(--ch-ink)}
+.et-lim{stroke:var(--bad);stroke-width:2}.et-lim2{stroke:var(--warn);stroke-width:2;stroke-dasharray:4 3}
+.et-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.et-chip{font:600 12px var(--f-mono);padding:5px 10px;border-radius:999px;border:1px solid var(--rule-2);background:var(--sheet);color:var(--ink-2);cursor:pointer}
+.et-chip.on{background:var(--ch);border-color:var(--ch);color:#fff}
+.et-pb{fill:var(--warn)}.et-pf{fill:var(--ch)}.et-pt{fill:color-mix(in srgb,var(--ink-2) 22%,var(--sheet));stroke:var(--sheet)}
+.et-pf+text,.et-pb+text{fill:#fff}
+.et-src{font-size:13.5px;color:var(--ink-2)}
+
+.et-in input,.et-in select{width:100%}
+.et-in input,.et-in select,.et-bwr input{box-sizing:border-box;font:500 14px var(--f-mono);padding:7px 10px;border:1px solid var(--rule-2);border-radius:6px;background:var(--paper);color:var(--ink);min-width:0}
+.et-in input:focus,.et-in select:focus,.et-bwr input:focus{outline:2px solid var(--ch);outline-offset:0}
+</style>
+<div class="solo">
+<header class="solo-top"><a class="brand" href="./"><span class="by">Vaishak Rajeev's</span><span class="nm">Guide to <em>Automotive</em> Electronics</span></a><a class="solo-back" href="./#networks">← Back to Chapter 07 · Networks &amp; diagnostics</a></header>
+<main>
+<!-- ============ J1939 ============ -->
+<section class="view" id="j1939">
+  <p class="eyebrow">Deep dive · companion to Chapter 07</p>
+  <h1>SAE J1939</h1>
+  <p class="lede">The common language of trucks, buses, tractors and generators. J1939 takes ordinary CAN frames and adds what a mixed-supplier vehicle needs: public message numbers, public signal scaling, addresses that ECUs claim for themselves, long messages and standard fault codes. This page goes through each part with a tool you can try.</p>
+
+  <h2 id="why">Why J1939 exists</h2>
+  <p>A car maker controls every ECU in the car, so its CAN messages can stay private. A truck is assembled from an engine, a transmission, brakes and a body that may come from four companies, and then pulls a trailer from a fifth. They all need the same dictionary. Before J1939, heavy vehicles used SAE J1708 and J1587, a serial link at 9.6 kbit/s that could not carry powertrain control. The first J1939 documents came out in 1994.</p>
+  <div class="cols">
+    <div><h3>What plain CAN gives</h3><p>A frame with an identifier and up to 8 bytes, arbitration, error detection and automatic retransmission. It says nothing about what the identifier or the bytes mean.</p></div>
+    <div><h3>What J1939 adds</h3><p>Meaning for the identifier (priority, PGN, addresses), meaning for the bytes (SPNs), messages up to 1785 bytes, address claiming, and diagnostics that any tool can read.</p></div>
+  </div>
+
+  <figure class="fig" id="fig-1">
+    <div class="fig-h"><span class="cap"><b>Fig. 1</b> · The J1939 documents by layer</span></div>
+    <div class="fig-b">
+      <div class="scroll"><div id="jx-map"></div></div>
+      <div class="ei-info" id="jx-map-i" aria-live="polite"></div>
+    </div>
+    <div class="fig-f">Click a document. The number after the dash follows the OSI layers: 1x and 2x are the lower layers, 3x the network layer, 7x the application layer, 8x network management.</div>
+  </figure>
+
+  <h2 id="physical">Physical layer: which cable, how long, how many ECUs</h2>
+  <p>All variants use high-speed CAN on a linear backbone with a 120 Ω terminator at each end and short stubs to the ECUs. They differ in cable, bit rate and limits. A stub is an unterminated branch, so its reflections must die out well within one bit. That is why stubs are short.</p>
+  <figure class="fig" id="fig-2">
+    <div class="fig-h"><span class="cap"><b>Fig. 2</b> · Network limit checker</span></div>
+    <div class="fig-b">
+      <div class="bt-grid et-in"><label style="grid-column:span 2">Physical layer<select id="jx-pv"><option value="11">J1939-11 · 250 kbit/s shielded</option><option value="15">J1939-15 · 250 kbit/s unshielded</option><option value="14">J1939-14 · 500 kbit/s</option></select></label><label><span>Backbone length <i>m</i></span><input id="jx-pl" type="number" min="0" max="200" step="1" value="32"></label><label><span>Longest stub <i>m</i></span><input id="jx-ps" type="number" min="0" max="20" step="0.1" value="1.5"></label><label>ECUs<input id="jx-pn" type="number" min="1" max="100" step="1" value="14"></label></div>
+      <div class="et-sum" id="jx-ph"></div>
+    </div>
+    <div class="fig-f">Limits as summarised by Vector. J1939-14 also allows backbones up to 56.4 m under extra conditions. Always check the current SAE document before you release a harness.</div>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Document</th><th>Cable</th><th class="num">Bit rate</th><th class="num">Backbone</th><th class="num">Stub</th><th class="num">ECUs</th></tr></thead>
+    <tbody>
+      <tr><td>J1939-11</td><td>Shielded twisted pair</td><td class="num">250 kbit/s</td><td class="num">40 m</td><td class="num">1 m</td><td class="num">30</td></tr>
+      <tr><td>J1939-15</td><td>Unshielded twisted pair</td><td class="num">250 kbit/s</td><td class="num">40 m</td><td class="num">3 m</td><td class="num">10</td></tr>
+      <tr><td>J1939-14</td><td>Shielded or unshielded</td><td class="num">500 kbit/s</td><td class="num">40 m</td><td class="num">1.67 m</td><td class="num">30</td></tr>
+      <tr><td>J1939-17</td><td>CAN FD physical layer</td><td class="num">500 kbit/s + 2 Mbit/s</td><td colspan="3">See the document (issued December 2020)</td></tr>
+    </tbody></table></div>
+  <p><b>The diagnostic connector</b> (J1939-13) is a round 9-pin Deutsch plug. CAN high is pin C and CAN low is pin D. The black type 1 belongs to 250 kbit/s networks. The green type 2 arrived with 500 kbit/s, and is keyed so that an old 250 kbit/s tool cannot be plugged into a 500 kbit/s vehicle, where it would disturb the bus. A green tool cable fits both.</p>
+
+  <h2 id="identifier">The identifier: building a CAN ID from a PGN</h2>
+  <p>Every J1939 frame uses the 29-bit identifier, split into <b>priority</b> (3 bits), <b>PGN</b> (18 bits) and <b>source address</b> (8 bits). The one rule to remember is the PDU format byte, PF:</p>
+  <ul>
+    <li><b>PF below 240 (0xF0): PDU1.</b> The next byte is a <b>destination address</b>. It is not part of the PGN, so the PGN always ends in 00.</li>
+    <li><b>PF 240 and above: PDU2.</b> The next byte is a <b>group extension</b> and belongs to the PGN. The message is always a broadcast.</li>
+  </ul>
+  <p>That gives 240 + 16 × 256 = 4336 possible PGNs on each data page.</p>
+  <figure class="fig" id="fig-3">
+    <div class="fig-h"><span class="cap"><b>Fig. 3</b> · CAN ID builder</span></div>
+    <div class="fig-b">
+      <div class="bt-grid et-in"><label>Parameter group<select id="jx-ip"></select></label><label><span>PGN <i>decimal or 0x…</i></span><input id="jx-ig" value="61444" spellcheck="false" autocomplete="off"></label><label><span>Priority <i>0–7</i></span><input id="jx-ir" type="number" min="0" max="7" value="3"></label><label><span>Destination <i>hex, PDU1 only</i></span><input id="jx-id" value="FF" maxlength="2" spellcheck="false" autocomplete="off"></label><label><span>Source address <i>hex</i></span><input id="jx-is" value="00" maxlength="2" spellcheck="false" autocomplete="off"></label></div>
+      <div class="scroll"><div id="jx-idv"></div></div>
+      <div class="et-sum" id="jx-ids"></div>
+    </div>
+    <div class="fig-f">To go the other way, from a CAN ID to its fields and signals, use the decoder in <a href="./#networks">Chapter 07</a>. A receive filter for one PGN from any sender masks out priority and source address.</div>
+  </figure>
+
+  <h3>Parameter groups worth knowing</h3>
+  <p>These are the ones you meet first in a truck trace. The full dictionary, with thousands of entries, is the J1939 Digital Annex (J1939DA), a spreadsheet that SAE revises several times a year.</p>
+  <div class="tbl"><table>
+    <thead><tr><th class="num">PGN</th><th class="num">Hex</th><th>Name</th><th>Usual rate</th><th>Carries</th></tr></thead>
+    <tbody id="jx-pg"></tbody></table></div>
+
+  <h2 id="signals">Signals: SPN, scaling and special values</h2>
+  <p>Each signal has a <b>suspect parameter number (SPN)</b> with a fixed place, resolution and offset. The physical value is <b>raw × resolution + offset</b>. Values longer than one byte are sent low byte first. The top of each range is reserved, so a receiver can tell a real value from "sensor broken" and "not fitted".</p>
+  <figure class="fig" id="fig-4">
+    <div class="fig-h"><span class="cap"><b>Fig. 4</b> · Signal encoder: from a physical value to bytes on the bus</span></div>
+    <div class="fig-b">
+      <div class="bt-grid et-in"><label style="grid-column:span 2">Signal<select id="jx-ss"></select></label><label><span id="jx-su">Value</span><input id="jx-sv" type="number" step="any"></label><label>State<select id="jx-st"><option value="ok">Valid value</option><option value="err">Error (sensor failed)</option><option value="na">Not available</option></select></label></div>
+      <div class="scroll"><div id="jx-sb"></div></div>
+      <div class="et-sum" id="jx-so"></div>
+    </div>
+    <div class="fig-f">Bytes that belong to other signals are shown as FF, which means "not available".</div>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Meaning</th><th class="num">2 bits</th><th class="num">1 byte</th><th class="num">2 bytes</th></tr></thead>
+    <tbody>
+      <tr><td>Valid signal</td><td class="num">00, 01</td><td class="num">00–FA</td><td class="num">0000–FAFF</td></tr>
+      <tr><td>Parameter-specific and reserved</td><td class="num">–</td><td class="num">FB–FD</td><td class="num">FB00–FDFF</td></tr>
+      <tr><td>Error</td><td class="num">10</td><td class="num">FE</td><td class="num">FE00–FEFF</td></tr>
+      <tr><td>Not available</td><td class="num">11</td><td class="num">FF</td><td class="num">FF00–FFFF</td></tr>
+    </tbody></table></div>
+
+  <h2 id="address">Network management: NAME and address claiming</h2>
+  <p>An address is only 8 bits and can change. The identity of an ECU is its 64-bit <b>NAME</b>, which must be unique on the network. Before it talks, an ECU sends <b>Address Claimed</b> (PGN 60928) with its NAME. If nobody objects within 250 ms, it keeps the address. If two ECUs want the same address, the <b>numerically lower NAME wins</b>. The top bit of the NAME, "arbitrary address capable", is therefore a handicap: an ECU that can move to another address loses against one that cannot.</p>
+  <figure class="fig" id="fig-5">
+    <div class="fig-h"><span class="cap"><b>Fig. 5</b> · Address claim contest</span><div class="ctrls"><div class="seg" id="jx-ap" role="group" aria-label="Example"><button type="button" aria-pressed="true" data-i="0">One can move</button><button type="button" aria-pressed="false" data-i="1">Neither can move</button><button type="button" aria-pressed="false" data-i="2">No conflict</button></div></div></div>
+    <div class="fig-b">
+      <div class="et-cols" id="jx-ae"></div>
+      <div class="scroll"><div id="jx-as"></div></div>
+      <div class="et-sum" id="jx-ao" aria-live="polite"></div>
+    </div>
+    <div class="fig-f">ECU B is plugged in while ECU A is already running. The NAME is sent low byte first. For this example, 0x80 is the first free address in the dynamic range.</div>
+  </figure>
+  <h3>Inside the 64-bit NAME</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th class="num">Bits</th><th>What it says</th></tr></thead>
+    <tbody>
+      <tr><td>Arbitrary address capable</td><td class="num">1</td><td>1 = can pick another address after losing a claim. Most significant bit.</td></tr>
+      <tr><td>Industry group</td><td class="num">3</td><td>0 global, 1 on-highway, 2 agriculture and forestry, 3 construction, 4 marine, 5 industrial</td></tr>
+      <tr><td>Vehicle system instance</td><td class="num">4</td><td>First trailer, second trailer and so on</td></tr>
+      <tr><td>Vehicle system</td><td class="num">7</td><td>Tractor, trailer, planter…</td></tr>
+      <tr><td>Reserved</td><td class="num">1</td><td>Set to 0</td></tr>
+      <tr><td>Function</td><td class="num">8</td><td>What the ECU does: engine, transmission, brakes</td></tr>
+      <tr><td>Function instance</td><td class="num">5</td><td>First or second ECU with that function</td></tr>
+      <tr><td>ECU instance</td><td class="num">3</td><td>When several ECUs share one function</td></tr>
+      <tr><td>Manufacturer code</td><td class="num">11</td><td>Assigned by SAE</td></tr>
+      <tr><td>Identity number</td><td class="num">21</td><td>Set by the manufacturer, usually from the serial number</td></tr>
+    </tbody></table></div>
+  <h3>How the 256 addresses are used</h3>
+  <div class="tbl"><table>
+    <thead><tr><th class="num">Address</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0–127</td><td>Preferred addresses for common functions: 0 engine #1, 3 transmission #1, 11 brakes, 23 instrument cluster</td></tr>
+      <tr><td class="num">128–247</td><td>Industry-specific preferred addresses, and the range that address-capable ECUs pick from</td></tr>
+      <tr><td class="num">248–253</td><td>Special devices. 249 and 250 are off-board diagnostic tools</td></tr>
+      <tr><td class="num">254</td><td>Null address. Used as the source of "Cannot Claim Address"</td></tr>
+      <tr><td class="num">255</td><td>Global: everyone</td></tr>
+    </tbody></table></div>
+
+  <h2 id="request">Asking for data: Request and Acknowledgement</h2>
+  <p>Most data is broadcast on a timer. Data that rarely changes, such as the VIN or engine hours, is sent only when asked for. The asker sends <b>Request</b> (PGN 59904): three bytes that hold the wanted PGN, low byte first. So <code>18EA00F9 · EC FE 00</code> is tool F9 asking engine 00 for PGN 65260, the VIN.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Answer</th><th class="num">Control byte</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>The parameter group itself</td><td class="num">–</td><td>Normal case. Longer than 8 bytes: transport protocol</td></tr>
+      <tr><td>ACK</td><td class="num">0</td><td>Command done</td></tr>
+      <tr><td>NACK</td><td class="num">1</td><td>PGN not supported</td></tr>
+      <tr><td>Access denied</td><td class="num">2</td><td>Supported, but not allowed now, for example a security lock</td></tr>
+      <tr><td>Cannot respond</td><td class="num">3</td><td>Busy; ask again later</td></tr>
+    </tbody></table></div>
+  <p>The last four travel in the Acknowledgement message (PGN 59392). A global request (to address 255) is never answered with a NACK. If it were, every ECU that does not know the PGN would reply at once.</p>
+
+  <h2 id="transport">Transport protocol: messages up to 1785 bytes</h2>
+  <p>Longer messages are cut into packets of 7 bytes, each led by a sequence number. <b>BAM</b> broadcasts them with a fixed gap and no feedback. <b>RTS/CTS</b> sends them to one ECU, which controls the pace and confirms the end. The maximum is 255 packets × 7 bytes = 1785 bytes.</p>
+  <figure class="fig" id="fig-6">
+    <div class="fig-h"><span class="cap"><b>Fig. 6</b> · Segment a message and read every frame</span><div class="ctrls"><div class="seg" id="jx-tm" role="group" aria-label="Transfer type"><button type="button" aria-pressed="true" data-v="bam">BAM</button><button type="button" aria-pressed="false" data-v="cts">RTS/CTS</button></div></div></div>
+    <div class="fig-b">
+      <div class="bt-grid et-in"><label style="grid-column:span 2"><span>Text to send <i>as VIN, PGN 65260</i></span><input id="jx-tt" value="1M8GDM9AXKP042788*" maxlength="60" spellcheck="false" autocomplete="off"></label><label><span>Packet gap for BAM <i>ms</i></span><input id="jx-tg" type="number" min="10" max="200" value="50"></label><label>Packets per CTS<input id="jx-tc" type="number" min="1" max="255" value="2"></label></div>
+      <div class="tbl jx-fr"><table><thead><tr><th>#</th><th>From → to</th><th>CAN ID</th><th>Data</th><th>Meaning</th></tr></thead><tbody id="jx-tf"></tbody></table></div>
+      <div class="et-sum" id="jx-ts"></div>
+    </div>
+    <div class="fig-f">Engine = address 00, tool = address F9. The asterisk is the standard end mark of a J1939 text field. The VIN shown is a sample.</div>
+  </figure>
+  <h3>Timeouts and failures</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Timer</th><th class="num">Value</th><th>What it guards</th></tr></thead>
+    <tbody>
+      <tr><td>BAM packet gap</td><td class="num">50–200 ms</td><td>Gives slow receivers time to store each packet. Vector now lists 10–200 ms</td></tr>
+      <tr><td>Tr</td><td class="num">200 ms</td><td>Any response</td></tr>
+      <tr><td>Th</td><td class="num">500 ms</td><td>A receiver that holds the connection repeats its "wait" CTS within this time</td></tr>
+      <tr><td>T1</td><td class="num">750 ms</td><td>Receiver: gap between two data packets</td></tr>
+      <tr><td>T2</td><td class="num">1250 ms</td><td>Receiver: first data after its CTS</td></tr>
+      <tr><td>T3</td><td class="num">1250 ms</td><td>Sender: CTS or end of message after the last packet</td></tr>
+      <tr><td>T4</td><td class="num">1050 ms</td><td>Sender: next CTS after a "wait" CTS</td></tr>
+    </tbody></table></div>
+  <p>Either side can stop a connection with an <b>Abort</b> frame (control byte 255). A BAM has no such safety: if a receiver misses one packet, it drops the whole message and waits for the next broadcast. A sender may run only one BAM at a time, so a long DM1 can delay other long broadcasts.</p>
+  <p>Tractors and implements also use the <b>extended transport protocol</b> from ISO 11783-3, which numbers packets with 24 bits and carries up to about 117 MB to one destination.</p>
+
+  <h2 id="diagnostics">Diagnostics: DM messages and fault codes</h2>
+  <p>A J1939 fault code answers three questions: <b>what</b> (SPN, 19 bits), <b>how</b> it failed (failure mode identifier, FMI, 5 bits) and <b>how often</b> (occurrence count, 7 bits). With one more bit for the conversion method, that is 4 bytes. DM1 puts two lamp bytes in front. The engine sends it every second, and at once when a fault appears or goes away.</p>
+  <figure class="fig" id="fig-7">
+    <div class="fig-h"><span class="cap"><b>Fig. 7</b> · DM1 builder: faults to frames</span></div>
+    <div class="fig-b">
+      <div class="jx-lamps" id="jx-dl" role="group" aria-label="Lamps"></div>
+      <div id="jx-dr"></div>
+      <div class="jx-act"><button type="button" class="btn" id="jx-da">Add a fault</button></div>
+      <div class="et-sum" id="jx-do"></div>
+      <div class="tbl jx-fr"><table><thead><tr><th>#</th><th>CAN ID</th><th>Data</th><th>Meaning</th></tr></thead><tbody id="jx-df"></tbody></table></div>
+    </div>
+    <div class="fig-f">One fault fits in a single frame. From the second fault on, DM1 needs a BAM, which takes far longer. A tool that ignores the transport protocol will miss these.</div>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Message</th><th class="num">PGN</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>DM1</td><td class="num">65226</td><td>Active faults and lamps, broadcast</td></tr>
+      <tr><td>DM2</td><td class="num">65227</td><td>Previously active faults, on request</td></tr>
+      <tr><td>DM3</td><td class="num">65228</td><td>Clear previously active faults</td></tr>
+      <tr><td>DM4</td><td class="num">65229</td><td>Freeze frame: values at the moment of the fault</td></tr>
+      <tr><td>DM5</td><td class="num">65230</td><td>Readiness of the emission monitors</td></tr>
+      <tr><td>DM11</td><td class="num">65235</td><td>Clear active faults</td></tr>
+      <tr><td>DM12</td><td class="num">65236</td><td>Emission-related active faults</td></tr>
+      <tr><td>DM14 / 15 / 16</td><td class="num">55552 / 55296 / 55040</td><td>Memory access: request, response, data</td></tr>
+      <tr><td>DM19</td><td class="num">54016</td><td>Calibration ID and verification number</td></tr>
+      <tr><td>DM28</td><td class="num">64896</td><td>Permanent faults that a tool cannot clear</td></tr>
+    </tbody></table></div>
+  <p>Many trucks also support UDS for flashing and detailed work. The <a href="diagnostics.html">diagnostics page</a> covers it.</p>
+
+  <h2 id="busload">Bus load</h2>
+  <p>An 8-byte frame with a 29-bit identifier takes 131 bits including the gap before the next frame, and up to 160 with worst-case bit stuffing. At 250 kbit/s that is 0.52 to 0.64 ms per frame. Because J1939 broadcasts at fixed rates, the load is easy to predict.</p>
+  <figure class="fig" id="fig-8">
+    <div class="fig-h"><span class="cap"><b>Fig. 8</b> · Bus load estimator</span></div>
+    <div class="fig-b">
+      <div class="bt-grid et-in" id="jx-bl"></div>
+      <div class="jx-bar"><i id="jx-bb"></i><i id="jx-bw"></i></div>
+      <div class="et-sum" id="jx-bo"></div>
+    </div>
+    <div class="fig-f">Solid: no stuff bits. Striped: extra load with worst-case stuffing. The real value lies in between. 50 % average is a common design target; higher loads mean longer waits for low-priority messages.</div>
+  </figure>
+
+  <h2 id="canfd">J1939 on CAN FD: J1939-22</h2>
+  <p>J1939-22, first issued in March 2021, moves J1939 to CAN FD at 500 kbit/s arbitration and 2 Mbit/s data. The dictionary stays the same; the way it is packed changes.</p>
+  <ul>
+    <li><b>Multi-PG.</b> One 64-byte frame carries several parameter groups. Each has a 4-byte header with its type of service, PGN and length. A normal 8-byte group needs 12 bytes, so five fit in one frame.</li>
+    <li><b>FD transport protocol.</b> Longer packets and several sessions in parallel, in place of one 7-byte stream.</li>
+    <li><b>Room for assurance data.</b> Space is reserved for functional safety and cybersecurity trailers, which 8-byte frames never had.</li>
+  </ul>
+  <figure class="fig" id="fig-9">
+    <div class="fig-h"><span class="cap"><b>Fig. 9</b> · Five parameter groups: classical CAN and CAN FD compared</span></div>
+    <div class="fig-b"><div class="scroll"><div id="jx-fd"></div></div></div>
+    <div class="fig-f">Drawn to scale in time. Approximate: no stuff bits, classical CAN at 500 kbit/s, CAN FD at 500 kbit/s and 2 Mbit/s.</div>
+  </figure>
+
+  <h2 id="security">Security and functional safety</h2>
+  <p>J1939 has a public dictionary and, on classical CAN, no authentication. Anyone who reaches the diagnostic connector or a telematics unit can read the traffic and send valid-looking messages. Researchers have shown what follows:</p>
+  <ul>
+    <li><b>Address theft.</b> A device sends Address Claimed with a very low NAME. The real ECU loses its address and goes quiet.</li>
+    <li><b>Address exhaustion.</b> Claims fill 128 to 247, so address-capable ECUs find nothing free.</li>
+    <li><b>Forged Commanded Address</b> (PGN 65240). It moves an ECU to another address, with no check of who sent it.</li>
+    <li><b>Transport abuse.</b> Fake Request-to-Send frames keep a receiver busy with connections that never finish.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Document</th><th>What it adds</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>J1939-91A</td><td>Recommendations for securing interfaces such as the diagnostic connector: domain separation, a message matrix, filtering at the gateway</td><td>Issued March 2025</td></tr>
+      <tr><td>J1939-91C</td><td>Secure on-board communication for CAN FD: network formation, rekeying and authenticated messages, with optional encryption</td><td>Check SAE for the current status</td></tr>
+      <tr><td>J1939-76</td><td>Functional safety on classical CAN: each safety message is paired with a header holding a sequence number and a CRC</td><td>Current edition November 2025</td></tr>
+      <tr><td>J1939-77</td><td>Functional safety data for CAN FD, inside Multi-PG and FD transport frames</td><td>Issued November 2025</td></tr>
+    </tbody></table></div>
+  <p>In practice the first line of defence is a <b>gateway</b> between the diagnostic connector, telematics and the powertrain bus. The ideas behind message authentication are on the <a href="crypto.html">cryptography page</a>.</p>
+
+  <h2 id="family">The J1939 family</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Standard</th><th>Where</th><th>Difference from J1939</th></tr></thead>
+    <tbody>
+      <tr><td>ISO 11783 (ISOBUS)</td><td>Tractors and implements</td><td>Adds the virtual terminal, task controller and extended transport protocol. An implement brings its own screen pages to the tractor</td></tr>
+      <tr><td>NMEA 2000</td><td>Boats</td><td>Same identifier layout on its own data page. Adds "fast packet" for up to 223 bytes</td></tr>
+      <tr><td>ISO 11992</td><td>Truck to trailer</td><td>Point-to-point link on its own physical layer, for brakes and running gear</td></tr>
+      <tr><td>FMS standard</td><td>Fleet management</td><td>A read-only subset of J1939 messages that European truck makers agreed to offer to telematics units</td></tr>
+      <tr><td>J1939-75</td><td>Generator sets</td><td>Extra parameter groups for electrical power</td></tr>
+    </tbody></table></div>
+
+  <h2 id="practice">Working with a J1939 bus</h2>
+  <p>On Linux the kernel has a J1939 stack, so transport protocol and address claiming are ready to use. To look at raw frames, SocketCAN is enough. This short Python script prints engine speed from EEC1:</p>
+  <pre class="jx-code"><code>sudo ip link set can0 up type can bitrate 250000 listen-only on
+
+import can                                  # pip install python-can
+bus = can.Bus(channel="can0", interface="socketcan")
+for m in bus:
+    pf  = (m.arbitration_id &gt;&gt; 16) &amp; 0xFF
+    pgn = (m.arbitration_id &gt;&gt; 8) &amp; 0x3FFFF
+    if pf &lt; 240: pgn &amp;= 0x3FF00              # PDU1: drop the destination
+    if pgn == 61444:                        # EEC1
+        raw = m.data[3] | m.data[4] &lt;&lt; 8    # bytes 4-5, low byte first
+        if raw &lt;= 0xFAFF:                   # skip error / not available
+            print(f"{raw * 0.125:.0f} rpm from {m.arbitration_id &amp; 0xFF:#04x}")</code></pre>
+  <p class="small muted">Listen-only mode matters on a real vehicle: with the wrong bit rate, a normal node would send error frames and disturb the bus.</p>
+  <h3>Mistakes that cost the most time</h3>
+  <ul>
+    <li><b>Matching the whole CAN ID.</b> The same PGN arrives with a different source address or priority on the next truck. Compare the PGN.</li>
+    <li><b>Counting bytes from 0.</b> J1939 documents count from byte 1. "Bytes 4–5" is <code>data[3]</code> and <code>data[4]</code>.</li>
+    <li><b>Showing 0xFF as a number.</b> 8191.875 rpm or 215 °C on a display is "not available" that nobody checked.</li>
+    <li><b>Assuming 250 kbit/s.</b> Many newer trucks run at 500 kbit/s.</li>
+    <li><b>Reading only single-frame DM1.</b> It works on the bench with one fault and fails on a truck with three.</li>
+    <li><b>Tying logic to an address.</b> Addresses can move. The NAME does not.</li>
+  </ul>
+
+  <div class="revise"><h2>Revise in 60 seconds</h2><ol>
+    <li>J1939 = CAN with 29-bit identifiers + public PGNs and SPNs + address claiming + transport protocol + DM diagnostics.</li>
+    <li>ID = priority 3 + PGN 18 + source address 8. PF &lt; 240: the next byte is a destination. PF ≥ 240: broadcast.</li>
+    <li>Value = raw × resolution + offset, low byte first. FE = error, FF = not available.</li>
+    <li>The lower NAME wins the address. The loser moves, or sends "Cannot Claim" from address 254.</li>
+    <li>BAM = broadcast, no feedback. RTS/CTS = one receiver, flow control. Both stop at 1785 bytes.</li>
+    <li>DTC = SPN + FMI + occurrence count in 4 bytes. DM1 active, DM2 previous, DM3 and DM11 clear.</li>
+    <li>J1939-22 keeps the dictionary and packs up to five 8-byte groups into one CAN FD frame.</li>
+  </ol></div>
+
+  <h2 id="sources">Sources</h2>
+  <ul class="et-src">
+    <li>SAE J1939 document series: -11, -13, -14, -15, -17, -21, -22, -73, -76, -77, -81, -91A and the J1939DA Digital Annex. The official documents are sold by SAE. This page explains the principles in its own words.</li>
+    <li><a href="https://www.vector.com/int/en/know-how/protocols/sae-j1939/" target="_blank" rel="noopener">Vector: SAE J1939 know-how</a> (physical-layer limits, data pages).</li>
+    <li><a href="https://www.can-cia.org/can-knowledge/history-of-can-technology" target="_blank" rel="noopener">CAN in Automation: history of CAN technology</a>, and H. Zeltwanger, "SAE J1939: 25th anniversary", CAN Newsletter 4/2019.</li>
+    <li><a href="https://docs.kernel.org/networking/j1939.html" target="_blank" rel="noopener">Linux kernel documentation: J1939</a>.</li>
+    <li><a href="https://www.csselectronics.com/pages/j1939-explained-simple-intro-tutorial" target="_blank" rel="noopener">CSS Electronics: J1939 explained</a> and <a href="https://www.csselectronics.com/pages/j1939-73-dm1-diagnostic-message-dtc" target="_blank" rel="noopener">J1939-73 diagnostics</a>.</li>
+    <li><a href="https://www.ndss-symposium.org/wp-content/uploads/vehiclesec2024-4-paper.pdf" target="_blank" rel="noopener">VehicleSec 2024 paper on attacks against J1939-81 address claiming</a>.</li>
+  </ul>
+</section>
+
+
+<footer class="solo-foot">Part of <a href="./">Vaishak Rajeev's Guide to Automotive Electronics</a>. The J1939 introduction, frame decoder and automotive network protocol explorer are in <a href="./#networks">Chapter 07</a>; UDS is on the <a href="diagnostics.html">diagnostics page</a>.</footer>
+</main>
+</div>
+<dialog class="fx-dlg" id="fx-dlg" aria-label="Enlarged figure"><button class="fx-x" type="button" aria-label="Close enlarged figure">×</button><span class="fx-hint">Esc or click outside to close</span></dialog>
+<script>
+/* Quick jump, part 1: give every chapter heading and figure a stable id so it can be linked to and searched.
+   Runs before the router so that deep links such as #networks-can-arbitration open on first load. */
+(()=>{
+const used=new Set([...document.querySelectorAll('[id]')].map(e=>e.id));
+const slug=t=>t.toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48).replace(/-+$/,'');
+const uniq=b=>{let s=b,n=2;while(used.has(s))s=b+'-'+n++;used.add(s);return s};
+document.querySelectorAll('section.view').forEach(v=>{
+  v.querySelectorAll('h2,h3').forEach(h=>{if(!h.id&&!h.closest('.calc,.idx'))h.id=uniq(v.id+'-'+slug(h.textContent))});
+  v.querySelectorAll('figure').forEach(f=>{if(f.id)return;const b=f.querySelector('.cap b');const m=b&&b.textContent.match(/Fig\.\s*([\d.]+)/);if(m)f.id=uniq('fig-'+m[1].replace(/\./g,'-'))});
+});
+})();
+</script>
+<script>
+/* Every figure: an enlarge button; static diagrams and photos also open on click.
+   The live figure is moved into the dialog, so simulators keep working while enlarged. */
+(()=>{
+const dlg=document.getElementById('fx-dlg');if(!dlg||!dlg.showModal)return;
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+const figs=[...document.querySelectorAll('figure.fig, figure.photo')];
+let cur=null,ph=null,srcOld=null;
+const isInteractive=f=>{const b=f.querySelector('.fig-b')||f;if(b.querySelector('button,input,select,textarea,a[href],[tabindex],[role="button"]'))return true;
+  for(const el of b.querySelectorAll('svg *,div,span')){if(getComputedStyle(el).cursor==='pointer')return true}return false};
+const label=f=>{const c=f.querySelector('.cap b, figcaption b');return c?c.textContent.trim():'figure'};
+function open(f){if(cur)close();cur=f;
+  ph=document.createElement('div');ph.className='fx-ph';ph.style.height=f.offsetHeight+'px';ph.textContent=label(f)+' is open in the enlarged view';f.before(ph);
+  (f.closest('section.view')||document.body).appendChild(dlg);dlg.insertBefore(f,dlg.querySelector('.fx-hint'));f.classList.add('fx-open');
+  const img=f.querySelector('img');if(img&&/[?&]width=\d+/.test(img.src)){srcOld=img.src;img.src=img.src.replace(/([?&]width=)\d+/,'$11600')}
+  dlg.showModal();dlg.scrollTop=0;dlg.querySelector('.fx-x').focus({preventScroll:true});window.dispatchEvent(new Event('resize'))}
+function close(){if(!cur)return;const f=cur;cur=null;f.classList.remove('fx-open');
+  const img=f.querySelector('img');if(img&&srcOld){img.src=srcOld;srcOld=null}
+  ph.replaceWith(f);ph=null;if(dlg.open)dlg.close();window.dispatchEvent(new Event('resize'));
+  const b=f.querySelector('.fx-btn');if(b)b.focus({preventScroll:true})}
+dlg.addEventListener('close',()=>{if(cur)close()});
+dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
+dlg.querySelector('.fx-x').addEventListener('click',close);
+figs.forEach(f=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='fx-btn';btn.innerHTML=ICON;
+  btn.setAttribute('aria-label','Enlarge '+label(f));btn.title='Enlarge';
+  btn.addEventListener('click',e=>{e.stopPropagation();open(f)});
+  const h=f.querySelector(':scope > .fig-h');if(h)h.appendChild(btn);else f.prepend(btn);
+  let known=null;
+  const check=()=>{if(known===null){known=!isInteractive(f);f.classList.toggle('fx-static',known)}return known};
+  f.addEventListener('pointerenter',check,{once:true});
+  f.addEventListener('click',e=>{if(cur===f)return;if(e.target.closest('a,button,input,select,textarea,label'))return;
+    if(f.classList.contains('photo')?e.target.tagName==='IMG':(check()&&e.target.closest('.fig-b')))open(f)});
+});
+})();
+</script>
+<script>
+(()=>{const sec=document.getElementById('j1939'),lede=sec&&sec.querySelector('.lede');if(!lede)return;
+const hs=[...sec.querySelectorAll('h2')].filter(h=>h.id&&!h.closest('.revise'));
+const d=document.createElement('details');d.className='solo-toc';
+d.innerHTML='<summary>On this page ('+hs.length+' sections)</summary><ol>'+hs.map(h=>`<li><a href="#${h.id}">${h.textContent}</a></li>`).join('')+'</ol>';
+lede.after(d);
+if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)setTimeout(()=>t.scrollIntoView(),50)}})();
+</script>
+<script>
+/* ================= SAE J1939 deep dive ================= */
+(()=>{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const svg=(w,h,inner,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label||'')}" class="et-svg" style="min-width:${Math.min(w,640)}px">${inner}</svg>`;
+const T=(x,y,s,c='et-t',a='start',st='')=>`<text class="${c}" x="${x}" y="${y}" style="text-anchor:${a};${st}">${esc(s)}</text>`;
+const hx=(n,w=2)=>n.toString(16).toUpperCase().padStart(w,'0');
+const bytes=a=>a.map(b=>hx(b)).join(' ');
+const chip=(t,c='')=>`<span class="chip ${c}">${t}</span>`;
+const num=(q,lo,hi,d)=>{const v=parseFloat($(q).value);return isNaN(v)?d:Math.min(hi,Math.max(lo,v))};
+const hexIn=q=>{const t=$(q).value.trim();return /^[0-9a-f]{1,2}$/i.test(t)?parseInt(t,16):null};
+const canId=(p,pgn,da,sa)=>{const pdu1=((pgn>>8)&255)<240;return p*2**26+(pdu1?(pgn&0x3FF00)+da:pgn)*256+sa};
+const press=(host,b)=>host.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+const pgnB=p=>[p&255,(p>>8)&255,(p>>16)&255];
+
+/* ---------- Fig 1: document map ---------- */
+const MAP=[['Application',[['-71 / DA','Vehicle application layer and Digital Annex','Defines parameter groups and signals. The tables themselves moved into J1939DA, a spreadsheet you can sort and search.'],['-73','Diagnostics','DM1, DM2 and the other diagnostic messages, the fault code format and the lamps.'],['-74','Configurable messaging','Lets a system builder define extra messages from existing signals.'],['-75','Generator sets','Parameter groups for electrical power and industrial engines.'],['-76 / -77','Functional safety','Sequence numbers and checksums for safety-related messages, on classical CAN (-76) and CAN FD (-77).']]],
+['Network',[['-31','Network layer','Bridges, routers and gateways between J1939 segments, including which messages may pass.']]],
+['Data link',[['-21','Data link layer','The 29-bit identifier, PDU1 and PDU2, request, acknowledgement and transport protocol.'],['-22','CAN FD data link layer','Multi-PG frames and the FD transport protocol. First issued in 2021.']]],
+['Physical',[['-11','250 kbit/s, shielded','The original physical layer: shielded twisted pair, 30 ECUs.'],['-15','250 kbit/s, unshielded','Cheaper unshielded cable, with fewer ECUs.'],['-14','500 kbit/s','Twice the speed, for newer trucks.'],['-17','CAN FD, 500 kbit/s / 2 Mbit/s','Physical layer for J1939-22. Issued in December 2020.'],['-13','Diagnostic connector','The 9-pin round connector for off-board tools.']]],
+['Management',[['-81','Network management','The 64-bit NAME and address claiming. It applies across the layers.'],['-91A / C','Network security','Recommendations for interfaces (-91A) and secure communication on CAN FD (-91C).'],['-82','Compliance','How to check that an ECU follows the standard.'],['-84','OBD compliance tests','Test cases for heavy-duty on-board diagnostics.']]]];
+(()=>{const W=760,rh=58;let s='';MAP.forEach(([l,ds],r)=>{const y=r*rh+4;s+=`<rect x="0" y="${y}" width="${W}" height="${rh-6}" rx="8" style="fill:var(--paper);stroke:var(--rule)"/>`+T(14,y+31,l,'et-t','start','font-weight:600');
+  const w=(W-130)/5;ds.forEach((d,i)=>{const x=122+i*w;s+=`<g class="et-k" data-k="${r},${i}" tabindex="0" role="button" aria-label="J1939${d[0]}: ${esc(d[1])}"><rect class="et-acc" x="${x}" y="${y+8}" width="${w-8}" height="${rh-22}" rx="6"/>`+T(x+(w-8)/2,y+31,d[0],'et-t','middle','font-weight:600')+'</g>'})});
+  $('#jx-map').innerHTML=svg(W,MAP.length*rh+4,s,'J1939 documents by layer');
+  const show=g=>{const [r,i]=g.dataset.k.split(',').map(Number),d=MAP[r][1][i];$$('#jx-map .on').forEach(e=>e.classList.remove('on'));g.classList.add('on');$('#jx-map-i').innerHTML=`<h4>J1939${d[0]} · ${esc(d[1])}</h4><p>${esc(d[2])}</p>`};
+  $('#jx-map').addEventListener('click',e=>{const g=e.target.closest('.et-k');if(g)show(g)});
+  $('#jx-map').addEventListener('keydown',e=>{const g=e.target.closest('.et-k');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(g)}});
+  show($('#jx-map [data-k="2,0"]'))})();
+
+/* ---------- Fig 2: limits ---------- */
+const LIM={11:[40,1,30],15:[40,3,10],14:[40,1.67,30]};
+function phys(){const v=$('#jx-pv').value,[L,S,N]=LIM[v],l=num('#jx-pl',0,1e3,0),st=num('#jx-ps',0,1e3,0),n=num('#jx-pn',0,1e3,0);
+  const row=(t,a,m,u)=>chip(`${t} ${a}${u} of ${m}${u} ${a<=m?'✓':'✗'}`,a<=m?'good':'bad');
+  const bad=[];if(l>L)bad.push('shorten the backbone or split the network with a gateway');if(st>S)bad.push('route the backbone closer to the ECU');if(n>N)bad.push(v==='15'?'use J1939-11 or split the network':'split the network');
+  $('#jx-ph').innerHTML=row('Backbone',l,L,' m')+' '+row('Stub',st,S,' m')+' '+row('ECUs',n,N,'')+'<br>'+(bad.length?'<b>Outside the limits.</b> To fix it: '+bad.join('; ')+'.':'<b>Within the limits.</b> Remember 120 Ω at both ends of the backbone, and nowhere else.')}
+['#jx-pv','#jx-pl','#jx-ps','#jx-pn'].forEach(q=>$(q).addEventListener('input',phys));phys();
+
+/* ---------- PGN list and Fig 3 ---------- */
+const PG=[[0,'TSC1','Torque/Speed Control 1','10 ms while active','Speed or torque demand to the engine or retarder',3],
+[61441,'EBC1','Electronic Brake Controller 1','100 ms','ABS active, brake pedal position',6],
+[61442,'ETC1','Electronic Transmission Controller 1','10 ms','Shift in progress, output shaft speed',3],
+[61443,'EEC2','Electronic Engine Controller 2','50 ms','Accelerator pedal, engine load',3],
+[61444,'EEC1','Electronic Engine Controller 1','10–100 ms, by engine speed','Engine speed, engine torque',3],
+[61445,'ETC2','Electronic Transmission Controller 2','100 ms','Selected and current gear',6],
+[65217,'VDHR','High Resolution Vehicle Distance','1 s','Odometer and trip distance',6],
+[65253,'HOURS','Engine Hours, Revolutions','On request','Total engine hours',6],
+[65262,'ET1','Engine Temperature 1','1 s','Coolant, fuel and oil temperature',6],
+[65263,'EFL/P1','Engine Fluid Level/Pressure 1','500 ms','Oil pressure, coolant level',6],
+[65265,'CCVS1','Cruise Control/Vehicle Speed 1','100 ms','Vehicle speed, brake and cruise switches',6],
+[65266,'LFE1','Fuel Economy (Liquid) 1','100 ms','Fuel rate',6],
+[65269,'AMB','Ambient Conditions','1 s','Outside temperature, air pressure',6],
+[65271,'VEP1','Vehicle Electrical Power 1','1 s','Battery voltage',6],
+[65276,'DD1','Dash Display 1','1 s','Fuel level',6],
+[65260,'VI','Vehicle Identification','On request','VIN',6],
+[65242,'SOFT','Software Identification','On request','Software versions',6],
+[65226,'DM1','Active Diagnostic Trouble Codes','1 s and on change','Lamps and active faults',6],
+[59904,'RQST','Request','As needed','The PGN being asked for',6],
+[59392,'ACKM','Acknowledgement','As needed','ACK, NACK, access denied, busy',6],
+[60928,'AC','Address Claimed','At start-up','64-bit NAME',6],
+[61184,'PropA','Proprietary A','Maker-specific','Anything, sent to one ECU',6],
+[65280,'PropB','Proprietary B (65280–65535)','Maker-specific','Anything, broadcast',6]];
+$('#jx-pg').innerHTML=PG.map(p=>`<tr><td class="num">${p[0]}</td><td class="num">${hx(p[0],4)}</td><td><b>${p[1]}</b> ${esc(p[2])}</td><td>${p[3]}</td><td>${esc(p[4])}</td></tr>`).join('');
+$('#jx-ip').innerHTML=PG.map(p=>`<option value="${p[0]}"${p[0]===61444?' selected':''}>${p[1]} · ${p[0]}</option>`).join('')+'<option value="">Other PGN</option>';
+function idv(){const t=$('#jx-ig').value.trim(),pgnRaw=/^0x[0-9a-f]+$/i.test(t)?parseInt(t,16):/^\d+$/.test(t)?+t:NaN,pr=num('#jx-ir',0,7,6)|0,da=hexIn('#jx-id'),sa=hexIn('#jx-is'),o=$('#jx-ids');
+  const err=!(pgnRaw>=0&&pgnRaw<=0x3FFFF)?'PGN must be 0 to 262143 (0x3FFFF).':da===null||sa===null?'Addresses are two hex digits, 00 to FF.':'';
+  if(err){$('#jx-idv').innerHTML='';o.innerHTML=chip(err,'bad');return}
+  const pf=(pgnRaw>>8)&255,pdu1=pf<240,pgn=pdu1?pgnRaw&0x3FF00:pgnRaw,ps=pdu1?da:pgn&255,id=canId(pr,pgn,da,sa);
+  const m=PG.find(p=>p[0]===pgn||(p[0]===65280&&pgn>=65280&&pgn<=65535));$('#jx-ip').value=m?m[0]:'';
+  const F=[['Priority',3,pr,0],['EDP',1,(pgn>>17)&1,1],['DP',1,(pgn>>16)&1,1],['PF',8,pf,1],[pdu1?'PS = destination':'PS = group extension',8,ps,pdu1?2:1],['Source address',8,sa,3]],C=['#c2500f','#1c7ed6','#8b5cf6','#2b8a3e'],W=720,u=W/29;let s='',x=0;
+  F.forEach(([n,l,v,c])=>{const w=l*u;s+=`<rect x="${x+1}" y="24" width="${w-2}" height="46" rx="4" style="fill:color-mix(in srgb,${C[c]} 16%,var(--sheet));stroke:${C[c]}"/>`+T(x+w/2,16,n,'et-a','middle')+T(x+w/2,43,l===1||l===3?v:'0x'+hx(v),'et-t','middle','font-weight:600')+T(x+w/2,61,v.toString(2).padStart(l,'0'),'et-a','middle');x+=w});
+  $('#jx-idv').innerHTML=svg(W,76,s,'Identifier fields');
+  const mask=pdu1?0x03FF0000:0x03FFFF00;
+  o.innerHTML=chip('CAN ID '+hx(id,8),'sig')+' '+chip(pdu1?'PDU1 · to '+(da===255?'all ECUs':'0x'+hx(da)):'PDU2 · broadcast')+' '+chip(`PGN ${pgn} (0x${hx(pgn,5)})`)+`<br>Receive filter for this PGN from any sender: mask <code>${hx(mask,8)}</code>, match <code>${hx(id&mask,8)}</code>.`+(pdu1&&(pgnRaw&255)?' <b>Note:</b> a PDU1 PGN ends in 00, so the low byte you typed was dropped.':'')+(!pdu1&&da!==255?' The destination is ignored: PDU2 messages have none.':'')}
+$('#jx-ip').addEventListener('change',()=>{const p=PG.find(p=>String(p[0])===$('#jx-ip').value);if(p){$('#jx-ig').value=p[0];$('#jx-ir').value=p[5];idv()}});
+['#jx-ig','#jx-ir','#jx-id','#jx-is'].forEach(q=>$(q).addEventListener('input',idv));idv();
+
+/* ---------- Fig 4: signals [name,spn,pgn,start byte,bytes,res,offset,unit,example] ---------- */
+const SG=[['Engine speed',190,61444,4,2,.125,0,'rpm',1250],['Vehicle speed',84,65265,2,2,1/256,0,'km/h',82.5],['Coolant temperature',110,65262,1,1,1,-40,'°C',88],['Engine oil temperature',175,65262,3,2,.03125,-273,'°C',96.5],['Oil pressure',100,65263,4,1,4,0,'kPa',320],['Accelerator pedal',91,61443,2,1,.4,0,'%',45],['Current gear',523,61445,4,1,1,-125,'',9],['Battery voltage',168,65271,5,2,.05,0,'V',27.6],['Outside temperature',171,65269,4,2,.03125,-273,'°C',31],['Fuel rate',183,65266,1,2,.05,0,'L/h',24.5]];
+$('#jx-ss').innerHTML=SG.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('');
+function sig(reset){const s=SG[+$('#jx-ss').value],[n,spn,pgn,b0,len,res,off,un,ex]=s,g=PG.find(p=>p[0]===pgn);if(reset===true)$('#jx-sv').value=ex;
+  $('#jx-su').textContent='Value'+(un?' in '+un:'');const st=$('#jx-st').value;$('#jx-sv').disabled=st!=='ok';
+  const max=len===2?0xFAFF:0xFA,v=parseFloat($('#jx-sv').value),lo=off,hi=max*res+off;let raw,msg='';
+  if(st==='err')raw=len===2?0xFEFF:0xFE;else if(st==='na')raw=len===2?0xFFFF:0xFF;
+  else{if(isNaN(v)){$('#jx-sb').innerHTML='';$('#jx-so').innerHTML=chip('Enter a number','bad');return}
+    raw=Math.round((v-off)/res);if(raw<0||raw>max){msg=chip(`Outside the range ${+lo.toFixed(2)} to ${+hi.toFixed(2)} ${un}; limited`,'warn')+' ';raw=Math.max(0,Math.min(max,raw))}}
+  const d=Array(8).fill(255);d[b0-1]=raw&255;if(len===2)d[b0]=raw>>8;
+  let x='';d.forEach((b,i)=>{const me=i>=b0-1&&i<b0-1+len;x+=`<rect x="${i*88+2}" y="22" width="84" height="40" rx="6" class="${me?'et-acc':'et-blk'}"/>`+T(i*88+44,15,'Byte '+(i+1),'et-a','middle')+T(i*88+44,47,hx(b),me?'et-t':'et-a','middle',me?'font:600 16px var(--f-mono)':'')+(me&&len===2?T(i*88+44,76,i===b0-1?'low byte':'high byte','et-a','middle'):'')});
+  $('#jx-sb').innerHTML=svg(706,82,x,'Data bytes');
+  const real=+(raw*res+off).toFixed(4),rs=res===1/256?'1/256':res;
+  $('#jx-so').innerHTML=msg+chip('SPN '+spn,'sig')+' '+chip(`${g[1]} · PGN ${pgn}`)+' '+chip(`raw ${raw} = 0x${hx(raw,len*2)}`)+'<br>'+(st==='ok'?`${raw} × ${rs}${off?(off<0?' − ':' + ')+Math.abs(off):''} = <b>${real} ${un}</b>`+(Math.abs(real-v)>1e-6&&!msg?`. The nearest step to ${v}; the resolution is ${rs} ${un}`:'')+'.':st==='err'?'The sender knows the signal, but the sensor has failed. A receiver should use a substitute value.':'The sender does not have this signal. A receiver should ignore it.')}
+$('#jx-ss').addEventListener('change',()=>{$('#jx-st').value='ok';sig(true)});$('#jx-sv').addEventListener('input',sig);$('#jx-st').addEventListener('change',sig);sig(true);
+
+/* ---------- Fig 5: address claim ---------- */
+const FN=[[0,'Engine'],[3,'Transmission'],[9,'Brakes'],[19,'Instrument cluster'],[21,'Cab climate control']];
+const EXA=[[{sa:0x19,aac:0,fn:21,mf:300,id:1000},{sa:0x19,aac:1,fn:21,mf:120,id:5}],[{sa:0x03,aac:0,fn:3,mf:300,id:1000},{sa:0x03,aac:0,fn:3,mf:120,id:5}],[{sa:0x00,aac:0,fn:0,mf:300,id:1000},{sa:0x0B,aac:0,fn:9,mf:120,id:5}]];
+const nameOf=e=>{let n=0n;[[e.aac,1],[1,3],[0,4],[0,7],[0,1],[e.fn,8],[0,5],[0,3],[e.mf,11],[e.id,21]].forEach(([v,b])=>{n=(n<<BigInt(b))|BigInt(v)});return n};
+const nameHex=n=>n.toString(16).toUpperCase().padStart(16,'0'),nameB=n=>nameHex(n).match(/../g).reverse().join(' ');
+$('#jx-ae').innerHTML=['A','B'].map(k=>`<div><h3 class="et-h4">ECU ${k} · ${k==='A'?'already on the bus':'just plugged in'}</h3><div class="bt-grid et-in"><label>Function<select data-e="${k}" data-f="fn">${FN.map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('')}</select></label><label><span>Wants address <i>hex</i></span><input data-e="${k}" data-f="sa" maxlength="2" spellcheck="false" autocomplete="off"></label><label>Can move<select data-e="${k}" data-f="aac"><option value="0">No</option><option value="1">Yes</option></select></label><label>Manufacturer code<input type="number" min="0" max="2047" data-e="${k}" data-f="mf"></label><label>Identity number<input type="number" min="0" max="2097151" data-e="${k}" data-f="id"></label></div></div>`).join('');
+const af=(k,f)=>$(`#jx-ae [data-e="${k}"][data-f="${f}"]`);
+function loadA(i){['A','B'].forEach((k,j)=>{const e=EXA[i][j];for(const f in e)af(k,f).value=f==='sa'?hx(e[f]):e[f]});claim()}
+function claim(){const rd=k=>{const sa=parseInt(af(k,'sa').value,16),c=(f,m)=>Math.min(m,Math.max(0,Math.floor(+af(k,f).value||0)));return{k,sa,fn:+af(k,'fn').value,aac:+af(k,'aac').value,mf:c('mf',2047),id:c('id',2097151)}},A=rd('A'),B=rd('B');
+  if([A,B].some(e=>!(e.sa>=0&&e.sa<=253)||!/^[0-9a-f]{1,2}$/i.test(af(e.k,'sa').value.trim()))){$('#jx-as').innerHTML='';$('#jx-ao').innerHTML=chip('An address to claim is 00 to FD.','bad');return}
+  const nA=nameOf(A),nB=nameOf(B),ac=(e,n,sa)=>[e.k,`${hx(canId(6,60928,255,sa),8)} · ${nameB(n)}`],E=[];let out;
+  E.push([...ac(B,nB,B.sa),`B claims ${hx(B.sa)}`]);
+  if(A.sa!==B.sa){E.push(['','250 ms pass, nobody objects','']);out=`<b>No conflict.</b> A keeps ${hx(A.sa)} and B gets ${hx(B.sa)}.`}
+  else if(nA===nB){out='<b>Identical NAMEs.</b> This is a configuration error: the NAME must be unique, and neither ECU can win. Change the identity number.'}
+  else{const aw=nA<nB,w=aw?A:B,l=aw?B:A,nl=aw?nB:nA;
+    if(aw)E.push([...ac(A,nA,A.sa),`A defends ${hx(A.sa)}: its NAME is lower`]);
+    if(l.aac){E.push([...ac(l,nl,0x80),`${l.k} moves to 80 and claims it`]);E.push(['','250 ms pass, nobody objects',''])}
+    else E.push([...ac(l,nl,254),`${l.k}: Cannot Claim Address, sent from FE`]);
+    out=`<b>${w.k} ${aw?'keeps':'takes'} ${hx(w.sa)}</b> because ${nameHex(aw?nA:nB)} is lower than ${nameHex(nl)}. `+(l.aac?`<b>${l.k} works from address 80</b> from now on.`:`<b>${l.k} goes quiet.</b> It cannot move, so it may only answer requests for its address until someone fixes the conflict.`)}
+  const W=720,xa=90,xb=630,H=54+E.length*46;let s=`<rect class="et-acc" x="${xa-60}" y="4" width="120" height="28" rx="6"/><rect class="et-acc" x="${xb-60}" y="4" width="120" height="28" rx="6"/>`+T(xa,23,'ECU A','et-t','middle')+T(xb,23,'ECU B','et-t','middle')+`<path class="et-life" d="M${xa} 32V${H}M${xb} 32V${H}"/>`;
+  E.forEach(([k,f,t],i)=>{const y=74+i*46;if(!k){s+=T(W/2,y,f,'et-a','middle');return}const a=k==='A'?xa:xb,b=k==='A'?xb-8:xa+8;s+=`<path class="et-msg" d="M${a} ${y}H${b}" marker-end="url(#ah)"/>`+T(W/2,y-18,t,'et-t','middle','font-weight:600')+T(W/2,y-5,f,'et-a','middle')});
+  $('#jx-as').innerHTML=svg(W,H+4,s,'Address claim sequence');$('#jx-ao').innerHTML=out}
+$('#jx-ap').addEventListener('click',e=>{const b=e.target.closest('button');if(b){press($('#jx-ap'),b);loadA(+b.dataset.i)}});
+$('#jx-ae').addEventListener('input',claim);loadA(0);
+
+/* ---------- Fig 6: transport protocol ---------- */
+const packets=d=>{const n=Math.ceil(d.length/7);return [...Array(n)].map((_,i)=>[i+1,...Array.from({length:7},(_,j)=>d[i*7+j]??255)])};
+const bam=(d,pgn,sa)=>{const p=packets(d);return[[hx(canId(7,60416,255,sa),8),[32,d.length&255,d.length>>8,p.length,255,...pgnB(pgn)],`BAM: ${d.length} bytes in ${p.length} packets, PGN ${pgn}`],...p.map(x=>[hx(canId(7,60160,255,sa),8),x,`Data packet ${x[0]}`])]};
+let tm='bam';
+function tp(){const t=[...$('#jx-tt').value].map(c=>c.charCodeAt(0)&255),L=t.length,pgn=65260,cts=tm==='cts';$('#jx-tg').disabled=cts;$('#jx-tc').disabled=!cts;let R=[],sum='';
+  const D='00 → '+(cts?'F9':'all'),U='F9 → 00';
+  if(!L){$('#jx-tf').innerHTML='';$('#jx-ts').innerHTML=chip('Type some text','bad');return}
+  if(L<=8){R=[[D,hx(canId(6,pgn,255,0),8),[...t,...Array(8-L).fill(255)],'Fits in one frame, so no transport protocol']];sum='Up to 8 bytes go out as a normal frame.'}
+  else if(!cts){const g=num('#jx-tg',10,200,50),f=bam(t,pgn,0);R=f.map(x=>[D,...x]);sum=`${chip(L+' bytes')} ${chip(f.length+' frames')} ${chip('about '+(f.length-1)*g+' ms','sig')} Almost all of that time is the gap between packets. A full 1785-byte BAM would take about ${(255*g/1000).toFixed(1)} s.`}
+  else{const p=packets(t),n=p.length,c=Math.max(1,num('#jx-tc',1,255,2)|0),cm=(da,sa)=>hx(canId(7,60416,da,sa),8),dt=hx(canId(7,60160,0xF9,0),8),P=pgnB(pgn);
+    R.push([D,cm(0xF9,0),[16,L&255,L>>8,n,255,...P],`RTS: ${L} bytes in ${n} packets`]);
+    for(let i=0;i<n;i+=c){const k=Math.min(c,n-i);R.push([U,cm(0,0xF9),[17,k,i+1,255,255,...P],`CTS: send ${k} packet${k>1?'s':''}, starting at ${i+1}`]);p.slice(i,i+k).forEach(x=>R.push([D,dt,x,'Data packet '+x[0]]))}
+    R.push([U,cm(0,0xF9),[19,L&255,L>>8,n,255,...P],'End of message: all received']);
+    sum=`${chip(L+' bytes')} ${chip(R.length+' frames')} There is no fixed gap here, so this is much faster than BAM. The price is that only one ECU gets the message.`}
+  $('#jx-tf').innerHTML=R.map((r,i)=>`<tr><td class="num">${i+1}</td><td class="num">${r[0]}</td><td class="num">${r[1]}</td><td class="num">${bytes(r[2])}</td><td>${r[3]}</td></tr>`).join('');$('#jx-ts').innerHTML=sum}
+$('#jx-tm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tm=b.dataset.v;press($('#jx-tm'),b);tp()}});
+['#jx-tt','#jx-tg','#jx-tc'].forEach(q=>$(q).addEventListener('input',tp));tp();
+
+/* ---------- Fig 7: DM1 ---------- */
+const FMI={0:'Above normal, most severe',1:'Below normal, most severe',2:'Erratic or incorrect',3:'Voltage high, or shorted high',4:'Voltage low, or shorted low',5:'Current low, or open circuit',6:'Current high, or grounded',7:'Mechanical system not responding',8:'Abnormal frequency or pulse width',9:'Abnormal update rate',10:'Abnormal rate of change',11:'Root cause not known',12:'Bad device or component',13:'Out of calibration',14:'Special instructions',15:'Above normal, least severe',16:'Above normal, moderately severe',17:'Below normal, least severe',18:'Below normal, moderately severe',19:'Received network data in error',20:'Data drifted high',21:'Data drifted low',31:'Condition exists'};
+const SPN={84:'Vehicle speed',91:'Accelerator pedal',100:'Oil pressure',110:'Coolant temperature',168:'Battery voltage',190:'Engine speed',639:'J1939 network 1'};
+const LAMP=[['Protect',0],['Amber warning',2],['Red stop',4],['MIL',6]],ADD=[[100,1,1],[168,4,2],[91,2,4],[639,9,1]];
+let lamps=[false,true,false,false],F7=[[110,0,1]];
+function dmRows(){$('#jx-dl').innerHTML=LAMP.map((l,i)=>`<button type="button" class="et-chip jx-l${i}${lamps[i]?' on':''}" aria-pressed="${lamps[i]}" data-i="${i}">${l[0]}</button>`).join('');
+  $('#jx-dr').innerHTML=F7.map((f,i)=>`<div class="et-bwr"><b>Fault ${i+1}</b><label>SPN<input type="number" min="0" max="524287" data-i="${i}" data-k="0" value="${f[0]}"></label><label>FMI<select data-i="${i}" data-k="1">${Object.keys(FMI).map(k=>`<option value="${k}"${+k===f[1]?' selected':''}>${k} · ${FMI[k]}</option>`).join('')}</select></label><label>Count<input type="number" min="0" max="126" data-i="${i}" data-k="2" value="${f[2]}"></label><button type="button" class="btn" data-x="${i}">Remove</button></div>`).join('')}
+function dm(){let b1=0;LAMP.forEach(([,sh],i)=>{if(lamps[i])b1|=1<<sh});const d=[b1,255],C=[];
+  (F7.length?F7:[[0,0,0]]).forEach(([s,f,o])=>{s=Math.min(524287,Math.max(0,s|0));o=Math.min(126,Math.max(0,o|0));const b=[s&255,(s>>8)&255,((s>>16)<<5)|f,o];d.push(...b);if(F7.length)C.push(`<code>${bytes(b)}</code> SPN ${s}${SPN[s]?' '+SPN[s].toLowerCase():''}: ${FMI[f].toLowerCase()}, seen ${o}×`)});
+  const one=d.length<=8,fr=one?[[hx(canId(6,65226,255,0),8),[...d,...Array(8-d.length).fill(255)],'DM1 in one frame']]:bam(d,65226,0);
+  $('#jx-do').innerHTML=chip(d.length+' bytes')+' '+chip(one?'1 frame':fr.length+' frames with BAM',one?'good':'warn')+(one?'':' '+chip('at least '+(fr.length-1)*50+' ms at a 50 ms gap'))+`<br>Lamp bytes <code>${bytes(d.slice(0,2))}</code>: ${LAMP.filter((_,i)=>lamps[i]).map(l=>l[0].toLowerCase()).join(', ')||'all lamps'} ${lamps.some(Boolean)?'on, not flashing':'off'}.`+C.map(c=>'<br>'+c).join('')+(F7.length?'':'<br>No active faults. DM1 is still sent, with an empty fault code, so a tool can see that the ECU is alive.');
+  $('#jx-df').innerHTML=fr.map((r,i)=>`<tr><td class="num">${i+1}</td><td class="num">${r[0]}</td><td class="num">${bytes(r[1])}</td><td>${r[2]}</td></tr>`).join('');$('#jx-da').disabled=F7.length>=5}
+$('#jx-dl').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){lamps[+b.dataset.i]=!lamps[+b.dataset.i];dmRows();dm()}});
+$('#jx-dr').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){F7[+t.dataset.i][+t.dataset.k]=+t.value||0;dm()}});
+$('#jx-dr').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){F7.splice(+b.dataset.x,1);dmRows();dm()}});
+$('#jx-da').addEventListener('click',()=>{F7.push([...(ADD.find(a=>!F7.some(f=>f[0]===a[0]))||[190,2,1])]);dmRows();dm()});dmRows();dm();
+
+/* ---------- Fig 8: bus load ---------- */
+const BL=[[10,6],[20,4],[50,4],[100,20],[250,5],[500,6],[1000,30]];
+$('#jx-bl').innerHTML='<label>Bit rate<select id="jx-br"><option value="250000">250 kbit/s</option><option value="500000">500 kbit/s</option></select></label>'+BL.map(([t,n])=>`<label>Messages every ${t>=1000?t/1000+' s':t+' ms'}<input type="number" min="0" max="500" data-t="${t}" value="${n}"></label>`).join('');
+function load(){const br=+$('#jx-br').value,f=$$('#jx-bl [data-t]').reduce((a,i)=>a+Math.max(0,+i.value||0)*1000/ +i.dataset.t,0),a=f*131/br*100,b=f*160/br*100,p=x=>x.toFixed(1)+' %';
+  $('#jx-bb').style.width=Math.min(100,a)+'%';$('#jx-bw').style.width=Math.max(0,Math.min(100,b)-Math.min(100,a))+'%';
+  $('#jx-bo').innerHTML=chip(Math.round(f)+' frames/s')+' '+chip(`${p(a)} to ${p(b)}`,b>=100?'bad':b>50?'warn':'good')+' '+(b>=100?'The bus cannot carry this in the worst case. Low-priority messages will be lost.':b>50?'Above the usual 50 % target in the worst case. Move messages to a second bus, slow some down, or use 500 kbit/s.':'Comfortable. There is room for diagnostics and transport protocol traffic.')}
+$('#jx-bl').addEventListener('input',load);load();
+
+/* ---------- Fig 9: CAN vs CAN FD ---------- */
+(()=>{const cc=131/500,arb=(1+29+2+1+1+1+1+13)/500,dat=(1+1+4+512+4+21+5)/2000,tot=arb+dat,full=cc*5,W=720,x0=110,sc=(W-x0-70)/full;let s='';
+  s+=T(0,37,'Classical CAN','et-t')+T(0,107,'CAN FD','et-t');
+  for(let i=0;i<5;i++)s+=`<rect class="et-acc" x="${x0+i*cc*sc}" y="16" width="${cc*sc-3}" height="34" rx="4"/>`+T(x0+(i+.5)*cc*sc-1,37,'PG '+(i+1),'et-a','middle');
+  s+=T(x0+full*sc+4,37,full.toFixed(2)+' ms','et-a');
+  s+=`<rect class="et-acc" x="${x0}" y="86" width="${tot*sc}" height="34" rx="4"/>`+T(x0+tot*sc/2,107,'PG 1–5 in one frame','et-a','middle')+T(x0+tot*sc+6,107,tot.toFixed(2)+' ms','et-a');
+  $('#jx-fd').innerHTML=svg(W,128,s,'Five classical frames compared with one CAN FD frame')})();
+})();
+</script>
+<script src="deep-search.js"></script>
+</body></html>
