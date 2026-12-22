@@ -10,6 +10,7 @@ A static, single-page website: no build step, no server code, no database. All d
 | `diagnostics.html`, `ethernet.html`, `j1939.html`, `crypto.html` | Deep-dive pages, each opened only from its "Click here" link in the main guide |
 | `favicon.svg` | Browser-tab icon |
 | `deep-search.js` | Search for the deep-dive pages |
+| `deep-nav.js` | Content sidebar for the deep-dive pages |
 | `robots.txt` | Allows search engines to index the site |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is |
 | `news/news.json` | Data for the Latest News chapter (refreshed daily from Google Alerts) |
