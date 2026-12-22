@@ -1655,23 +1655,22 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
       <tr><td><b>Automotive Ethernet</b></td><td class="num">10 M (T1S) – 10 Gbit/s</td><td class="num">1,500 B</td><td>Switched, full duplex</td><td>ADAS, infotainment, backbone, DoIP</td></tr>
     </tbody></table></div>
 
-  <h2>Then → now: networks since 2007</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Area</th><th>2007 (book)</th><th>2026</th></tr></thead>
-    <tbody>
-      <tr><td>Infotainment</td><td>MOST optical ring, 25–150 Mbit/s</td><td>Automotive Ethernet with AVB/TSN; MOST only in legacy platforms</td></tr>
-      <tr><td>Deterministic control</td><td>FlexRay for chassis and planned X-by-wire</td><td>FlexRay kept on existing platforms; new designs use CAN FD or Ethernet with TSN</td></tr>
-      <tr><td>Body and powertrain</td><td>CAN at 125–500 kbit/s, 8-byte payload</td><td>CAN FD standard; CAN XL emerging; <b>10BASE-T1S</b> multidrop Ethernet aimed at replacing CAN at the edge in zonal designs</td></tr>
-      <tr><td>Wireless</td><td>Bluetooth for hands-free and audio</td><td>Bluetooth LE plus UWB for phone-as-key (Car Connectivity Consortium Digital Key), Wi-Fi, 5G telematics</td></tr>
-      <tr><td>Communication model</td><td>Fixed signals in a CAN matrix</td><td>Service-oriented SOME/IP on Ethernet alongside signals</td></tr>
-      <tr><td>Cameras</td><td>Analogue or LVDS links</td><td>SerDes links (GMSL, FPD-Link, ASA Motion Link) at several Gbit/s</td></tr>
-      <tr><td>Diagnostics</td><td>K-line, KWP2000, UDS on CAN</td><td>UDS on CAN and DoIP over Ethernet; remote diagnostics and OTA</td></tr>
-    </tbody></table></div>
+  <h2 id="networks-then-now-networks-since-2007">Then → now: network protocol timeline</h2>
+  <p>When each protocol arrived, and which ones are on the way out. A car platform lives for many years, so a protocol rarely disappears on one date: it first stops being chosen for new designs, then fades as old platforms end.</p>
+  <figure class="fig" id="pt">
+    <div class="fig-h"><span class="cap"><b>Timeline</b> · Automotive network protocols, 1986 to today</span><div class="ctrls"><label class="fe-pick">Domain <select id="pt-sel" aria-label="Domain"></select></label></div></div>
+    <div class="fig-b">
+      <div class="pt-key"><span><i class="pt-k on"></i>Chosen for new designs</span><span><i class="pt-k old"></i>Legacy: existing platforms only</span><span><i class="pt-k end"></i>Gone from new cars</span></div>
+      <p class="small muted as-hint">Click a protocol for a short description.</p>
+      <div class="pt" id="pt-rows"></div>
+    </div>
+    <div class="fig-f">A bar starts when the protocol was first published or publicly introduced; the first car often came later. ≈ marks an approximate year: most protocols were never formally withdrawn.</div>
+  </figure>
 
-  <h2>Frame anatomy explorer</h2>
+  <h2 id="networks-frame-anatomy-explorer">Automotive network protocol explorer</h2>
   <p>Pick a network to see its frame format, the bits it puts on the wire, and where it fits: strengths, weaknesses, typical uses, when to avoid it, its EMC behaviour and its future in software-defined vehicles.</p>
   <figure class="fig" id="fe">
-    <div class="fig-h"><span class="cap"><b>Fig. 7.2</b> · Frame anatomy explorer</span><div class="ctrls"><label class="fe-pick">Protocol <select id="fe-sel" aria-label="Protocol"></select></label></div></div>
+    <div class="fig-h"><span class="cap"><b>Fig. 7.2</b> · Automotive network protocol explorer</span><div class="ctrls"><label class="fe-pick">Protocol <select id="fe-sel" aria-label="Protocol"></select></label></div></div>
     <div class="fig-b">
       <div class="fe-facts" id="fe-facts"></div>
       <h3 class="cw-h">1 · Frame format</h3>
@@ -6650,7 +6649,7 @@ document.querySelectorAll('figure.fig').forEach(fig=>{
 @media (max-width:760px){.fe-in label.wide{grid-column:auto}.fe-pick select{min-width:0}}
 </style>
 <script>
-/* Fig 7.2: frame anatomy explorer (protocol selector) */
+/* Fig 7.2: automotive network protocol explorer (protocol selector) */
 (()=>{
 const root=document.getElementById('fe');if(!root)return;
 const $=s=>root.querySelector(s);
@@ -7001,7 +7000,7 @@ function wire(){const p=P[cur],v={};root.querySelectorAll('#fe-in [data-k]').for
   $('#fe-sum').innerHTML=r.chips.map(([t,c])=>`<span class="chip ${c||''}">${t}</span>`).join('');
   $('#fe-wave').innerHTML=r.svg||r.html;$('#fe-note').textContent=r.note||'';
   $('#fe-leg').hidden=!r.svg}
-/* Rich field explanations for the frame anatomy explorer: m = how it works, v = values, t = in practice */
+/* Rich field explanations for the automotive network protocol explorer: m = how it works, v = values, t = in practice */
 const FD={
 can:{
 'SOF':{m:'The bus is idle (recessive) until a node pulls it dominant. That falling edge is the only hard synchronisation point: every node restarts its bit timing on it, then only resynchronises on later recessive-to-dominant edges.',v:[['Level','Dominant (0)'],['Allowed when','Bus idle for 11 recessive bits (EOF + intermission)']],t:'Two nodes that start in the same bit time both see their own SOF; arbitration in the next field decides who continues.'},
@@ -7108,6 +7107,104 @@ $('#fe-tpp').addEventListener('click',()=>{TA.paused=!TA.paused;$('#fe-tpp').tex
 if('IntersectionObserver' in window)new IntersectionObserver(es=>{TA.vis=es[0].isIntersecting}).observe($('#fe-tps'));
 document.addEventListener('visibilitychange',()=>{TA.vis=!document.hidden});
 sel.addEventListener('change',render);render();
+})();
+</script>
+<style>
+/* ---------- Chapter 07: protocol timeline ---------- */
+.pt{--pt-l:172px;position:relative}
+.pt-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-2)}
+.pt-key span{display:inline-flex;align-items:center;gap:7px}
+.pt-k{width:24px;height:11px;border-radius:4px;flex:none}
+.pt .on,.pt-k.on{background:var(--ch,var(--accent))}
+.pt .old,.pt-k.old{background:repeating-linear-gradient(135deg,var(--warn) 0 3px,var(--warn-soft) 3px 8px);box-shadow:inset 0 0 0 1px var(--warn)}
+.pt-k.end{width:4px;height:16px;border-radius:2px;background:var(--bad)}
+.pt-ax,.pt-row{display:grid;grid-template-columns:var(--pt-l) minmax(0,1fr)}
+.pt-ax{height:22px;font:500 11.5px var(--f-mono);color:var(--ink-2)}
+.pt-ax div,.pt-tr{position:relative}
+.pt-ax span{position:absolute;transform:translateX(-50%)}
+.pt-g{margin:12px 0 2px;font:600 11.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.pt-one .pt-g{display:none}
+.pt-row{width:100%;align-items:center;min-height:36px;padding:0;border:0;border-radius:8px;background:none;color:var(--ink);font:600 14px/1.2 var(--f-body);text-align:left;cursor:pointer;touch-action:manipulation}
+.pt-row:hover,.pt-row[aria-expanded="true"]{background:var(--ch-soft,var(--accent-soft))}
+.pt-n{display:flex;align-items:center;gap:7px;padding:4px 8px 4px 6px}
+.pt-n::before{content:"›";font:600 16px/1 var(--f-mono);color:var(--ch-ink,var(--accent));transition:transform .15s}
+.pt-row[aria-expanded="true"] .pt-n::before{transform:rotate(90deg)}
+.pt-tr{height:36px;background-image:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 100%);background-size:calc(100%*10/48) 100%}
+.pt-tr>*{position:absolute}
+.pt-tr .on,.pt-tr .old{top:10px;height:16px}
+.pt-tr .on{border-radius:4px 0 0 4px}
+.pt-tr .live{border-radius:4px}
+.pt-tr .cap{top:6px;width:4px;height:24px;border-radius:2px;background:var(--bad);transform:translateX(-50%)}
+.pt-tr b{top:9px;font:500 11.5px/18px var(--f-mono);color:var(--ink-2);white-space:nowrap}
+.pt-tr .y0{transform:translateX(-100%);padding-right:5px}
+.pt-tr .y2{padding-left:7px}
+.pt-tr .y1{transform:translateX(-100%);padding-right:5px;color:#fff;font-weight:600}
+.pt-d{margin:4px 0 12px;padding:14px 16px;border:1px solid var(--rule);border-left:4px solid var(--ch,var(--accent));border-radius:8px;background:var(--paper);font-size:14.5px}
+.pt-d h4{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 6px;font:600 16px var(--f-body)}
+.pt-d p{margin:0 0 8px;max-width:74ch}
+.pt-d dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:0}
+.pt-d dt{font:600 12px/1.8 var(--f-mono);color:var(--ink-2)}
+.pt-d dd{margin:0}
+.pt-d .btn{margin-top:12px}
+@media (max-width:600px){.pt{--pt-l:118px}.pt-row{font-size:13px}.pt-n{padding-left:0;gap:5px}.pt-ax,.pt-tr b{font-size:10.5px}.pt-tr .y0{padding-right:3px}}
+@media (prefers-reduced-motion:reduce){.pt-n::before{transition:none}}
+</style>
+<script>
+/* Chapter 07: protocol timeline. a = introduced, o = became legacy, e = gone from new cars, ~ = approximate, x = key in the protocol explorer */
+(()=>{
+const root=document.getElementById('pt-rows');if(!root)return;
+const Y0=1980,Y1=2028,NOW=new Date().getFullYear()+.95,pc=y=>(Math.min(y,Y1)-Y0)/(Y1-Y0)*100;
+const G=[
+['Body, powertrain and chassis',[
+ {n:'CAN',f:'Classical CAN (CAN CC)',a:1986,x:'can',d:'Two-wire differential bus where every node hears every frame and the lowest identifier wins arbitration without losing data. Up to 1 Mbit/s and 8 data bytes per frame.',m:'Introduced by Bosch at the 1986 SAE congress; in Mercedes-Benz upper-class cars from 1991; ISO 11898 in 1993.',s:'Still the most common in-vehicle network. New high-data ECUs move to CAN FD.'},
+ {n:'VAN',f:'Vehicle Area Network',a:1993,o:2004,e:2008,ap:1,oa:1,d:'A French rival to CAN from PSA and Renault, up to 125 kbit/s, used mainly for body and comfort functions.',m:'In PSA cars from about 1993; ISO 11519-3 in 1994.',s:'Replaced by CAN. PSA changed over model by model from about 2004.'},
+ {n:'J1939',f:'SAE J1939 (trucks and buses)',a:1994,x:'j1939',d:'A higher-layer protocol on CAN with 29-bit identifiers. It gives heavy vehicles a common set of messages (PGNs) and signals (SPNs), so parts from different makers understand each other.',m:'Launched in 1994 to succeed J1708/J1587.',s:'Standard in trucks, buses and off-road machines; J1939-22 carries it over CAN FD.'},
+ {n:'LIN',f:'Local Interconnect Network',a:1999,x:'lin',d:'A cheap single-wire bus for simple parts such as window lifts, mirrors and seat motors. One commander polls the responders from a schedule, at up to 20 kbit/s.',m:'First specification in 1999; ISO 17987 in 2016, updated in 2025.',s:'Still the lowest-cost choice for switches and small actuators.'},
+ {n:'FlexRay',f:'FlexRay',a:2000,o:2020,oa:1,x:'flexray',d:'A time-triggered bus: each node sends in a fixed slot, so timing is predictable. 10 Mbit/s on one or two channels. It was meant for chassis control and X-by-wire.',m:'Consortium formed in 2000; first car, the BMW X5, in 2006; consortium closed in 2009; ISO 17458 in 2013.',s:'Kept on existing platforms. New designs tend to use CAN FD or Ethernet with TSN.'},
+ {n:'CAN FD',f:'CAN with Flexible Data-Rate',a:2012,x:'canfd',d:'Keeps CAN arbitration but sends the data phase faster and carries up to 64 bytes per frame, with a stronger CRC.',m:'Introduced by Bosch in 2012; part of ISO 11898-1 since 2015.',s:'The default CAN for new ECUs.'},
+ {n:'CAN XL',f:'CAN XL',a:2024,x:'canxl',d:'Third CAN generation: up to 2,048 data bytes and up to about 20 Mbit/s. A frame is large enough to carry an Ethernet frame.',m:'Development started at CiA in 2018; in ISO 11898-1 and -2 since 2024.',s:'Emerging. It fills the gap between CAN FD and 100 Mbit/s Ethernet.'}]],
+['Infotainment and backbone',[
+ {n:'MOST',f:'Media Oriented Systems Transport',a:1998,o:2015,oa:1,x:'most',d:'A ring, mostly on plastic optical fibre, that streams audio, video and control data in sync. Three generations: 25, 50 and 150 Mbit/s.',m:'MOST Cooperation founded in 1998; first car, the BMW 7 Series, in 2001; ISO 21806 in 2020.',s:'Legacy platforms only. Automotive Ethernet took over: BMW decided in 2011 to move its infotainment to Ethernet, targeting 2015.'},
+ {n:'100BASE-T1',f:'100BASE-T1 Ethernet (first sold as BroadR-Reach)',a:2013,x:'eth',d:'100 Mbit/s full-duplex Ethernet over a single unshielded twisted pair. It made Ethernet light and cheap enough for the car.',m:'In production at BMW from 2013 for surround-view cameras; IEEE 802.3bw in 2015.',s:'The most widely used automotive Ethernet link.'},
+ {n:'1000BASE-T1+',f:'1000BASE-T1 and multi-gigabit Ethernet',a:2016,x:'eth',d:'1 Gbit/s over one pair, followed by 2.5, 5 and 10 Gbit/s versions. It links zone controllers, central computers and ADAS.',m:'IEEE 802.3bp in 2016; IEEE 802.3ch (2.5 to 10 Gbit/s) in 2020.',s:'The backbone of zonal and software-defined vehicles.'},
+ {n:'10BASE-T1S',f:'10BASE-T1S multidrop Ethernet',a:2019,x:'eth',d:'10 Mbit/s Ethernet on a shared pair, with no switch needed. PLCA gives each node its turn, so there are no collisions.',m:'IEEE 802.3cg in 2019.',s:'Early adoption. It is aimed at the edge of zonal designs, where CAN and LIN sit today.'}]],
+['Service communication',[
+ {n:'SOME/IP',f:'Scalable service-Oriented MiddlewarE over IP',a:2011,d:'Middleware on Ethernet. ECUs offer services that others find and subscribe to at run time, in place of a fixed matrix of CAN signals.',m:'Publicly introduced in 2011; adopted by AUTOSAR in the years that followed.',s:'Widely used, alongside signal-based communication.'}]],
+['Cameras and displays',[
+ {n:'Open SerDes',f:'Open SerDes standards: MIPI A-PHY and ASA Motion Link',a:2020,d:'Point-to-point links that carry raw camera or display video at several Gbit/s in one direction, with a slow control channel back.',m:'MIPI A-PHY 1.0 in September 2020.',s:'Growing. The proprietary links GMSL and FPD-Link came first and are still common.'}]],
+['Diagnostics',[
+ {n:'K-line / KWP2000',f:'K-line (ISO 9141) and KWP2000 (ISO 14230)',a:1989,o:2008,d:'A single-wire serial line from the diagnostic socket to the ECUs, usually at 10.4 kbit/s. KWP2000 added a common set of diagnostic services.',m:'ISO 9141 in 1989; one of the five OBD-II protocols.',s:'US cars have had to use CAN for OBD since model year 2008. K-line lives on in older platforms.'},
+ {n:'J1850',f:'SAE J1850 (PWM and VPW)',a:1994,e:2008,d:'An early American data bus, also used for OBD-II. Ford used the 41.6 kbit/s PWM version and GM the 10.4 kbit/s VPW version.',m:'Adopted in 1994.',s:'Replaced by CAN, which US cars have had to use for OBD since model year 2008.'},
+ {n:'UDS',f:'Unified Diagnostic Services (ISO 14229)',a:2006,d:'The common language between a tester and an ECU: read faults, read data, unlock, reprogram. It runs over CAN, LIN, FlexRay, K-line and Ethernet.',m:'ISO 14229-1 in 2006, with later editions since.',s:'The standard for diagnostics in new vehicles.',l:['diagnostics.html','Open the diagnostics deep dive']},
+ {n:'DoIP',f:'Diagnostics over IP (ISO 13400)',a:2011,d:'Carries UDS messages over Ethernet and TCP/IP, so large ECUs can be flashed far faster than over CAN.',m:'First parts of ISO 13400 published in 2011.',s:'Common on vehicles with an Ethernet backbone.',l:['diagnostics.html','Open the diagnostics deep dive']}]],
+['Wireless',[
+ {n:'Bluetooth',f:'Bluetooth and Bluetooth Low Energy',a:1999,d:'Short-range radio, first used in cars for hands-free calls and audio. The Low Energy version now also finds and authenticates a phone used as a key.',m:'Bluetooth 1.0 in 1999.',s:'In almost every new car, next to Wi-Fi and cellular telematics.'},
+ {n:'UWB key',f:'Ultra-wideband digital key',a:2021,d:'Measures the distance to the phone by radio time of flight, so a relay attack cannot fake a phone that is far away. It works together with Bluetooth Low Energy.',m:'Car Connectivity Consortium Digital Key 3.0 in 2021.',s:'Growing on new models.'}]]];
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const all=G.flatMap(g=>g[1]),ap=(y,f)=>(f?'≈':'')+y;
+const state=p=>p.e?['bad','Gone from new cars since '+ap(p.e,p.ap)]:p.o?['warn','Legacy since '+ap(p.o,p.oa)]:['good','In use'];
+let i=0;
+root.innerHTML='<div class="pt-ax" aria-hidden="true"><div></div><div>'+[1990,2000,2010,2020].map(y=>`<span style="left:${pc(y)}%">${y}</span>`).join('')+'</div></div>'+
+ G.map(([t,ps],gi)=>`<div class="pt-grp" data-g="${gi}"><div class="pt-g">${t}</div>`+ps.map(p=>{
+  const k=i++,s=p.o||p.e||NOW,end=p.e||NOW,seg=(a,b,c)=>`<i class="${c}" style="left:${pc(a)}%;width:${pc(b)-pc(a)}%"></i>`;
+  return `<button type="button" class="pt-row" data-i="${k}" aria-expanded="false" aria-controls="pt-d${k}" aria-label="${esc(p.f)}: introduced ${ap(p.a,p.ap)}. ${state(p)[1]}."><span class="pt-n">${esc(p.n)}</span><span class="pt-tr"><b class="y0" style="left:${pc(p.a)}%">${ap(p.a,p.ap)}</b>${seg(p.a,s,'on'+(p.o||p.e?'':' live'))}${p.o?seg(p.o,end,'old')+`<b class="y1" style="left:${pc(p.o)}%">${ap(p.o,p.oa)}</b>`:''}${p.e?`<i class="cap" style="left:${pc(p.e)}%"></i><b class="y2" style="left:${pc(p.e)}%">${ap(p.e,p.ap)}</b>`:''}</span></button><div class="pt-d" id="pt-d${k}" hidden></div>`}).join('')+'</div>').join('');
+/* Domain menu: one domain at a time, or all of them for comparison */
+const dom=document.getElementById('pt-sel');
+dom.innerHTML=G.map(([t],k)=>`<option value="${k}">${t}</option>`).join('')+'<option value="all">All domains</option>';
+function pick(){show(-1);const v=dom.value;root.classList.toggle('pt-one',v!=='all');root.querySelectorAll('.pt-grp').forEach(g=>g.hidden=v!=='all'&&g.dataset.g!==v)}
+dom.addEventListener('change',pick);
+function show(k){
+  root.querySelectorAll('.pt-row').forEach(b=>{const on=+b.dataset.i===k&&b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);
+    const d=document.getElementById('pt-d'+b.dataset.i);d.hidden=!on;if(!on){d.innerHTML='';return}
+    const p=all[k],[c,t]=state(p);
+    d.innerHTML=`<h4>${esc(p.f)} <span class="chip ${c}">${t}</span></h4><p>${esc(p.d)}</p><dl><dt>Milestones</dt><dd>${esc(p.m)}</dd><dt>Today</dt><dd>${esc(p.s)}</dd></dl>`+(p.x?`<button type="button" class="btn" data-x="${p.x}">See its frame in the explorer ↓</button>`:p.l?`<a class="btn" style="display:inline-block;text-decoration:none" href="${p.l[0]}">${p.l[1]} →</a>`:'');
+    if(d.getBoundingClientRect().bottom>innerHeight)d.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+}
+root.addEventListener('click',e=>{
+  const x=e.target.closest('[data-x]');
+  if(x){const s=document.getElementById('fe-sel');s.value=x.dataset.x;s.dispatchEvent(new Event('change'));document.getElementById('fe').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+  const b=e.target.closest('.pt-row');if(b)show(+b.dataset.i)});
+pick();
 })();
 </script>
 </body></html>
