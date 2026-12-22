@@ -865,42 +865,6 @@ section.view .lede{border-left:3px solid color-mix(in srgb,var(--ch) 40%,transpa
 </style>
 <style>
 /* ============ Quick jump: search palette (Ctrl/⌘+K or /), chapter section list, prev/next, back to top ============ */
-section.view [id]{scroll-margin-top:20px}
-@media (max-width:920px){section.view [id]{scroll-margin-top:calc(var(--qj-head,120px) + 14px)}}
-
-.qj-open{display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 10px;border:1px solid var(--rule-2);border-radius:8px;background:var(--sheet);color:var(--ink-2);font:500 13.5px var(--f-body);cursor:pointer;text-align:left}
-.qj-open:hover{border-color:var(--accent);color:var(--ink)}
-.qj-open svg{width:17px;height:17px;flex:none}
-.qj-open span{flex:1}
-.qj-open kbd,.qj-foot kbd{font:500 11px var(--f-mono);padding:1px 6px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;background:var(--paper);color:var(--ink-2)}
-.qj-fab{display:none;position:fixed;top:10px;right:62px;z-index:1000;width:40px;height:38px;align-items:center;justify-content:center;border:1px solid var(--rule-2);border-radius:999px;background:var(--sheet);color:var(--ink);cursor:pointer}
-.qj-fab svg{width:19px;height:19px}
-.qj-fab:hover{border-color:var(--accent)}
-@media (max-width:920px){.side .qj-open{display:none}.qj-fab{display:inline-flex}}
-@media (min-width:721px) and (max-width:920px){.qj-fab{top:14px;right:112px}}
-
-.qj{position:fixed;inset:0;z-index:2000;display:flex;justify-content:center;align-items:flex-start;padding:max(10vh,calc(12px + env(safe-area-inset-top,0px))) 12px 12px;background:color-mix(in srgb,#0b1218 55%,transparent);backdrop-filter:blur(2px)}
-.qj[hidden]{display:none!important}
-.qj-box{width:min(680px,100%);max-height:min(640px,calc(100vh - 14vh));display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--rule-2);border-radius:14px;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);overflow:hidden}
-.qj-in{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--rule)}
-.qj-in svg{width:20px;height:20px;color:var(--accent);flex:none}
-.qj-in input{flex:1;min-width:0;height:54px;border:0;outline:0;background:transparent;color:var(--ink);font:500 17px var(--f-body)}
-.qj-in input::-webkit-search-cancel-button{display:none}
-.qj-x{border:0;background:none;color:var(--ink-2);font:500 12px var(--f-mono);cursor:pointer;padding:6px}
-.qj-list{list-style:none;margin:0;padding:6px;overflow-y:auto;overscroll-behavior:contain}
-.qj-g{padding:10px 10px 4px;font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
-.qj-it{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer}
-.qj-it[aria-selected="true"]{background:var(--accent-soft)}
-.qj-k{justify-self:start;font:600 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;color:var(--kc,var(--accent));background:color-mix(in srgb,var(--kc,var(--accent)) 13%,transparent)}
-.qj-t{display:block;color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qj-s{display:block;color:var(--ink-2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qj-t mark{background:none;color:var(--accent);font-weight:700}
-.qj-go{color:var(--ink-2);font:500 12px var(--f-mono);visibility:hidden}
-.qj-it[aria-selected="true"] .qj-go{visibility:visible}
-.qj-none{padding:28px 16px;text-align:center;color:var(--ink-2)}
-.qj-foot{display:flex;flex-wrap:wrap;gap:6px 16px;padding:9px 14px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-2)}
-@media (max-width:600px){.qj-it{grid-template-columns:minmax(0,1fr)}.qj-k{display:none}.qj-go{display:none}.qj-foot{display:none}.qj-box{max-height:calc(100vh - 24px - env(safe-area-inset-top,0px))}}
-
 /* Section list for the open chapter, under its link in the rail (desktop) */
 .nav-sub{list-style:none;margin:2px 0 8px 24px;padding:0 0 0 12px;border-left:1px solid var(--rule)}
 .nav-sub a{display:block;padding:3px 8px;border-radius:5px;color:var(--ink-2);text-decoration:none;font-size:13px;line-height:1.35}
@@ -2431,4 +2395,5 @@ document.querySelectorAll('figure.fig').forEach(fig=>{
 });
 })();
 </script>
+<script src="deep-search.js"></script>
 </body></html>
