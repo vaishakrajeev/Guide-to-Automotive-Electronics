@@ -6209,41 +6209,58 @@ load('can');
 </script>
 <style>
 /* ============ Quick jump: search palette (Ctrl/⌘+K or /), chapter section list, prev/next, back to top ============ */
-section.view [id]{scroll-margin-top:20px}
-@media (max-width:920px){section.view [id]{scroll-margin-top:calc(var(--qj-head,120px) + 14px)}}
+section.view{scroll-margin-top:320px} /* opening a chapter lands at the very top, clear of the search pill */
+section.view [id]{scroll-margin-top:72px}
+@media (max-width:920px){section.view [id]{scroll-margin-top:calc(var(--qj-head,120px) + 62px)}}
 
-.qj-open{display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 10px;border:1px solid var(--rule-2);border-radius:8px;background:var(--sheet);color:var(--ink-2);font:500 13.5px var(--f-body);cursor:pointer;text-align:left}
+/* Floating search pill: top centre, stays put while the page scrolls */
+.qj-open{position:fixed;z-index:900;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;width:min(360px,calc(100vw - 32px));height:42px;padding:0 14px;border:1px solid color-mix(in srgb,var(--rule-2) 60%,transparent);border-radius:999px;background:color-mix(in srgb,var(--sheet) 78%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 8px 24px -10px rgba(0,0,0,.4);color:var(--ink-2);font:500 14.5px var(--f-body);cursor:pointer;text-align:left;transition:opacity .15s}
 .qj-open:hover{border-color:var(--accent);color:var(--ink)}
-.qj-open svg{width:17px;height:17px;flex:none}
+.qj-open:focus-visible{border-radius:999px}
+.qj-open svg{width:18px;height:18px;flex:none}
 .qj-open span{flex:1}
 .qj-open kbd,.qj-foot kbd{font:500 11px var(--f-mono);padding:1px 6px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;background:var(--paper);color:var(--ink-2)}
-.qj-fab{display:none;position:fixed;top:10px;right:62px;z-index:1000;width:40px;height:38px;align-items:center;justify-content:center;border:1px solid var(--rule-2);border-radius:999px;background:var(--sheet);color:var(--ink);cursor:pointer}
-.qj-fab svg{width:19px;height:19px}
-.qj-fab:hover{border-color:var(--accent)}
-@media (max-width:920px){.side .qj-open{display:none}.qj-fab{display:inline-flex}}
-@media (min-width:721px) and (max-width:920px){.qj-fab{top:14px;right:112px}}
+.qj-on .qj-open{opacity:0;pointer-events:none}
+@media (min-width:921px){.shell>main{padding-top:78px}}
+@media (max-width:920px){.qj-open{top:calc(var(--qj-head,100px) + 8px + env(safe-area-inset-top,0px));width:auto;height:38px;padding:0 18px 0 14px}.qj-open kbd{display:none}.shell>main{padding-top:62px}}
+@media print{.qj-open{display:none}}
 
-.qj{position:fixed;inset:0;z-index:2000;display:flex;justify-content:center;align-items:flex-start;padding:max(10vh,calc(12px + env(safe-area-inset-top,0px))) 12px 12px;background:color-mix(in srgb,#0b1218 55%,transparent);backdrop-filter:blur(2px)}
+/* Search panel: a large glass field with a separate results card, in the manner of a tablet system search */
+.qj{position:fixed;inset:0;z-index:2000;display:flex;justify-content:center;align-items:flex-start;padding:calc(min(9vh,84px) + env(safe-area-inset-top,0px)) 16px 16px;background:color-mix(in srgb,var(--paper) 45%,rgba(11,18,24,.4));-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);animation:qj-fade .18s ease-out}
 .qj[hidden]{display:none!important}
-.qj-box{width:min(680px,100%);max-height:min(640px,calc(100vh - 14vh));display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--rule-2);border-radius:14px;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);overflow:hidden}
-.qj-in{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--rule)}
-.qj-in svg{width:20px;height:20px;color:var(--accent);flex:none}
-.qj-in input{flex:1;min-width:0;height:54px;border:0;outline:0;background:transparent;color:var(--ink);font:500 17px var(--f-body)}
+.qj-box{width:min(660px,100%);max-height:calc(var(--qj-vh,100vh) - min(9vh,84px) - 20px - env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:12px;animation:qj-pop .24s cubic-bezier(.2,.9,.3,1.1);transform-origin:50% 0}
+@keyframes qj-fade{from{opacity:0}}
+@keyframes qj-pop{from{opacity:0;transform:translateY(-18px) scale(.94)}}
+.qj-in,.qj-res{background:color-mix(in srgb,var(--sheet) 88%,transparent);border:1px solid color-mix(in srgb,var(--rule-2) 45%,transparent);box-shadow:0 20px 50px -16px rgba(0,0,0,.45)}
+.qj-in{flex:none;display:flex;align-items:center;gap:12px;padding:0 10px 0 20px;border-radius:999px}
+.qj-in svg{width:22px;height:22px;color:var(--ink-2);flex:none}
+.qj-in input{flex:1;min-width:0;height:58px;padding:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 20px var(--f-body);-webkit-appearance:none;appearance:none}
+.qj-in input::placeholder{color:var(--ink-2);opacity:.85}
 .qj-in input::-webkit-search-cancel-button{display:none}
-.qj-x{border:0;background:none;color:var(--ink-2);font:500 12px var(--f-mono);cursor:pointer;padding:6px}
-.qj-list{list-style:none;margin:0;padding:6px;overflow-y:auto;overscroll-behavior:contain}
-.qj-g{padding:10px 10px 4px;font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
-.qj-it{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.qj-x{flex:none;height:38px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);font:600 13px var(--f-body);cursor:pointer;padding:0 14px}
+.qj-x .tc{display:none}
+@media (pointer:coarse){.qj-x .tc{display:inline}.qj-x .kb{display:none}}
+.qj-res{min-height:0;display:flex;flex-direction:column;border-radius:24px;overflow:hidden}
+.qj-list{list-style:none;margin:0;padding:8px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.qj-g{padding:12px 12px 5px;font:600 13px var(--f-body);color:var(--ink-2)}
+.qj-it{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;cursor:pointer}
 .qj-it[aria-selected="true"]{background:var(--accent-soft)}
-.qj-k{justify-self:start;font:600 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;color:var(--kc,var(--accent));background:color-mix(in srgb,var(--kc,var(--accent)) 13%,transparent)}
-.qj-t{display:block;color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qj-k{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;color:#fff;background:var(--kc,#0b6b73)}
+.qj-k svg{width:20px;height:20px}
+.qj-t{display:block;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qj-s{display:block;color:var(--ink-2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qj-t mark{background:none;color:var(--accent);font-weight:700}
 .qj-go{color:var(--ink-2);font:500 12px var(--f-mono);visibility:hidden}
 .qj-it[aria-selected="true"] .qj-go{visibility:visible}
+.qj-top1 .qj-k{width:46px;height:46px;border-radius:12px}
+.qj-top1 .qj-k svg{width:26px;height:26px}
+.qj-top1{grid-template-columns:46px minmax(0,1fr) auto}
+.qj-top1 .qj-t{font-size:18px}
 .qj-none{padding:28px 16px;text-align:center;color:var(--ink-2)}
-.qj-foot{display:flex;flex-wrap:wrap;gap:6px 16px;padding:9px 14px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-2)}
-@media (max-width:600px){.qj-it{grid-template-columns:minmax(0,1fr)}.qj-k{display:none}.qj-go{display:none}.qj-foot{display:none}.qj-box{max-height:calc(100vh - 24px - env(safe-area-inset-top,0px))}}
+.qj-foot{flex:none;display:flex;flex-wrap:wrap;gap:6px 16px;padding:9px 18px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-2)}
+@media (pointer:coarse){.qj-foot{display:none}}
+@media (max-width:600px){.qj{padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px}.qj-box{max-height:calc(var(--qj-vh,100vh) - 20px - env(safe-area-inset-top,0px))}.qj-in{padding-left:16px}.qj-in input{height:52px;font-size:17px}.qj-go,.qj-foot{display:none}.qj-it{grid-template-columns:36px minmax(0,1fr)}.qj-top1{grid-template-columns:46px minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.qj,.qj-box{animation:none}}
 
 /* Section list for the open chapter, under its link in the rail (desktop) */
 .nav-sub{list-style:none;margin:2px 0 8px 24px;padding:0 0 0 12px;border-left:1px solid var(--rule)}
@@ -6275,21 +6292,22 @@ section.view [id]{scroll-margin-top:20px}
 .qj-top:hover{border-color:var(--accent);color:var(--accent)}
 .qj-top svg{width:20px;height:20px}
 @media (prefers-reduced-motion:reduce){.qj-top{transition:none}}
-.qj-open,.qj-fab,.qj-top,.qj-it,.nav-sub a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.qj-open,.qj-top,.qj-it,.nav-sub a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </style>
 
 <div class="qj" id="qj" hidden>
   <div class="qj-box" role="dialog" aria-modal="true" aria-label="Search the guide">
     <div class="qj-in">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="qj-q" placeholder="Jump to a chapter, section, figure, calculator or term…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="qj-list" aria-autocomplete="list">
-      <button type="button" class="qj-x" id="qj-x" aria-label="Close search">Esc</button>
+      <input type="search" id="qj-q" placeholder="Search the guide" aria-label="Search the guide" enterkeyhint="go" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="qj-list" aria-autocomplete="list">
+      <button type="button" class="qj-x" id="qj-x" aria-label="Close search"><span class="kb">Esc</span><span class="tc">Cancel</span></button>
     </div>
+    <div class="qj-res">
     <ul class="qj-list" id="qj-list" role="listbox" aria-label="Results"></ul>
     <div class="qj-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span><span><kbd>/</kbd> or <kbd id="qj-mod">Ctrl K</kbd> from any page</span></div>
+    </div>
   </div>
 </div>
-<button type="button" class="qj-fab" id="qj-fab" aria-label="Search the guide" title="Search the guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
 <button type="button" class="qj-top" id="qj-top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <script>
@@ -6315,19 +6333,20 @@ function jump(id){
 /* ---------- Sticky header height on phones, for scroll offsets ---------- */
 const side=$('.side');
 function headH(){document.documentElement.style.setProperty('--qj-head',(matchMedia('(max-width:920px)').matches?side.offsetHeight:0)+'px')}
-addEventListener('resize',headH);headH();
+addEventListener('resize',headH);new ResizeObserver(headH).observe(side);headH();
 
-/* ---------- Search button in the rail ---------- */
-const brand=$('.side .brand');
+/* ---------- Floating search pill ---------- */
 const openBtn=document.createElement('button');openBtn.type='button';openBtn.className='qj-open';
 openBtn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search the guide</span><kbd>${MOD}</kbd>`;
 openBtn.setAttribute('aria-label','Search the guide ('+MOD.replace(' ','+')+')');
-brand.after(openBtn);$('#qj-mod').textContent=MOD;
+$('.shell').before(openBtn);$('#qj-mod').textContent=MOD;
 
 /* ---------- Search index (built from the page itself, so it never goes out of date) ---------- */
 let IDX=null;
-const KC={Chapter:'var(--accent)',Section:'var(--lv)',Figure:'var(--violet)',Calculator:'var(--signal)',Glossary:'var(--good)',Site:'var(--warn)'};
-const BASE={Chapter:30,Calculator:22,Section:20,Figure:16,Glossary:10,Site:8};
+const KC={Chapter:'#0b6b73',Section:'#1c6fc4',Figure:'#7a4fc9',Calculator:'#c2500f',Glossary:'#2b7d3c',Page:'#4a5a6a'};
+const KI={Chapter:'<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M5 16a4 4 0 0 1 4-4h10"/>',Section:'<path d="M5 7h14M5 12h14M5 17h9"/>',Figure:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="m4 16 5-5 4 4 2-2 5 4"/>',Calculator:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>',Glossary:'<path d="m5 18 5-12 5 12M7 14h6M17 18h3"/>',Page:'<path d="M14 5h5v5M19 5l-8 8M10 6H5v13h13v-5"/>'};
+const KP={Chapter:'Chapters',Section:'Sections',Figure:'Figures',Calculator:'Calculators',Glossary:'Glossary',Page:'Deep-dive pages'};
+const BASE={Chapter:30,Calculator:22,Section:20,Page:18,Figure:16,Glossary:10};
 function build(){
   const L=[];
   for(const id of order){const c=CH[id];const card=$(`.idx a[href="#${id}"]`);
@@ -6376,16 +6395,18 @@ const box=$('#qj'),inp=$('#qj-q'),list=$('#qj-list');
 let shown=[],act=0,back=null;
 function render(){
   const q=inp.value,tok=q.toLowerCase().split(/\s+/).filter(Boolean);let html='';shown=[];
-  const row=x=>{const i=shown.push(x)-1;return `<li class="qj-it" role="option" id="qj-o${i}" data-i="${i}" aria-selected="false" style="--kc:${KC[x.k]}"><span class="qj-k">${x.k}</span><span><span class="qj-t">${mark(x.t,tok)}</span>${x.s?`<span class="qj-s">${esc(x.s)}</span>`:''}</span><span class="qj-go">↵</span></li>`};
+  const row=(x,top)=>{const i=shown.push(x)-1;return `<li class="qj-it${top===true?' qj-top1':''}" role="option" id="qj-o${i}" data-i="${i}" aria-selected="false" style="--kc:${KC[x.k]}"><span class="qj-k" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KI[x.k]}</svg></span><span><span class="qj-t">${mark(x.t,tok)}</span>${x.s?`<span class="qj-s">${esc(x.s)}</span>`:''}</span><span class="qj-go">↵</span></li>`};
   if(!q.trim()){
     const byKey=new Map(IDX.map(x=>[x.key,x]));const r=recent().map(k=>byKey.get(k)).filter(Boolean);
     if(r.length)html+='<li class="qj-g" role="presentation">Recently opened</li>'+r.map(row).join('');
     html+='<li class="qj-g" role="presentation">Chapters</li>'+IDX.filter(x=>x.k==='Chapter').map(row).join('');
   }else{
     const res=search(q);
-    html=res.length?res.map(row).join(''):`<li class="qj-none" role="presentation">No matches for “${esc(q)}”. Try an acronym such as CAN, BMS or ASIL.</li>`;
+    /* Best match first, then the rest grouped by kind, groups in order of their best match */
+    const grp=new Map();res.slice(1).forEach(x=>{if(!grp.has(x.k))grp.set(x.k,[]);grp.get(x.k).push(x)});
+    html=res.length?'<li class="qj-g" role="presentation">Top hit</li>'+row(res[0],true)+[...grp].map(([k,xs])=>`<li class="qj-g" role="presentation">${KP[k]}</li>`+xs.map(x=>row(x)).join('')).join(''):`<li class="qj-none" role="presentation">No matches for “${esc(q)}”. Try an acronym such as CAN, BMS or ASIL.</li>`;
   }
-  list.innerHTML=html;act=0;sel(0,false);
+  list.innerHTML=html;list.scrollTop=0;act=0;sel(0,false);
 }
 function sel(i,scroll=true){
   if(!shown.length){inp.removeAttribute('aria-activedescendant');return}
@@ -6395,13 +6416,17 @@ function sel(i,scroll=true){
   if(scroll&&li)li.scrollIntoView({block:'nearest'});
 }
 function choose(i){const x=shown[i];if(!x)return;remember(x);close(false);x.go()}
+/* Keep the results above the on-screen keyboard */
+const vv=window.visualViewport;
+function fit(){box.style.setProperty('--qj-vh',(vv?vv.height:innerHeight)+'px')}
+if(vv)vv.addEventListener('resize',fit);
 function open(){
   if(!box.hidden)return;if(!IDX)IDX=build();
-  back=document.activeElement;box.hidden=false;document.documentElement.style.overflow='hidden';
+  back=document.activeElement;fit();box.hidden=false;document.documentElement.classList.add('qj-on');document.documentElement.style.overflow='hidden';
   inp.value='';render();inp.focus();
 }
 function close(restore=true){
-  if(box.hidden)return;box.hidden=true;document.documentElement.style.overflow='';
+  if(box.hidden)return;box.hidden=true;document.documentElement.classList.remove('qj-on');document.documentElement.style.overflow='';
   if(restore&&back&&back.focus)back.focus();
 }
 inp.addEventListener('input',render);
@@ -6416,7 +6441,7 @@ list.addEventListener('click',e=>{const li=e.target.closest('.qj-it');if(li)choo
 list.addEventListener('mousemove',e=>{const li=e.target.closest('.qj-it');if(li&&+li.dataset.i!==act)sel(+li.dataset.i,false)});
 box.addEventListener('mousedown',e=>{if(e.target===box)close()});
 $('#qj-x').onclick=()=>close();
-openBtn.onclick=open;$('#qj-fab').onclick=open;
+openBtn.onclick=open;
 addEventListener('keydown',e=>{
   if((e.key==='k'||e.key==='K')&&(e.ctrlKey||e.metaKey)&&!e.altKey){e.preventDefault();box.hidden?open():close();return}
   if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&box.hidden){
