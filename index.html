@@ -3029,8 +3029,33 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
       </div>
       <div class="scroll"><div id="dg-fm"></div></div>
       <div class="status" id="fm-out"></div>
+      <style>
+      .f3{margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+      .f3 h3{margin:0 0 4px}
+      .f3-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rule-2);border-radius:7px;overflow:hidden;margin:12px 0}
+      .f3-steps button{font:600 13px/1.25 var(--f-body);min-height:48px;padding:8px 4px;border:0;border-right:1px solid var(--rule);background:var(--paper);color:var(--ink-2);cursor:pointer}
+      .f3-steps button:last-child{border-right:0}
+      .f3-steps button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+      #f3-say{min-height:5em;margin:0;max-width:75ch}
+      #f3-cv{display:block;width:100%;height:clamp(330px,56vw,460px);touch-action:pan-y;cursor:grab}
+      .f3-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13.5px;color:var(--ink-2);margin:0 0 14px}
+      #f3-warn{margin:10px 0 0;color:var(--warn);font-weight:600;font-size:14px}#f3-warn:empty{display:none}
+      </style>
+      <div class="f3">
+        <h3>The same signal in 3D: from chirps to a range–speed map</h3>
+        <p class="small muted">Vehicle A uses the range and closing speed set above. Vehicle B is a second target.</p>
+        <div class="f3-steps" id="f3-steps" role="group" aria-label="Processing step"><button type="button" aria-pressed="false">1 Chirps</button><button type="button" aria-pressed="false">2 Beat signal</button><button type="button" aria-pressed="false">3 Range FFT</button><button type="button" aria-pressed="true">4 Range–speed map</button></div>
+        <p id="f3-say" aria-live="polite"></p>
+        <canvas id="f3-cv" tabindex="0" role="img" aria-label="3D radar figure. Use the left and right arrow keys to rotate."></canvas>
+        <div class="f3-row"><button type="button" class="btn" id="f3-reset">Reset view</button><span>Drag sideways to rotate.</span></div>
+        <div class="bt-grid">
+          <label>Vehicle B range <i>m</i><input type="number" id="f3-rb" value="60" min="1" max="300" step="1"></label>
+          <label>Vehicle B closing speed <i>km/h</i><input type="number" id="f3-vb" value="-20" min="-250" max="250" step="1"></label>
+        </div>
+        <p id="f3-warn" aria-live="polite"></p>
+      </div>
     </div>
-    <div class="fig-f">Carrier 77 GHz (λ ≈ 3.9 mm). The delay in the plot is exaggerated so it can be seen: real delays are below 2 µs. Beat frequency f<sub>b</sub> = 2·R·B / (c·T<sub>c</sub>); Doppler f<sub>d</sub> = 2·v / λ; maximum unambiguous speed v<sub>max</sub> = λ / (4·T<sub>c</sub>).</div>
+    <div class="fig-f">Carrier 77 GHz (λ ≈ 3.9 mm). The delay in the plot is exaggerated so it can be seen: real delays are below 2 µs. Beat frequency f<sub>b</sub> = 2·R·B / (c·T<sub>c</sub>); Doppler f<sub>d</sub> = 2·v / λ; maximum unambiguous speed v<sub>max</sub> = λ / (4·T<sub>c</sub>). In the 3D view both echoes are equally strong, the beat signal has fewer cycles than in reality and very narrow peaks are widened; peak positions and the phase change between chirps are calculated from the inputs. The range–speed map is usually called a <b>range–Doppler map</b>. A third FFT across the receive antennas adds the angle, and the complete data set is the <b>radar data cube</b>.</div>
   </figure>
 
   <h2>Sensor fusion and tracking</h2>
@@ -5752,6 +5777,95 @@ function drawFm(){
   $('#fm-out').textContent=m;
 }
 drawFm();
+
+/* ---------- 12.4 FMCW in 3D: chirps, beat signal, range FFT, range-speed map ---------- */
+(()=>{
+const $=i=>document.getElementById(i),cv=$('f3-cv'),g=cv.getContext('2d'),C=3e8,LAM=C/77e9,PI=Math.PI;
+const YAW0=-.62;let yaw=YAW0,step=3,P,G;
+const SAY=['Each ramp is one chirp: its frequency rises over a few tens of microseconds. The <b>echo</b> (dashed) returns slightly later, so it always lags in frequency. Many chirps are sent one after another, stacked here from front to back.',
+'Mixing the sent and received signals leaves a slow <b>beat</b> in each chirp. Follow the orange line across the chirps: a moving vehicle shifts the wave slightly every time. That shift carries the speed.',
+'An FFT along each chirp turns the beat into a ridge at the vehicle’s <b>distance</b>. Two vehicles at the same distance share one ridge, so distance alone cannot separate them.',
+'A second FFT, across the chirps, spreads each ridge out by <b>speed</b>. Vehicles at the same distance now stand apart, and each peak gives both values at once.'];
+const num=(i,lo,hi)=>{const e=$(i),v=e.valueAsNumber;return Math.min(hi,Math.max(lo,Number.isFinite(v)?v:+e.defaultValue))};
+const col=n=>{const s=document.createElement('i');s.style.color=`var(--${n})`;document.body.append(s);const m=getComputedStyle(s).color;s.remove();return m};
+const nice=m=>[10,20,40,50,80,100,150,200,300,400].find(x=>x>=m)||400;
+function read(){
+ const B=num('fm-b',100,4000)*1e6,T=num('fm-t',5,200)*1e-6,N=num('fm-n',16,512);
+ const t=[['A','fm-r','fm-v'],['B','f3-rb','f3-vb']].map(([n,r,v])=>({n,R:num(r,1,300),v:num(v,-250,250)/3.6}));
+ const vm=LAM/4/T,dR=C/2/B,dv=LAM/2/N/T,Rm=nice(Math.max(t[0].R,t[1].R)*1.25);
+ t.forEach(o=>{o.va=((o.v+vm)%(2*vm)+2*vm)%(2*vm)-vm;o.ph=4*PI*o.v*T/LAM;o.cyc=Math.max(.6,o.R/Rm*9)});
+ P={B,T,N,t,vm,dR,dv,Rm};
+ const k=x=>(x*3.6).toFixed(Math.abs(x*3.6)<10?1:0);
+ const w=t.filter(o=>Math.abs(o.v)>vm).map(o=>`Vehicle ${o.n} is beyond the unambiguous speed, so it appears at ${k(o.va)} km/h instead of ${k(o.v)} km/h. Shorten the chirp to fix it.`);
+ if(!w.length&&Math.abs(t[0].R-t[1].R)<dR&&Math.abs(t[0].va-t[1].va)<dv)w.push('A and B are closer than the radar can resolve in both range and speed, so they merge into one peak.');
+ $('f3-warn').textContent=w.join(' ');build();draw()}
+// Each grid row runs along x (time or range); rows are stacked in depth y (chirp number or speed). All coordinates 0..1.
+const lobe=(d,w)=>{const x=Math.abs(d)/(2*w);return x<1?.5+.5*Math.cos(PI*x):0};
+function build(){
+ const {t,Rm,vm,dR,dv}=P;let nx,ny,f;
+ if(step==0){G=null;return}
+ if(step==1){nx=130;ny=16;f=(x,m)=>.5+.2*t.reduce((s,o)=>s+Math.cos(2*PI*o.cyc*x+o.ph*m),0)}
+ else{nx=100;const wr=Math.max(dR/Rm,.014),wv=Math.max(dv/2/vm,.02);
+  if(step==2){ny=16;f=(x,m)=>{let a=0,b=0;for(const o of t){const l=lobe(x-o.R/Rm,wr);a+=l*Math.cos(o.ph*m);b+=l*Math.sin(o.ph*m)}return Math.hypot(a,b)*.48}}
+  else{ny=56;f=(x,m)=>{const y=m/(ny-1);let z=0;for(const o of t){const c=(o.va+vm)/2/vm;let d=Math.abs(y-c);d=Math.min(d,1-d);z=Math.max(z,lobe(x-o.R/Rm,wr)*lobe(d,wv))}return z*.85}}}
+ G={nx,ny,z:Array.from({length:ny},(_,m)=>Float32Array.from({length:nx},(_,i)=>f(i/(nx-1),m)))}}
+let W,H,S,cx,cy;
+const pr=(x,y,z)=>{const a=(x-.5)*1.25,b=y-.5,c=Math.cos(yaw),s=Math.sin(yaw);return[cx+S*(a*c-b*s),cy-S*((a*s+b*c)*.5+z*.62)]};
+const line=(p,c,w=1,d=[])=>{g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](...pr(...q)));g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d);g.stroke();g.setLineDash([])};
+const text=(s,p,c,al='center',dx=0,dy=0,f='500 12px')=>{const[x,y]=pr(...p);g.font=f+' "JetBrains Mono",monospace';g.textAlign=al;const w=g.measureText(s).width,l=al=='center'?w/2:al=='right'?w:0;const X=Math.min(W-4-(w-l),Math.max(4+l,x+dx));g.fillStyle=c;g.fillText(s,X,y+dy)};
+const mix=(a,b,k)=>`color-mix(in srgb,${a},${b} ${Math.round(k*100)}%)`;
+function draw(){
+ const D=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;if(!W)return;
+ cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);g.lineJoin='round';
+ S=Math.min(W/1.62,H/1.42);cx=W/2;cy=H*.64;
+ const ink=col('ink'),i2=col('ink-2'),ru=col('rule'),r2=col('rule-2'),sh=col('sheet'),ac=col('accent'),si=col('signal'),{t,Rm,vm}=P;
+
+ for(let i=0;i<=4;i++){line([[i/4,0,0],[i/4,1,0]],ru);line([[0,i/4,0],[1,i/4,0]],ru)}
+ line([[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,0]],r2,1.2);
+ // near edges carry the axes: y=0 is always in front; the front side edge depends on yaw
+ const sx=yaw<0?1:0,out=sx?1:-1,al=sx?'left':'right';
+ if(step<2)text('time within one chirp →',[.5,0,0],i2,'center',0,30);
+ else{for(let i=0;i<=4;i++)text(String(Rm*i/4),[i/4,0,0],i2,'center',0,16);text('range (m)',[.5,0,0],ink,'center',0,36,'600 12px')}
+ if(step<3)text('chirp no.',[sx,.5,0],ink,al,out*10,14,'600 12px');
+ else{[-1,-.5,0,.5,1].forEach(k=>text(String(Math.round(k*vm*3.6)).replace('-','−'),[sx,(k+1)/2,0],i2,al,out*7,8));text('speed (km/h)',[sx,.22,0],ink,al,out*16,38,'600 12px')}
+ if(step==0){
+  const n=4,dl=.15,w=.34,h=1.05;for(let m=n-1;m>=0;m--){const y=m/(n-1),a=1-m*.2;g.globalAlpha=a;
+   line([[0,y,0],[w,y,h]],ac,2.8);line([[dl,y,0],[w+dl,y,h]],si,2.8,[7,4]);g.globalAlpha=1}
+  line([[.28,0,.28*h/w],[.28,0,.13*h/w]],ink,2.4);text('beat frequency',[.28,0,.13*h/w],ink,"left",12,18,'600 12px');
+  text('sent',[w*.8,0,h*.8],ac,'right',-8,-2,'600 13px');text('echo',[w+dl,0,h],si,'center',2,-8,'600 13px');
+  line([[0,0,0],[0,0,1.2]],r2,1.2);text('frequency',[0,0,1.2],ink,'center',6,-8,'600 12px');return}
+ const {nx,ny,z}=G;
+ if(step==3){ // surface, painted back to front; flat cells stay transparent
+  const xs=[...Array(nx-1).keys()];if(yaw>0)xs.reverse();if(Math.sin(yaw)>0)xs.sort((a,b)=>b-a);else xs.sort((a,b)=>a-b);
+  const pal=Array.from({length:21},(_,k)=>k<10?mix(sh,ac,k/10):mix(ac,si,(k-10)/10));
+  const hit=t.map(o=>({o,y:(o.va+vm)/2/vm}));
+  hit.forEach(({o,y})=>{line([[o.R/Rm,0,0],[o.R/Rm,y,0]],si,1.6,[4,4]);line([[sx,y,0],[o.R/Rm,y,0]],si,1.6,[4,4])});
+  for(let m=ny-2;m>=0;m--)for(const i of xs){const a=z[m][i],b=z[m][i+1],c=z[m+1][i+1],d=z[m+1][i],h=Math.max(a,b,c,d);if(h<.004)continue;
+   const u=i/(nx-1),U=(i+1)/(nx-1),v=m/(ny-1),V=(m+1)/(ny-1);g.beginPath();g.moveTo(...pr(u,v,a));g.lineTo(...pr(U,v,b));g.lineTo(...pr(U,V,c));g.lineTo(...pr(u,V,d));g.closePath();
+   g.fillStyle=g.strokeStyle=pal[Math.min(20,Math.round(h/.85*20))];g.lineWidth=.6;g.fill();g.stroke()}
+  const same=Math.abs(t[0].R-t[1].R)<P.dR&&Math.abs(t[0].va-t[1].va)<P.dv;
+  if(same)text('A + B',[t[0].R/Rm,hit[0].y,.9],ink,'center',0,-6,'600 14px');
+  else hit.forEach(({o,y})=>{const s=`${Math.round(o.va*3.6)} km/h`.replace('-','−');text(o.n,[o.R/Rm,y,.9],ink,'center',0,-22,'600 15px');text(`${o.R} m, ${s}`,[o.R/Rm,y,.9],ink,'center',0,-6)});return}
+ const mk=.3,mi=Math.round(mk*(nx-1));
+ for(let m=ny-1;m>=0;m--){const y=m/(ny-1);g.beginPath();g.moveTo(...pr(0,y,0));for(let i=0;i<nx;i++)g.lineTo(...pr(i/(nx-1),y,z[m][i]));g.lineTo(...pr(1,y,0));g.closePath();
+  g.globalAlpha=.86;g.fillStyle=sh;g.fill();g.globalAlpha=1;
+  line(Array.from(z[m],(v,i)=>[i/(nx-1),y,v]),ac,m?1.4:2.2);
+  }
+ if(step==1){const q=z.map((r,m)=>[mi/(nx-1),m/(ny-1),r[mi]]);line(q,sh,6);line(q,si,2.8);q.forEach(c=>{const[a,b]=pr(...c);g.beginPath();g.arc(a,b,3.4,0,7);g.fillStyle=si;g.fill()})}
+ if(step==2){const one=Math.abs(t[0].R-t[1].R)<P.dR;if(one)text(`A + B, ${t[0].R} m`,[t[0].R/Rm,1,1],ink,'center',0,-8,'600 13px');else t.forEach(o=>text(`${o.n}, ${o.R} m`,[o.R/Rm,1,.5],ink,'center',0,-10,'600 13px'))}
+}
+const bs=[...$('f3-steps').children];
+const go=k=>{step=k;bs.forEach((b,i)=>b.setAttribute('aria-pressed',i==k));$('f3-say').innerHTML=SAY[k];build();draw()};
+bs.forEach((b,i)=>b.onclick=()=>go(i));
+const turn=d=>{yaw=Math.max(-1.25,Math.min(1.25,yaw+d));requestAnimationFrame(draw)};
+let px=null;cv.onpointerdown=e=>{px=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(px===null)return;turn((e.clientX-px)*.007);px=e.clientX};cv.onpointerup=cv.onpointercancel=()=>px=null;
+cv.onkeydown=e=>{const d={ArrowLeft:-.1,ArrowRight:.1}[e.key];if(d){e.preventDefault();turn(d)}};
+$('f3-reset').onclick=()=>{yaw=YAW0;draw()};
+['fm-b','fm-t','fm-r','fm-v','fm-n','f3-rb','f3-vb'].forEach(i=>$(i).addEventListener('input',read));
+read();go(3);
+const ro=new ResizeObserver(draw);ro.observe(cv);
+addEventListener('themechange',draw);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);document.fonts?.ready.then(draw);
+})();
 
 /* ---------- 13.5 AEB ---------- */
 let mode='aeb';
