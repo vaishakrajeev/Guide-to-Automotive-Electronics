@@ -1,5 +1,5 @@
 /* Content sidebar for the deep-dive pages. Load after deep-search.js, which gives every heading an id.
-   - diagnostics.html, ethernet.html, j1939.html: a full sidebar with the sections of the page
+   - diagnostics.html, ethernet.html, j1939.html, safety.html: a full sidebar with the sections of the page
      (a slide-in panel behind a button on phones and portrait tablets).
    - crypto.html already has a sidebar with its parts: the sections of the open part are added under it. */
 (()=>{
@@ -66,9 +66,9 @@ function solo(){
   const v=$('section.view'),here=location.pathname.split('/').pop().replace(/\.html$/,'');
   const hs=heads(v,'h2,h3'),brand=$('.solo-top .brand'),back=$('.solo-back');
   const tree=[];hs.forEach(h=>{if(h.tagName==='H2')tree.push([h,[]]);else if(tree.length)tree[tree.length-1][1].push(h)});
-  const pages=[['diagnostics','Automotive diagnostics'],['ethernet','Automotive Ethernet'],['j1939','SAE J1939'],['crypto','Cryptography essentials']].filter(p=>p[0]!==here);
+  const pages=[['diagnostics','Automotive diagnostics'],['ethernet','Automotive Ethernet'],['j1939','SAE J1939'],['safety','AUTOSAR functional safety'],['crypto','Cryptography essentials']].filter(p=>p[0]!==here);
   const box=document.createElement('aside');box.className='dn';box.id='dn';box.setAttribute('aria-label','Contents');
-  box.innerHTML=`${brand?brand.outerHTML:''}${back?`<a class="dn-back" href="${back.getAttribute('href')}">← Back to Chapter 07</a>`:''}<button type="button" class="dn-x" aria-label="Close contents">×</button>
+  box.innerHTML=`${brand?brand.outerHTML:''}${back?`<a class="dn-back" href="${back.getAttribute('href')}">${esc(tidy(back).split(' · ')[0])}</a>`:''}<button type="button" class="dn-x" aria-label="Close contents">×</button>
 <nav aria-label="Sections on this page"><p class="dn-h">${esc(tidy($('h1',v)))}</p><ol>${tree.map(([h,k])=>`<li>${link(h)}${k.length?`<ol>${k.map(x=>`<li>${link(x)}</li>`).join('')}</ol>`:''}</li>`).join('')}</ol></nav>
 <nav class="dn-more" aria-label="Other deep-dive pages"><p class="dn-h">Other deep dives</p><ul>${pages.map(p=>`<li><a href="${p[0]}.html">${p[1]}</a></li>`).join('')}</ul></nav>`;
   const bg=document.createElement('div');bg.className='dn-bg';

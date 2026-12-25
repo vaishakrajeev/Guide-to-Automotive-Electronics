@@ -1,4 +1,4 @@
-/* Search for the deep-dive pages (diagnostics.html, ethernet.html, j1939.html, crypto.html).
+/* Search for the deep-dive pages (diagnostics.html, ethernet.html, j1939.html, safety.html, crypto.html).
    Same look and behaviour as the search in index.html, but it indexes the page it is loaded on:
    parts, sections (including their text), figures and table rows. */
 (()=>{
@@ -125,6 +125,7 @@ const PAGES=[
   ['diagnostics','Automotive diagnostics','Deep-dive page','diagnostics.html','uds obd doip dtc'],
   ['ethernet','Automotive Ethernet','Deep-dive page','ethernet.html','100base-t1 10base-t1s plca tsn some/ip doip phy'],
   ['j1939','SAE J1939','Deep-dive page','j1939.html','trucks buses pgn spn dm1 address claim transport protocol bam isobus'],
+  ['safety','AUTOSAR functional safety','Deep-dive page','safety.html','iso 26262 asil ftti wdgm watchdog e2e os protection mpu dem fim spfm lfm pmhf decomposition'],
   ['crypto','Cryptography essentials','Deep-dive page','crypto.html','aes cmac rsa ecc hash tls secoc pqc security']];
 function build(){
   const L=[];
