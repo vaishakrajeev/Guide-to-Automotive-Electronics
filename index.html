@@ -4462,13 +4462,18 @@ const EE={
  dom:'Domain (2010s): a domain controller per area (powertrain, chassis, body, infotainment, ADAS) concentrates software; smaller ECUs remain below it. Domains still follow function, so wires still run across the car.',
  zone:'Zonal + central (2020s): zone controllers by physical location collect I/O and distribute power; an Ethernet backbone links them to one or a few central computers that run the vehicle software. Shorter harness, fewer ECUs, software updatable in one place.'};
 function drawEE(g){
-  let s='';const car=()=>`<rect x="40" y="20" width="640" height="${g==='dom'?260:220}" rx="60" style="fill:none;stroke:var(--rule-2);stroke-width:1.5"/>`+T(46,16,'FRONT','lbl')+T(674,16,'REAR','lbl','end');
+  let s='';const car=()=>`<rect x="40" y="20" width="640" height="${g==='dom'?260:g==='dist'?250:220}" rx="60" style="fill:none;stroke:var(--rule-2);stroke-width:1.5"/>`+T(46,16,'FRONT','lbl')+T(674,16,'REAR','lbl','end');
   s+=car();
   if(g==='dist'){
-    const e=[[80,50],[80,170],[170,90],[170,140],[260,50],[260,190],[350,100],[350,150],[440,50],[440,190],[530,90],[530,140],[610,60],[610,170]];
-    s+=P('M70 125 H660','can');s+=P('M120 200 H560','can');
-    e.forEach(([x,y],i)=>{s+=`<rect class="blk" x="${x}" y="${y}" width="44" height="26" rx="4"/>`+T(x+22,y+17,'ECU','lbl','middle');s+=P(`M${x+22} ${y+(y<125?26:0)} V${y<125?125:200}`,'wire')});
-    s+=B(320,105,80,30,'Gateway','','acc');
+    // two buses: ECUs above the upper bus and below the lower bus, so every stub ends at the box edge; gateway sits between the buses
+    const B1=112,B2=192;
+    s+=P(`M70 ${B1} H660`,'can');s+=P(`M70 ${B2} H660`,'can');
+    s+=P(`M360 ${B1} V137`,'wire')+P(`M360 167 V${B2}`,'wire');
+    const top=[90,170,250,330,410,490,570].map((x,i)=>[x,i%2?66:40]), bot=[110,190,270,350,430,510,580].map((x,i)=>[x,i%2?230:208]);
+    top.forEach(([x,y])=>{s+=P(`M${x+22} ${y+26} V${B1}`,'wire')+`<rect class="blk" x="${x}" y="${y}" width="44" height="26" rx="4"/>`+T(x+22,y+17,'ECU','lbl','middle')});
+    bot.forEach(([x,y])=>{s+=P(`M${x+22} ${B2} V${y}`,'wire')+`<rect class="blk" x="${x}" y="${y}" width="44" height="26" rx="4"/>`+T(x+22,y+17,'ECU','lbl','middle')});
+    s+=B(320,137,80,30,'Gateway','','acc');
+    s+=T(660,B1-6,'CAN 1','lbl','end')+T(660,B2-6,'CAN 2','lbl','end');
   } else if(g==='dom'){
     // top row: ECUs above the controller; bottom row: ECUs below. Links to the gateway run through the open middle band.
     const d=[[100,64,'Powertrain',320],[300,64,'Body',360],[500,64,'ADAS',400],[200,196,'Chassis',330],[400,196,'Infotainment',390]];
@@ -4479,13 +4484,13 @@ function drawEE(g){
       s+=B(x,y,120,40,n,'domain ctrl','hv');});
     s+=T(436,154,'CAN · CAN FD · FlexRay · Ethernet','lbl');
   } else {
-    s+=B(300,100,120,48,'Central compute','ADAS · apps · infotainment','acc');
+    s+=B(280,100,160,48,'Central compute','ADAS · apps · infotainment','acc');
     const z=[[70,40,'Zone FL'],[70,180,'Zone FR'],[530,40,'Zone RL'],[530,180,'Zone RR']];
-    z.forEach(([x,y,n])=>{s+=B(x,y,120,40,n,'I/O · power · gateway','hv');s+=P(`M${x+(x<300?120:0)} ${y+20} L${x<300?300:420} ${y<120?110:138}`,'bus');
+    z.forEach(([x,y,n])=>{s+=B(x,y,120,40,n,'I/O · power · gateway','hv');s+=P(`M${x+(x<300?120:0)} ${y+20} L${x<300?280:440} ${y<120?110:138}`,'bus');
       [0,1,2,3].forEach(k=>{const ex=x+(x<300?-20+k*36:k*36),ey=y<120?y+54:y-28;s+=`<circle cx="${ex+12}" cy="${ey+8}" r="7" style="fill:var(--sheet);stroke:var(--rule-2)"/>`;s+=P(`M${ex+12} ${ey+(y<120?1:15)} L${x+60} ${y+(y<120?40:0)}`,'wire')})});
     s+=T(360,170,'Ethernet backbone','lbl','middle')+T(360,232,'○ sensors/actuators on short local CAN, LIN or direct I/O','lbl','middle');
   }
-  mount('dg-ee',720,g==='dom'?290:250,s,'Vehicle E/E architecture');
+  mount('dg-ee',720,g==='dom'?290:g==='dist'?280:250,s,'Vehicle E/E architecture');
   $('#ee-desc').textContent=EE[g];
 }
 if($('#dg-ee')){seg('ee-g',d=>drawEE(d.g));drawEE('zone');}
