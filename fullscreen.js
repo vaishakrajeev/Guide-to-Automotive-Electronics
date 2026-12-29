@@ -1,7 +1,8 @@
 /* Full-screen toggle for every page of the guide.
    - A round button sits just left of the Light/Dark button.
-   - Hidden where the browser cannot show a page full screen (Safari on iPhone allows only video),
-     and when the guide already runs as a Home Screen app (no browser bars to hide).
+   - Hidden only where the browser cannot show a page full screen (Safari on iPhone allows only video).
+   - Also shown when the guide runs as an installed app (desktop/Android PWA, iPad Home Screen app):
+     full screen there hides the window title bar or the system status bar.
    - iPadOS leaves full screen on its own system gestures (a downward swipe); a website cannot switch that off.
      The page stops its own pull-down bounce while full screen, and on iPad/iPhone a one-time tip explains
      the reliable alternative: Share → Add to Home Screen opens the guide without any browser bars. */
@@ -16,7 +17,6 @@ if(standalone){
   d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a)return;
     let u;try{u=new URL(a.href,location.href)}catch(x){return}
     if(u.origin===location.origin){e.preventDefault();location.href=u.href}},true);
-  return;
 }
 
 const can=d.fullscreenEnabled||d.webkitFullscreenEnabled;
@@ -37,7 +37,7 @@ html.fs-on,html.fs-on body{overscroll-behavior-y:none}
 </style>`);
 
 const share='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
-const tip=(force)=>{let seen=false;try{seen=localStorage.getItem('ae-fs-tip')==='1'}catch(e){}
+const tip=(force)=>{if(standalone)return;let seen=false;try{seen=localStorage.getItem('ae-fs-tip')==='1'}catch(e){}
   if((seen&&!force)||d.querySelector('.fs-tip'))return;
   const t=d.createElement('div');t.className='fs-tip';t.setAttribute('role','status');
   t.innerHTML=`<p>${can?'On iPad, a downward swipe can leave full screen; iPadOS does that, not the page. ':''}For full screen that stays, tap <b>Share ${share}</b> then <b>Add to Home Screen</b>. The guide then opens like an app, without browser bars.</p><button type="button">Got it</button>`;
