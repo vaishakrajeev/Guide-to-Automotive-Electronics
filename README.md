@@ -13,6 +13,7 @@ A static, single-page website: no build step, no server code, no database. All d
 | `deep-nav.js` | Content sidebar for the deep-dive pages |
 | `highlights.js` | Text highlights, notes and the *My highlights* panel, on every page |
 | `sidebar.js` | Button that hides the sidebar on tablets and on phones in landscape, on every page (loaded in `<head>`) |
+| `app-update.js` | Offers a refresh in the installed web app when a newer version of the guide is online |
 | `robots.txt` | Allows search engines to index the site |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is |
 | `news/news.json` | Data for the Latest News chapter (refreshed daily from Google Alerts) |
