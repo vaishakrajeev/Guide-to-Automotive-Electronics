@@ -1,11 +1,11 @@
-/* Collapsible sidebar on short landscape screens (a phone turned sideways), on every page of the guide.
+/* Collapsible sidebar on tablets and on phones turned sideways, on every page of the guide.
    - A round button sits at the sidebar's top right corner. Tap it to hide the sidebar and give the page the full
      width; the same button, now at the top left, brings it back. The choice is remembered in this browser.
    - Load it in <head>, so a remembered choice applies before the page is drawn.
-   - Only where the page shows a side column (921px and wider) and is at most 520px tall. Portrait phones, tablets
-     and laptops keep their usual layout. */
+   - Only where the page shows a side column (921px and wider), and only on touch screens or screens at most 520px
+     tall. Narrower screens have no side column, and laptops without touch keep their usual layout. */
 (()=>{
-const d=document,r=d.documentElement,KEY='ae-side',Q='(min-width:921px) and (max-height:520px)';
+const d=document,r=d.documentElement,KEY='ae-side',Q='(min-width:921px) and (max-height:520px),(min-width:921px) and (any-pointer:coarse)';
 try{if(localStorage.getItem(KEY)==='min')r.classList.add('side-min')}catch(e){}
 d.head.insertAdjacentHTML('beforeend',`<style>
 .sb-tg{display:none}
@@ -15,13 +15,13 @@ d.head.insertAdjacentHTML('beforeend',`<style>
   .sb-tg:hover{border-color:var(--accent)}
   .sb-tg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .sb-tg svg{width:18px;height:18px}
-  html .qj-open{width:300px}
   html.side-min .sb-tg{left:max(12px,env(safe-area-inset-left,0px))}
   html.side-min .side,html.side-min .dn{display:none}
   html.side-min .shell{grid-template-columns:minmax(0,1fr)}
   html.side-min .shell>main{grid-column:1}
   html.side-min.dn-on .solo{padding-left:max(16px,env(safe-area-inset-left,0px))}
 }
+@media (min-width:921px) and (max-width:1000px){html .qj-open{width:300px}}
 @media print{.sb-tg{display:none!important}}
 </style>`);
 
