@@ -11,6 +11,7 @@ A static, single-page website: no build step, no server code, no database. All d
 | `favicon.svg` | Browser-tab icon |
 | `deep-search.js` | Search for the deep-dive pages |
 | `deep-nav.js` | Content sidebar for the deep-dive pages |
+| `highlights.js` | Text highlights, notes and the *My highlights* panel, on every page |
 | `robots.txt` | Allows search engines to index the site |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is |
 | `news/news.json` | Data for the Latest News chapter (refreshed daily from Google Alerts) |
@@ -49,6 +50,10 @@ Create a new project, choose "direct upload" (Cloudflare) or import the GitHub r
 From any page, press **Ctrl K** (**⌘ K** on Mac) or **/**, or use the search pill that floats at the top centre of the page, to open search. The best match comes first and the rest are grouped by type. It finds chapters, sections, figures, calculators and glossary terms. The search index is built from the page itself when the palette first opens, so new headings, figures and calculators show up without extra work. Every `h2`, `h3` and numbered figure gets a stable id (e.g. `#networks-can-arbitration`, `#fig-7-3`) that can be shared as a deep link. The rail lists the open chapter's sections and highlights the one being read. On phones, each chapter has an *In this chapter* list instead. Each chapter ends with previous/next links, and long pages show a back-to-top button.
 
 The deep-dive pages (`diagnostics.html`, `ethernet.html`, `someip-sd.html`, `j1939.html`, `crypto.html`) share one file, `deep-search.js`, which adds the same pill and panel. It searches the page it is on, including section text and table rows such as UDS service IDs, and links to the other pages.
+
+## Highlights and notes
+
+Readers can select text on any page, highlight it in one of four colours and add a note. The pen button at the bottom right opens *My highlights*, which lists every highlight by chapter and exports them as a text file. Everything is kept in the reader's own browser (`localStorage`); nothing is sent to a server. A highlight is found again by its words and the text around it, so editing other parts of a chapter does not affect it. If the highlighted passage itself is rewritten, the panel keeps the reader's copy and says the text has changed. Figures, simulators and calculators cannot be highlighted because they redraw themselves. To add the feature to a new page, include `highlights.js` before `</body>`; the page needs `<main>` with a `<section class="view" id="…">`. The feature needs a browser with the CSS Custom Highlight API and stays hidden in older ones.
 
 ## Updating
 
