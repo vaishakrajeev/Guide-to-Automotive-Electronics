@@ -1096,6 +1096,7 @@ tr.dx-hide{display:none}
 #ethernet{--ch:#1c7ed6}#someip-sd{--ch:#ae3ec9}
 .et-in textarea{box-sizing:border-box;width:100%;font:500 13.5px/1.55 var(--f-mono);padding:9px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--paper);color:var(--ink);resize:vertical}
 .et-in textarea:focus{outline:2px solid var(--ch);outline-offset:0}
+.dec-wrap{position:relative}.dec-wrap textarea{position:relative;z-index:1;background:transparent;overflow:hidden;min-height:110px}.dec-wrap{background:var(--paper);border-radius:8px}.dec-hl{position:absolute;inset:0;box-sizing:border-box;padding:9px 12px;border:1px solid transparent;font:500 13.5px/1.55 var(--f-mono);white-space:pre-wrap;overflow-wrap:break-word;color:transparent;pointer-events:none;overflow:hidden}.dec-hl mark{color:transparent;background:color-mix(in srgb,var(--signal) 32%,transparent);border-radius:3px;box-shadow:0 0 0 2px color-mix(in srgb,var(--signal) 32%,transparent)}
 .et-svg{display:block;width:100%;height:auto}
 .et-t{font:500 12px var(--f-body);fill:var(--ink)}
 .et-a{font:500 10.5px var(--f-mono);fill:var(--ink-2)}
@@ -1271,12 +1272,12 @@ table.et-stack .et-k:hover,table.et-stack .et-k.on{outline:2px solid var(--signa
     <div class="fig-h"><span class="cap"><b>Fig. 4</b> · SOME/IP-SD message decoder</span></div>
     <div class="fig-b">
       <div class="et-chips" id="dec-ex"></div>
-      <div class="et-in"><textarea id="dec-hex" rows="4" spellcheck="false" aria-label="SD message bytes in hex"></textarea></div>
+      <div class="et-in dec-wrap"><div class="dec-hl" id="dec-hl" aria-hidden="true"></div><textarea id="dec-hex" rows="4" spellcheck="false" aria-label="SD message bytes in hex"></textarea></div>
       <div class="et-bytes" id="dec-b"></div>
       <div class="ei-info" id="dec-i" aria-live="polite"></div>
       <div class="et-sum" id="dec-s"></div>
     </div>
-    <div class="fig-f">Paste only the UDP payload (it starts with FF FF 81 00). Click any block for its decoded meaning. Malformed lengths are flagged rather than guessed.</div>
+    <div class="fig-f">Paste only the UDP payload (it starts with FF FF 81 00). Click any block for its decoded meaning, and its bytes are highlighted in the hex; or tap a byte in the hex to jump to its block. Malformed lengths are flagged rather than guessed.</div>
   </figure>
 
   <h2 id="phases">Start-up phases and timing</h2>
@@ -1448,7 +1449,7 @@ const $=q=>document.querySelector(q),esc=s=>String(s).replace(/&/g,'&amp;').repl
 const svg=(w,h,inner,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label||'')}" class="et-svg" style="min-width:${Math.min(w,640)}px">${inner}</svg>`;
 const T=(x,y,s,c='et-t',a='start',extra='')=>`<text class="${c}" x="${x}" y="${y}" style="text-anchor:${a}"${extra}>${esc(s)}</text>`;
 const info=(id,t,b)=>{const el=$(id);el.innerHTML=t?`<h4>${t}</h4><p>${b}</p>`:''};
-const hexb=s=>(String(s).replace(/0x/gi,'').match(/[0-9a-f]{2}/gi)||[]).map(h=>parseInt(h,16));
+const hexb=s=>(String(s).match(/[0-9a-f]{2}/gi)||[]).map(h=>parseInt(h,16));
 const h2=n=>(n&255).toString(16).toUpperCase().padStart(2,'0');
 const hx=(n,d)=>'0x'+(n>>>0).toString(16).toUpperCase().padStart(d,'0');
 const sel=(host,el)=>{host.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));el&&el.classList.add('on')};
@@ -1572,8 +1573,8 @@ const ttlTxt=t=>t===0xFFFFFF?'until next reboot':t+' s';
  $('#dec-ex').innerHTML=Object.keys(EX).map((k,i)=>`<button type="button" class="et-chip${i?'':' on'}" data-x="${esc(k)}">${esc(k)}</button>`).join('');
  const blocks=[];
  const parse=()=>{const b=hexb(ta.value);blocks.length=0;const notes=[];let sum='';
-  const add=(k,l,from,to,title,body,g)=>blocks.push({k,l,bytes:b.slice(from,to),title,body,g});
-  if(b.length<16){$('#dec-b').innerHTML='';$('#dec-s').innerHTML='<span class="chip warn">Too short</span> A SOME/IP header alone is 16 bytes.';info('#dec-i','','');return}
+  const add=(k,l,from,to,title,body,g)=>blocks.push({k,l,bytes:b.slice(from,to),from,to,title,body,g});
+  if(b.length<16){hl(null);$('#dec-b').innerHTML='';$('#dec-s').innerHTML='<span class="chip warn">Too short</span> A SOME/IP header alone is 16 bytes.';info('#dec-i','','');return}
   const svc=u16(b,0),mth=u16(b,2),len=u32(b,4),ses=u16(b,10);
   add('h','Message ID',0,4,`Message ID ${hx(svc,4)} ${hx(mth,4)}`,svc===0xFFFF&&mth===0x8100?'0xFFFF8100: this is a SOME/IP-SD message.':'Not 0xFFFF8100, so this is not an SD message.','h');
   add('h','Length',4,8,`Length = ${len}`,`Bytes after the Length field. Actual bytes after it: ${b.length-8}.`+(len!==b.length-8?' These do not match.':' Matches.'),'h');
@@ -1613,8 +1614,16 @@ const ttlTxt=t=>t===0xFFFFFF?'until next reboot':t+' s';
   finish(notes,sum)};
  const finish=(notes,sum)=>{
   $('#dec-b').innerHTML=blocks.map((x,i)=>`<div class="et-f" data-i="${i}" style="background:${FILL[x.g]}"><span>${esc(x.l)}</span><code>${x.bytes.map(h2).join(' ')}</code></div>`).join('');
-  $('#dec-s').innerHTML=(notes.length?notes.map(n=>`<span class="chip warn">${esc(n)}</span>`).join(' ')+' ':'<span class="chip good">valid SD message</span> ')+sum;info('#dec-i','','')};
- $('#dec-b').addEventListener('click',e=>{const el=e.target.closest('[data-i]');if(!el)return;sel($('#dec-b'),el);const x=blocks[+el.dataset.i];info('#dec-i',esc(x.title),esc(x.body))});
+  hl(null);$('#dec-s').innerHTML=(notes.length?notes.map(n=>`<span class="chip warn">${esc(n)}</span>`).join(' ')+' ':'<span class="chip good">valid SD message</span> ')+sum;info('#dec-i','','')};
+ const fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+2+'px'};
+ const pos=()=>[...ta.value.matchAll(/[0-9a-f]{2}/gi)].map(m=>m.index);
+ function hl(x){const t=ta.value,P=pos();let h;
+  if(x&&P.length>x.from){const a=P[x.from],z=P[Math.min(x.to,P.length)-1]+2;h=esc(t.slice(0,a))+'<mark>'+esc(t.slice(a,z))+'</mark>'+esc(t.slice(z))}else h=esc(t);
+  $('#dec-hl').innerHTML=h+'\n';fit()}
+ const pick=i=>{const el=$('#dec-b').querySelector(`[data-i="${i}"]`);sel($('#dec-b'),el);const x=blocks[i];info('#dec-i',esc(x.title),esc(x.body));hl(x)};
+ $('#dec-b').addEventListener('click',e=>{const el=e.target.closest('[data-i]');if(el)pick(+el.dataset.i)});
+ ta.addEventListener('click',()=>{const c=ta.selectionStart,P=pos();let k=-1;P.forEach((p,i)=>{if(p<=c)k=i});if(k<0)return;const i=blocks.findIndex(x=>k>=x.from&&k<x.to);if(i>=0)pick(i)});
+ addEventListener('resize',()=>fit());
  $('#dec-ex').addEventListener('click',e=>{const c=e.target.closest('[data-x]');if(!c)return;sel($('#dec-ex'),c);ta.value=fmtHex(EX[c.dataset.x]);parse()});
  ta.addEventListener('input',()=>{sel($('#dec-ex'),null);parse()});
  ta.value=fmtHex(EX['OfferService']);parse()})();
