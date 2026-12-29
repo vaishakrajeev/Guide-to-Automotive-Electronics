@@ -106,6 +106,7 @@ d.head.insertAdjacentHTML('beforeend',`<style>
 ::highlight(ae-pink){background-color:#ffc6da;color:#15202b}
 .hl-yellow{--hl:#ffe27a}.hl-green{--hl:#b5e8b0}.hl-blue{--hl:#b4dcff}.hl-pink{--hl:#ffc6da}
 .hl-ui,.hl-ui *{box-sizing:border-box}
+.hl-open{color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .hl-ui button{font:600 13.5px var(--f-body);color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .hl-ui :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hl-ui [hidden]{display:none!important}
