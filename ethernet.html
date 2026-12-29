@@ -1302,7 +1302,7 @@ table.et-stack .et-k:hover,table.et-stack .et-k.on{outline:2px solid var(--signa
       <div class="scroll"><div id="et-sd"></div></div>
       <div class="ei-info" id="et-sd-i" aria-live="polite"></div>
     </div>
-    <div class="fig-f">Step through the exchange between a client (for example the instrument cluster) and a server (the vehicle-speed service on the chassis ECU). Multicast messages go to everyone listening on the SD port; unicast messages go to one IP address.</div>
+    <div class="fig-f">Step through the exchange between a client (for example the instrument cluster) and a server (the vehicle-speed service on the chassis ECU). Multicast messages go to everyone listening on the SD port; unicast messages go to one IP address. The <a href="someip-sd.html">SOME/IP Service Discovery page</a> covers SD in depth.</div>
   </figure>
 
   <p><b>DDS</b> (Data Distribution Service) is the data-centric alternative used in ROS 2 and some ADAS stacks: publishers and subscribers meet on named topics with quality-of-service settings, without a central broker. <b>DoIP</b> (ISO 13400) carries UDS diagnostics over TCP port 13400 and is covered on the <a href="diagnostics.html#diagnostics-diagnostics-over-ip-doip">diagnostics page</a>.</p>

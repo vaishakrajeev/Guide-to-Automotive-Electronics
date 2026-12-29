@@ -2075,6 +2075,8 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <div class="fig-f" id="sd-desc"></div>
   </figure>
 
+  <a class="dx-more" href="someip-sd.html" target="_blank" rel="noopener"><span class="dx-more-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 14 21 3M19 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg></span><span class="dx-more-t">For more insights in SOME/IP Service Discovery: <b>Click here</b><small>SD message format, entries and options, reboot detection, start-up phases and timing, eventgroup subscription, AUTOSAR configuration, security and debugging, with a message decoder and simulators. Opens in a new tab.</small></span></a>
+
   <h2>DDS: the data-centric alternative</h2>
   <p>The Data Distribution Service (DDS, an OMG standard) also does publish/subscribe, but around shared <b>topics</b> rather than services: publishers write samples of a typed topic, subscribers read them, and the middleware handles discovery and delivery with no broker. Its strength is a rich set of <b>quality-of-service</b> policies (reliability, history depth, deadline, durability, liveliness) that each reader and writer can set. DDS is the middleware under ROS 2 and is one of the network bindings of AUTOSAR Adaptive alongside SOME/IP.</p>
   <div class="tbl"><table>
@@ -6594,7 +6596,7 @@ function build(){
   (window.__GLOSS||[]).forEach(g=>L.push({k:'Glossary',t:g[0],s:g[1]||tidy(String(g[4]||'')).slice(0,110),kw:tidy(String(g[4]||'')),go:()=>{
     if(location.hash!=='#glossary')location.hash='glossary';
     setTimeout(()=>{const q=$('#gl-q');if(q){q.value=g[0].split(' / ')[0].replace(/\s*\(.*?\)/,'');q.dispatchEvent(new Event('input'));q.scrollIntoView({block:'center'})}},30)}}));
-  [['SAE J1939','j1939.html','trucks buses pgn spn dm1 dm2 address claim name transport protocol bam rts cts isobus'],['Automotive Ethernet','ethernet.html','100base-t1 10base-t1s plca tsn some/ip gptp phy'],['Automotive diagnostics','diagnostics.html','uds nrc dtc doip iso-tp obd sovd']].forEach(([t,u,kw])=>L.push({k:'Page',t,s:'Deep-dive page · opens in a new tab',kw,go:()=>window.open(u,'_blank','noopener')}));
+  [['SAE J1939','j1939.html','trucks buses pgn spn dm1 dm2 address claim name transport protocol bam rts cts isobus'],['Automotive Ethernet','ethernet.html','100base-t1 10base-t1s plca tsn some/ip gptp phy'],['SOME/IP Service Discovery','someip-sd.html','someip sd service discovery offerservice findservice subscribe eventgroup ttl reboot 30490'],['Automotive diagnostics','diagnostics.html','uds nrc dtc doip iso-tp obd sovd']].forEach(([t,u,kw])=>L.push({k:'Page',t,s:'Deep-dive page · opens in a new tab',kw,go:()=>window.open(u,'_blank','noopener')}));
   L.push({k:'Page',t:'Cryptography essentials for automotive cybersecurity',s:'Deep-dive page · opens in a new tab',kw:'crypto encryption aes cmac rsa ecc hash sha tls secoc pqc security',go:()=>window.open('crypto.html','_blank','noopener')});
   L.forEach(x=>{x.key=x.k+'|'+x.t+'|'+x.s;x.tl=x.t.toLowerCase();x.hay=(x.t+' '+x.s+' '+(x.kw||'')).toLowerCase()});
   return L;
