@@ -473,7 +473,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <a href="#ecus"><span class="n">CHAPTER 03</span><span class="tt">Electronic control units</span><span class="d">Every major ECU by domain, its inputs and outputs, ECU hardware and AUTOSAR.</span><span class="tags"><span>ECU explorer</span><span>block diagram</span></span></a>
     <a href="#sensors"><span class="n">CHAPTER 04</span><span class="tt">Sensors &amp; actuators</span><span class="d">Integration levels, wheel-speed and lambda sensors, MEMS, ADAS sensors, power stages and by-wire actuators.</span><span class="tags"><span>wheel-speed sim</span><span>lambda curves</span></span></a>
     <a href="#power"><span class="n">CHAPTER 05</span><span class="tt">Vehicle electrical system</span><span class="d">Battery, alternator, starter, energy management, terminal designations, 48 V and zonal power.</span><span class="tags"><span>charge-balance sim</span><span>starter circuit</span></span></a>
-    <a href="#chassis"><span class="n">CHAPTER 06</span><span class="tt">Chassis &amp; safety systems</span><span class="d">ABS, TCS, ESC, wheel alignment (camber, caster), ACC and ADAS levels, airbags and occupant protection, x-by-wire.</span><span class="tags"><span>μ-slip &amp; stopping sim</span><span>ESC wheel logic</span><span>Camber &amp; caster</span></span></a>
+    <a href="#chassis"><span class="n">CHAPTER 06</span><span class="tt">Chassis &amp; safety systems</span><span class="d">ABS, TCS, ESC, wheel alignment (camber, caster), suspension from passive to fully active, ACC and ADAS levels, airbags and occupant protection, x-by-wire.</span><span class="tags"><span>μ-slip &amp; stopping sim</span><span>ESC wheel logic</span><span>Camber &amp; caster</span><span>Quarter-car suspension sim</span></span></a>
     <a href="#networks"><span class="n">CHAPTER 07</span><span class="tt">Networks &amp; diagnostics</span><span class="d">CAN, CAN FD, J1939, LIN, FlexRay, Ethernet, error confinement, bit timing, EMC, UDS, DoIP and XCP.</span><span class="tags"><span>CAN arbitration sim</span><span>XCP session sim</span></span></a>
     <a href="#sdv"><span class="n">CHAPTER 08</span><span class="tt">Software-defined vehicle</span><span class="d">Zonal E/E architecture, signals vs services, SOME/IP and service discovery, DDS, vehicle APIs, Adaptive AUTOSAR stack, ara::com, execution and state management, UCM.</span><span class="tags"><span>SOME/IP header builder</span><span>SD sequence</span><span>Adaptive stack</span><span>ara::com steps</span></span></a>
     <a href="#process"><span class="n">CHAPTER 09</span><span class="tt">Development process</span><span class="d">V-model for system and software, Automotive SPICE, ISO 26262 and XiL testing.</span><span class="tags"><span>interactive V-model</span><span>ASIL tool</span></span></a>
@@ -1588,6 +1588,86 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <div><h3>EPS and ADAS calibration</h3><p>EPS software can add a small steady torque to cancel a drift caused by road camber or slight alignment errors. Front cameras and radars are aimed relative to the car's <b>thrust line</b>, the direction the rear axle actually points. That is why workshops perform the wheel alignment first and the static or dynamic ADAS calibration afterwards; a misaligned axle tilts the whole lane and object picture.</p></div>
   </div>
 
+  <h2>Suspension systems</h2>
+  <p>The suspension connects the wheels to the body. It has to do two jobs that pull in opposite directions. <b>Ride comfort</b> asks for a soft suspension that keeps the body calm over bumps. <b>Road holding</b> asks for a firm one that keeps each tyre pressed evenly onto the road, because a tyre that is lightly loaded, even for a moment, cannot transmit full braking or cornering force. On top of that, the suspension carries the vehicle's weight, holds the wheels at the alignment angles described above and limits roll, pitch and squat.</p>
+  <div class="cols">
+    <div><h3>Sprung and unsprung mass</h3><p>The <b>sprung mass</b> is everything the springs carry: body, powertrain, occupants and cargo. The <b>unsprung mass</b> is what sits below the springs and follows the road directly: wheels, tyres, brakes, hub carriers and part of the links, springs and dampers. A low unsprung mass lets the wheel follow the road more closely, which is why aluminium links and wheels are used, and why heavy in-wheel motors are a challenge for EVs.</p></div>
+    <div><h3>Two natural frequencies</h3><p>The body bouncing on its springs has a natural frequency of about 1 to 1.5 Hz in passenger cars, close to what people find comfortable when walking. The wheel bouncing between spring and tyre ("wheel hop") is at about 10 to 15 Hz. A good suspension isolates the body from the road above its own frequency and damps both resonances. The damper is the component that decides where on the comfort–grip compromise a passive suspension sits.</p></div>
+  </div>
+
+  <h3>Springs and dampers</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Element</th><th>How it works</th><th>Where it is used</th></tr></thead>
+    <tbody>
+      <tr><td><b>Coil spring</b></td><td>Steel wire coiled into a helix; constant or progressive rate</td><td>Most passenger cars, front and rear</td></tr>
+      <tr><td><b>Leaf spring</b></td><td>Stack of curved steel (or composite) leaves; also locates the axle</td><td>Trucks, pick-ups, light commercial vehicles, rear of some vans</td></tr>
+      <tr><td><b>Torsion bar</b></td><td>Straight bar that twists; compact and height-adjustable</td><td>Some SUVs and pick-ups (front); as anti-roll bars on almost every car</td></tr>
+      <tr><td><b>Air spring</b></td><td>Rubber bellows filled with compressed air; rate and ride height adjustable</td><td>Buses, trucks and trailers; luxury cars and SUVs</td></tr>
+      <tr><td><b>Twin-tube damper</b></td><td>Oil forced through valves between an inner working tube and an outer reservoir turns motion into heat</td><td>Most passenger cars; low cost</td></tr>
+      <tr><td><b>Monotube (gas) damper</b></td><td>Single tube with a floating piston and high-pressure gas, so the oil does not foam (cavitate)</td><td>Performance cars, off-road; better cooling</td></tr>
+    </tbody></table></div>
+
+  <h3>Suspension layouts and where they are used</h3>
+  <p>Layouts fall into three families. In a <b>dependent</b> (rigid-axle) suspension both wheels sit on one beam, so a bump under one wheel tilts the other. In a <b>semi-dependent</b> twist-beam axle the beam can twist, so the wheels influence each other only partly. In an <b>independent</b> suspension each wheel has its own links and moves on its own. Select a layout and put a bump under the left wheel to see the difference.</p>
+  <figure class="fig">
+    <div class="fig-h"><span class="cap"><b>Fig. 6.5</b> · Suspension layouts, axle seen from the front or rear</span>
+      <div class="ctrls">
+        <div class="seg" id="sl-t" role="group" aria-label="Suspension layout"><button aria-pressed="true" data-t="rigid">Rigid axle</button><button aria-pressed="false" data-t="twist">Twist beam</button><button aria-pressed="false" data-t="strut">MacPherson strut</button><button aria-pressed="false" data-t="dw">Double wishbone</button><button aria-pressed="false" data-t="ml">Multi-link</button></div>
+        <div class="seg" id="sl-b" role="group" aria-label="Road"><button aria-pressed="false" data-b="0">Flat road</button><button aria-pressed="true" data-b="1">Bump under left wheel</button></div></div></div>
+    <div class="fig-b scroll"><div id="dg-sl"></div></div>
+    <div class="fig-f" id="sl-desc"></div>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Layout</th><th>Family</th><th>Strengths</th><th>Weaknesses</th><th>Typical use</th></tr></thead>
+    <tbody>
+      <tr><td><b>Rigid axle</b> (leaf or coil springs, often with Panhard rod or four links)</td><td>Dependent</td><td>Simple, strong, carries heavy loads, constant ground clearance, wheels stay parallel to each other</td><td>High unsprung mass (the whole axle and, if driven, the differential), wheels disturb each other, poorer ride</td><td>Trucks and buses, pick-ups, body-on-frame off-roaders, rear of some vans</td></tr>
+      <tr><td><b>Twist beam</b> (torsion beam)</td><td>Semi-dependent</td><td>Cheap, light, compact, leaves room for a flat boot floor, fuel tank or battery</td><td>Limited control of toe and camber, transmits some disturbance across the axle</td><td>Rear axle of most compact front-wheel-drive cars and many compact EVs</td></tr>
+      <tr><td><b>MacPherson strut</b></td><td>Independent</td><td>Few parts, low cost, compact sideways, so there is room for a transverse engine or motor</td><td>Tall, limited camber recovery in roll, strut friction</td><td>Front axle of the majority of passenger cars</td></tr>
+      <tr><td><b>Double wishbone</b></td><td>Independent</td><td>Two arms of unequal length give good camber control and freedom to tune the geometry</td><td>More parts and space, higher cost</td><td>Sports and premium cars, SUVs and pick-ups (front), race cars</td></tr>
+      <tr><td><b>Multi-link</b> (four or five links)</td><td>Independent</td><td>Separate links let engineers tune camber, toe and longitudinal compliance almost independently: best ride and handling</td><td>Most complex and expensive, many bushings to wear</td><td>Rear axle of mid-size and premium cars, both axles on some luxury models</td></tr>
+    </tbody></table></div>
+
+  <h3>From passive to fully active</h3>
+  <p>A conventional suspension is <b>passive</b>: its spring rate and damping are fixed when the car is built, so they are a compromise for every road. Electronics can move that compromise while driving, in steps that differ in what they can change and how much energy they need.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>What the ECU changes</th><th>Energy</th><th>Reaction</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td><b>Passive</b></td><td>Nothing</td><td>None</td><td>—</td><td>Most cars, conventional dampers</td></tr>
+      <tr><td><b>Adaptive</b> (switchable)</td><td>Damper setting chosen by the driver or slowly by driving mode</td><td>Very low</td><td>Seconds</td><td>Comfort / sport buttons</td></tr>
+      <tr><td><b>Semi-active</b></td><td>Damping force of each damper, continuously, many times a second; the damper can only resist motion, never push</td><td>Low, tens of watts</td><td>About 5–20 ms</td><td>CDC solenoid-valve dampers, magnetorheological (MR) dampers, adaptive air suspension</td></tr>
+      <tr><td><b>Fully active</b></td><td>Force between body and wheel at each corner, in both directions; the actuator can push the wheel down or pull it up</td><td>High: hundreds of watts to several kW peak</td><td>A few ms, often with road preview</td><td>Hydraulic and 48 V electromechanical systems in luxury and Chinese flagship EVs</td></tr>
+    </tbody></table></div>
+
+  <h3>Semi-active suspension</h3>
+  <p>A semi-active damper adds a fast-acting valve to the oil flow. In <b>CDC</b> (continuous damping control) dampers a proportional solenoid valve changes the opening the oil must pass through. In <b>magnetorheological (MR)</b> dampers the oil contains tiny iron particles; a coil in the piston creates a magnetic field that thickens the oil within milliseconds, without any moving valve parts. Air suspension with variable-volume springs and automatic level control is often combined with these dampers.</p>
+  <p>The control unit reads <b>body accelerometers</b> (usually three on the body), <b>ride-height sensors</b> or wheel accelerometers at each corner, plus steering angle, speed, brake pressure and yaw rate from the chassis network. The classic control law is <b>skyhook</b>: the ideal damper would be fixed to an imaginary hook in the sky, braking the body's absolute vertical velocity instead of the relative velocity between body and wheel. A real damper can only approximate this, so the ECU raises the damping when the damper's force would act against the body's motion and lowers it to a minimum when it would push the body along. During braking and steering the same ECU firms up the dampers to limit dive and roll.</p>
+  <p class="small muted">Commercial vehicles use <b>electronically controlled air suspension (ECAS)</b>: solenoid valves and height sensors keep the chassis at a set height regardless of load, kneel a bus at a stop, raise a lift axle when the truck is empty and set the dock height for loading. If power fails, CDC valves fall back to a safe medium damping and air suspensions hold their level mechanically, so the car remains drivable.</p>
+
+  <h3>Active suspension</h3>
+  <p>A fully active suspension puts a powered actuator, hydraulic or electromechanical, in parallel with (or instead of) the spring at each corner. It can lift the body before a bump arrives, keep it level in a bend and under braking, and even raise one side. Since the energy goes into the motion rather than only being dissipated, these systems need a strong power supply, which is why the 48 V and high-voltage networks of modern cars made them practical.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>System</th><th>Principle</th><th>Notable feature</th></tr></thead>
+    <tbody>
+      <tr><td>Mercedes-Benz Active Body Control (1999) and E-Active Body Control (2019)</td><td>Hydraulic actuators on the spring struts; E-Active runs at 48 V</td><td>Road Surface Scan uses a stereo camera to read the road ahead; curve function leans the car into bends</td></tr>
+      <tr><td>Audi predictive active suspension (A8, 2019)</td><td>Electromechanical: a 48 V motor at each wheel works with the air springs</td><td>Front camera previews bumps; average draw only 10–200 W; raises the body on the threatened side before a side impact</td></tr>
+      <tr><td>NIO SkyRide (ET9, 2025)</td><td>Integrated electro-hydraulic actuator per corner, developed with ClearMotion</td><td>Uses camera and lidar road preview; combined with steer-by-wire and rear-wheel steering</td></tr>
+      <tr><td>BYD DiSus-Z (Yangwang U7, 2025)</td><td>Electromagnetic actuators without hydraulic oil</td><td>Part of BYD's DiSus family that also includes damping (C), air (A) and hydraulic (P) versions</td></tr>
+    </tbody></table></div>
+  <p>The quarter-car model below shows the difference in numbers. It is the standard model used to tune suspensions: one corner of the body (sprung mass) on a spring and damper, sitting on the wheel (unsprung mass), which sits on the tyre's own stiffness. Compare how far the body moves, how hard it is shaken and how much the tyre load drops in each mode.</p>
+  <figure class="fig">
+    <div class="fig-h"><span class="cap"><b>Fig. 6.6</b> · Quarter-car simulation: passive, semi-active and active suspension</span>
+      <div class="ctrls">
+        <div class="seg" id="qc-m" role="group" aria-label="Suspension mode"><button aria-pressed="true" data-m="soft">Passive comfort</button><button aria-pressed="false" data-m="firm">Passive sport</button><button aria-pressed="false" data-m="semi">Semi-active (skyhook)</button><button aria-pressed="false" data-m="act">Fully active</button></div>
+        <div class="seg" id="qc-r" role="group" aria-label="Road input"><button aria-pressed="true" data-r="bump">Speed bump</button><button aria-pressed="false" data-r="hole">Pothole</button><button aria-pressed="false" data-r="rough">Rough road</button></div>
+        <label class="rng" for="qc-v">Speed <input type="range" id="qc-v" min="10" max="100" step="5" value="30"> <b id="qc-vo">30 km/h</b></label>
+        <button class="btn pri" id="qc-play">Play</button></div></div>
+    <div class="fig-b scroll"><div id="dg-qc"></div></div>
+    <div class="fig-f" id="qc-desc"></div>
+  </figure>
+
+  <h3>The electronics behind the suspension</h3>
+  <p>A suspension ECU, or the vertical-dynamics function inside a chassis domain controller, runs its control loop at about 100 Hz to 1 kHz. It shares sensor data with ESC and EPS over chassis CAN FD or Ethernet, and the newest systems blend vertical, longitudinal and lateral control into one <b>integrated chassis control</b>: the suspension firms up the outer dampers when ESC brakes a wheel, and a camera or map preview tells it about a speed bump before the wheels reach it. Because a faulty suspension actuator can upset the car's stability, these ECUs monitor their sensors and actuators continuously and fall back to a safe passive setting on a fault.</p>
+
   <h2>Driver assistance: from ACC to Level 2+</h2>
   <p><b>Adaptive cruise control (ACC)</b> holds a set speed until a slower vehicle appears ahead, then keeps a <b>time gap</b> to it, typically 1 to 2.5 s, using the engine and brakes. The radar measures distance and closing speed directly. The required distance grows with speed: at 100 km/h a 1.8 s gap is 50 m.</p>
   <div class="tbl"><table>
@@ -1626,6 +1706,9 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     <li>ESC: oversteer → brake outer front wheel; understeer → brake inner rear wheel.</li>
     <li>Camber (front view): top of wheel out = positive. Road cars run ≈ −0.5° to −1.5° so the outer tyre stays flat when the body rolls.</li>
     <li>Caster (side view): top of steering axis rearwards = positive (≈ 3–8°). Trail n ≈ r·tan τ gives self-centring; car pulls to the side with less caster.</li>
+    <li>Suspension trades ride comfort (soft) against road holding (firm); body ≈ 1–1.5 Hz, wheel hop ≈ 10–15 Hz; low unsprung mass helps both.</li>
+    <li>Layouts: rigid axle (trucks, off-road), twist beam (compact FWD rear), MacPherson strut (most front axles), double wishbone and multi-link (premium, sporty).</li>
+    <li>Semi-active varies damping only (CDC valve, MR fluid, skyhook control, ~5–20 ms, tens of watts); fully active adds force in both directions (hydraulic or 48 V, up to kW, often with camera preview).</li>
     <li>ACC keeps a time gap (1–2.5 s); distance = gap × speed.</li>
     <li>Frontal airbag: ~10 ms to decide, ~30 ms to inflate; side airbags within ~5–10 ms.</li>
     <li>By-wire systems need redundant sensing, power and communication (fail-operational).</li>
@@ -3236,7 +3319,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <div class="rf-ch"><h3 id="ref-ecus"><span class="rf-n">03</span>Electronic control units</h3><a class="rf-go" href="#ecus">Open chapter →</a><ul><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 152–207 (system architecture, mechatronics, electronic components, control units).</li><li>AUTOSAR and zonal-architecture content is newer than the book.</li></ul></div>
   <div class="rf-ch"><h3 id="ref-sensors"><span class="rf-n">04</span>Sensors &amp; actuators</h3><a class="rf-go" href="#sensors">Open chapter →</a><ul><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 208–359 (sensor basics, measuring principles, sensor types, actuators). Diagrams redrawn; updated for 2026.</li></ul></div>
   <div class="rf-ch"><h3 id="ref-power"><span class="rf-n">05</span>Vehicle electrical system</h3><a class="rf-go" href="#power">Open chapter →</a><ul><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 384–485 (vehicle electrical systems, starter batteries, alternators, starting systems) and pp. 521–523 (terminal designations). Diagrams redrawn; updated for 2026.</li></ul></div>
-  <div class="rf-ch"><h3 id="ref-chassis"><span class="rf-n">06</span>Chassis &amp; safety</h3><a class="rf-go" href="#chassis">Open chapter →</a><ul><li>Author's M.Tech course material (Automotive Systems: ABS, TCS, ESP, ACC, ADAS, occupant safety, x-by-wire), checked against current regulations.</li><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 46–69.</li><li>Wheel alignment: author's M.Tech course notes (Suspension Systems) and Hillier, <i>Fundamentals of Motor Vehicle Technology</i>, Book 1, 5th ed. Diagrams redrawn.</li></ul></div>
+  <div class="rf-ch"><h3 id="ref-chassis"><span class="rf-n">06</span>Chassis &amp; safety</h3><a class="rf-go" href="#chassis">Open chapter →</a><ul><li>Author's M.Tech course material (Automotive Systems: ABS, TCS, ESP, ACC, ADAS, occupant safety, x-by-wire), checked against current regulations.</li><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 46–69.</li><li>Wheel alignment: author's M.Tech course notes (Suspension Systems) and Hillier, <i>Fundamentals of Motor Vehicle Technology</i>, Book 1, 5th ed. Diagrams redrawn.</li><li>Suspension: author's M.Tech course notes (Suspension Systems, Automotive Systems) and Hillier, Book 1; active-suspension examples checked against manufacturer releases (Audi, Mercedes-Benz, NIO) and 2025–26 trade press. Quarter-car figure is an original simulation.</li></ul></div>
   <div class="rf-ch"><h3 id="ref-networks"><span class="rf-n">07</span>Networks &amp; diagnostics</h3><a class="rf-go" href="#networks">Open chapter →</a><ul><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 70–151 (networking basics, CAN, LIN, MOST, Bluetooth, FlexRay, diagnosis interfaces). CAN FD/XL, automotive Ethernet and DoIP are newer than the book.</li><li>CAN FD error handling and bit timing: Bosch iCC papers (Mutter 2013; Mutter &amp; Hartwich 2015) and ISO 11898-1:2024.</li><li>SAE J1939: J1939-21 (data link), J1939-71 and the Digital Annex (parameters), J1939-73 (diagnostics) and J1939-81 (network management). Example frames use standard PGN and SPN definitions; the decoder covers a small sample of the dictionary.</li><li>XCP: ASAM MCD-1 XCP V1.5.0 (2017) and ASAM MCD-2 MC (A2L) standard pages; command codes, PIDs and error codes cross-checked against open-source XCP stacks (OpenBLT, pyxcp).</li></ul></div>
   <div class="rf-ch"><h3 id="ref-sdv"><span class="rf-n">08</span>Software-defined vehicle</h3><a class="rf-go" href="#sdv">Open chapter →</a><ul><li>Author's M.Tech course material (SDV, SOME/IP, AUTOSAR), checked against AUTOSAR PRS SOME/IP and SOME/IP-SD (R24-11), COVESA VSS and vendor zonal-architecture white papers. Several statements in the course slides were corrected; see the project's verification record.</li></ul></div>
   <div class="rf-ch"><h3 id="ref-process"><span class="rf-n">09</span>Development process</h3><a class="rf-go" href="#process">Open chapter →</a><ul><li>Bosch, <i>Automotive Electrics and Automotive Electronics</i>, 5th ed., pp. 162–167 (mechatronic development methods).</li><li>V-model, Automotive SPICE and ISO 26262 content follows the current standards; the book predates ISO 26262 (first published 2011).</li></ul></div>
@@ -4627,6 +4710,169 @@ function drawCS(){
 }
 if($('#dg-cs')){$('#cs-t').oninput=drawCS;drawCS();}
 
+/* ---------- Fig 6.5 suspension layouts ---------- */
+const SL={
+ rigid:{n:'Rigid axle',rise:22,bt:.6,wl:1,wr:1,dzR:0,
+   d:'Both wheels sit on one beam. When the left wheel climbs the bump, the whole axle tilts: the right wheel also leans and is pushed sideways, and the heavy axle (with the differential on a driven axle) moves with the wheel. In exchange the design is simple, very strong and keeps the wheels parallel and the ground clearance constant, so trucks, buses, pick-ups and off-roaders use it.'},
+ twist:{n:'Twist beam',rise:16,bt:.4,wl:.55,wr:.25,dzR:0,
+   d:'Two trailing arms joined by a cross beam that is stiff in bending but can twist. A bump under one wheel twists the beam, so the other wheel is only partly disturbed. The beam also acts as an anti-roll bar. It is light, cheap and leaves space under the floor for a flat boot or a battery, which is why it is the standard rear axle of compact front-wheel-drive cars.'},
+ strut:{n:'MacPherson strut',rise:10,bt:.22,wl:.18,wr:0,dzR:0,
+   d:'The damper strut, with the coil spring around it, is itself a structural link: it guides the wheel from the top mount, and a single lower control arm locates the bottom. Each wheel moves on its own, so the right wheel stays undisturbed. Few parts and little width leave room for a transverse engine or electric motor, so most cars use struts at the front. Camber control in roll is limited.'},
+ dw:{n:'Double wishbone',rise:10,bt:.22,wl:.32,wr:0,dzR:0,
+   d:'Two A-shaped arms, the upper one usually shorter, locate the wheel carrier. As the wheel rises, the short upper arm pulls its top inwards, so the wheel gains a little negative camber, which keeps the tyre flatter in bends. The geometry can be tuned freely, at the cost of more parts and space: sports cars, premium cars, SUV and pick-up front axles, and race cars.'},
+ ml:{n:'Multi-link',rise:10,bt:.22,wl:.26,wr:0,dzR:0,
+   d:'Four or five separate links each control one direction of wheel movement, so camber, toe and how the wheel yields under braking can be tuned almost independently. This gives the best balance of ride, handling and noise isolation, and is the usual rear axle of mid-size and premium cars. It is the most complex and expensive layout, with many bushings.'}
+};
+function spring(x1,y1,x2,y2,n=7,w=8){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux;let d=`M${x1} ${y1}`;for(let i=1;i<n*2;i++){const f=i/(n*2),s=(i%2?1:-1)*w;d+=`L${(x1+dx*f+px*s).toFixed(1)} ${(y1+dy*f+py*s).toFixed(1)}`}d+=`L${x2} ${y2}`;return `<path d="${d}" style="fill:none;stroke:var(--signal);stroke-width:2"/>`}
+function drawSL(){
+  const t=cur('sl-t').t, bump=cur('sl-b').b==='1', C=SL[t], RY=262;
+  const h=bump?40:0, th=Math.atan2(h,380)*180/Math.PI;
+  const dzL=h, dzR=0, phiL=th*C.wl*(bump?1:0), phiR=th*C.wr*(bump?1:0);
+  const bRise=bump?C.rise:0, bAng=th*C.bt;
+  const rotP=(x,y,cx,cy,a)=>{const r=a*Math.PI/180,dx=x-cx,dy=y-cy;return[cx+dx*Math.cos(r)-dy*Math.sin(r),cy+dx*Math.sin(r)+dy*Math.cos(r)]};
+  const B=(x,y)=>rotP(x,y-bRise,360,110-bRise,bAng);           // body frame → screen
+  const W=(k,u,v)=>{const s=k==='L'?1:-1,x0=k==='L'?170:550,dz=k==='L'?dzL:dzR,phi=k==='L'?phiL:phiR;return rotP(x0+s*u,RY-dz-v,x0,RY-dz,phi)};
+  const ln=(a,b,w=3,c='var(--ink-2)')=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" style="stroke:${c};stroke-width:${w};stroke-linecap:round"/>`;
+  const dot=p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" style="fill:var(--sheet);stroke:var(--ink);stroke-width:1.5"/>`;
+  let s='';
+  // road with bump
+  s+=`<path d="M20 ${RY} L120 ${RY} ${bump?`C140 ${RY} 145 ${RY-h} 170 ${RY-h} C195 ${RY-h} 200 ${RY} 220 ${RY}`:'L220 '+RY} L700 ${RY} L700 ${RY+8} L20 ${RY+8}Z" style="fill:var(--rule-2)"/>`;
+  // body + subframe
+  const poly=(pts,st)=>`<path d="M${pts.map(q=>B(q[0],q[1])).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}Z" style="${st}"/>`;
+  if(t!=='rigid'&&t!=='twist')s+=poly([[300,118],[310,118],[310,168],[300,168]],'fill:var(--ink-2)')+poly([[410,118],[420,118],[420,168],[410,168]],'fill:var(--ink-2)')+poly([[245,166],[475,166],[475,178],[245,178]],'fill:var(--ink-2)');
+  s+=poly([[225,58],[495,58],[495,122],[225,122]],'fill:var(--sheet);stroke:var(--ink);stroke-width:1.5');
+  const sf=B(360,192);if(t!=='rigid'&&t!=='twist')s+=`<text class="lbl" x="${sf[0]}" y="${sf[1]}" text-anchor="middle" transform="rotate(${bAng} ${sf[0]} ${sf[1]})">subframe</text>`;
+  const bc=B(360,95);s+=`<text class="lbl" x="${bc[0]}" y="${bc[1]}" text-anchor="middle" transform="rotate(${bAng} ${bc[0]} ${bc[1]})">body (sprung mass)</text>`;
+  // wheels
+  const wheel=k=>{const x0=k==='L'?170:550,dz=k==='L'?dzL:dzR,phi=k==='L'?phiL:phiR;return `<g transform="rotate(${phi} ${x0} ${RY-dz})"><rect x="${x0-21}" y="${RY-dz-118}" width="42" height="118" rx="9" style="fill:var(--ink);opacity:.85"/><rect x="${x0-7}" y="${RY-dz-72}" width="14" height="30" rx="3" style="fill:var(--sheet)"/></g>`};
+  let links='';
+  ['L','R'].forEach(k=>{
+    const s_=k==='L'?1:-1, bx=x=>360-s_*(360-x); // mirror body x for right side
+    if(t==='rigid'||t==='twist'){/* handled below */}
+    else if(t==='strut'){
+      const lo=W(k,24,22), kn=W(k,24,62), top=B(bx(240),62), pv=B(bx(250),172);
+      links+=ln(pv,lo,4)+dot(pv)+dot(lo);
+      links+=ln(kn,top,9,'var(--ink-2)')+spring(kn[0]+(top[0]-kn[0])*.35,kn[1]+(top[1]-kn[1])*.35,top[0],top[1],6,9);
+      links+=`<rect x="${top[0]-12}" y="${top[1]-5}" width="24" height="8" rx="2" style="fill:var(--ink)"/>`;
+    }else{
+      const up=W(k,24,98), lo=W(k,24,20), pu=B(bx(240),122), pl=B(bx(250),172);
+      links+=ln(pu,up,4)+ln(pl,lo,4);
+      if(t==='ml'){const up2=W(k,24,88),pu2=B(bx(268),122),lo2=W(k,24,32),pl2=B(bx(275),172),tl=W(k,24,58),pt=B(bx(262),168);links+=ln(pu2,up2,3)+ln(pl2,lo2,3)+ln(pt,tl,2.5,'var(--accent)')+dot(pu2)+dot(pl2)+dot(pt);}
+      links+=dot(pu)+dot(pl)+dot(up)+dot(lo);
+      const m=[lo[0]+(pl[0]-lo[0])*.4,lo[1]+(pl[1]-lo[1])*.4], bt=B(bx(285),122);
+      links+=spring(m[0],m[1],bt[0],bt[1],7,8);
+    }
+  });
+  if(t==='rigid'){
+    const a=W('L',0,52), b=W('R',0,52);links+=ln(a,b,10,'var(--ink-2)');
+    if(true){const dc=[(a[0]+b[0])/2,(a[1]+b[1])/2];links+=`<circle cx="${dc[0]}" cy="${dc[1]}" r="16" style="fill:var(--ink-2)"/>`+T(dc[0],dc[1]+34,'beam axle (+ differential)','lbl','middle');}
+    ['L','R'].forEach(k=>{const s_=k==='L'?1:-1,p=W(k,58,52+5),q=B(360-s_*(360-262),122);links+=spring(p[0],p[1],q[0],q[1],6,9)});
+  }
+  if(t==='twist'){
+    const a=W('L',24,40), b=W('R',24,40);links+=ln(a,b,7,'var(--ink-2)');
+    const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];links+=T(mid[0],mid[1]+22,'cross beam twists','lbl','middle');
+    ['L','R'].forEach(k=>{const s_=k==='L'?1:-1,p=W(k,62,40),q=B(360-s_*(360-262),122);links+=spring(p[0],p[1],q[0],q[1],6,9)});
+  }
+  s+=wheel('L')+wheel('R')+links;
+  if(bump){s+=T(170,RY+24,'bump: wheel rises','lbl','middle');
+    const dist=C.wr>0;s+=T(550,RY+24,dist?'right wheel disturbed':'right wheel unaffected','lbl','middle');
+    if(dist)s+=`<rect x="490" y="${RY-128}" width="120" height="0.1" style="fill:none"/>`;}
+  s+=T(700,22,C.n.toUpperCase()+(t==='rigid'?' · DEPENDENT':t==='twist'?' · SEMI-DEPENDENT':' · INDEPENDENT'),'lbl','end');
+  s+=T(20,22,'schematic, movements exaggerated','lbl');
+  mount('dg-sl',720,296,s,C.n+' suspension layout');
+  $('#sl-desc').textContent=C.d;
+}
+if($('#dg-sl')){seg('sl-t',drawSL);seg('sl-b',drawSL);drawSL();}
+
+/* ---------- Fig 6.6 quarter-car simulation ---------- */
+const QC={ms:400,mu:45,ks:22000,kt:220000,g:9.81};
+const QM={soft:{n:'Passive comfort',c:1100},firm:{n:'Passive sport',c:3600},semi:{n:'Semi-active (skyhook)',cmin:350,cmax:4200,csky:4800},act:{n:'Fully active',csky:9000,ksky:6000,c0:900,kc:0.7,fmax:4000}};
+// rough road: sum of sines, ISO 8608 class B-like spectrum, fixed phases
+const RR=(()=>{let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const a=[];const n0=0.1,G0=64e-6;for(let i=0;i<40;i++){const n=0.05*Math.pow(1.14,i),dn=n*0.14;a.push([n,Math.sqrt(2*G0*Math.pow(n/n0,-2)*dn),rnd()*2*Math.PI])}return a})();
+function road(type,x){ // x in m from start of event, returns height in m
+  if(type==='bump'){const L=3.0,H=0.07;return(x>0&&x<L)?H*0.5*(1-Math.cos(2*Math.PI*x/L)):0}
+  if(type==='hole'){const L=0.6,H=0.05;return(x>0&&x<L)?-H*Math.min(1,Math.min(x,L-x)/0.08):0}
+  if(x<0)return 0;let z=0;RR.forEach(([n,A,p])=>z+=A*Math.sin(2*Math.PI*n*x+p));return z*Math.min(1,x/2);
+}
+function simQC(mode,type,v){
+  const {ms,mu,ks,kt,g}=QC, M=QM[mode], dt=0.0004, Tend=3, t0=0.3, out=[];
+  let zs=0,vs=0,zu=0,vu=0, maxA=0,sumA2=0,nA=0,minT=1e9,maxTr=0,maxP=0,lift=false;
+  for(let i=0,t=0;t<=Tend;i++,t+=dt){
+    const zr=road(type,v*(t-t0)), rel=vs-vu;
+    let Fd;
+    if(mode==='soft'||mode==='firm')Fd=-M.c*rel;
+    else if(mode==='semi'){let c=M.cmin;if(vs*rel>0)c=Math.min(M.cmax,Math.max(M.cmin,M.csky*vs/rel));Fd=-c*rel;}
+    else{let a=M.kc*ks*(zs-zu)-M.csky*vs-M.ksky*zs;a=Math.max(-M.fmax,Math.min(M.fmax,a));Fd=a-M.c0*rel;var Fa=a;}
+    const Fs=-ks*(zs-zu)+Fd;
+    let Ft=kt*(zr-zu);const Fst=(ms+mu)*g;if(Ft<-Fst){Ft=-Fst;lift=true}
+    const as=Fs/ms, au=(-Fs+Ft)/mu;
+    vs+=as*dt;zs+=vs*dt;vu+=au*dt;zu+=vu*dt;
+    if(t>=t0){maxA=Math.max(maxA,Math.abs(as));sumA2+=as*as;nA++;minT=Math.min(minT,(Fst+Ft)/Fst*100);maxTr=Math.max(maxTr,Math.abs(zs-zu));if(mode==='act')maxP=Math.max(maxP,Math.abs(Fa*rel));}
+    if(i%6===0)out.push([t,zr,zu,zs,as]);
+  }
+  return{out,maxA,rmsA:Math.sqrt(sumA2/Math.max(1,nA)),minT,maxTr,maxP,lift};
+}
+let qcRes=null,qcRef=null,qcAnim=null,qcK=0;
+function drawQC(k){
+  const R=qcRes,F=R.out,mode=cur('qc-m').m;let s='';
+  if(k==null){k=0;let mx=-1;F.forEach((r,i)=>{if(Math.abs(r[3])>mx){mx=Math.abs(r[3]);k=i}})}
+  // ---- quarter-car schematic (left) ----
+  const f=F[Math.min(k,F.length-1)], px=1.1/0.001*0.001*1000; // 1.1 px per mm
+  const sc=mm=>mm*1.1, gx=110, RY=262;
+  const yr=RY-sc(f[1]*1000), yu=RY-60-sc(f[2]*1000), ys=RY-175-sc(f[3]*1000);
+  // road strip around wheel
+  const v=+$('#qc-v').value/3.6, type=cur('qc-r').r;let rd='';for(let i=0;i<=40;i++){const xx=20+i*4.5,xm=(xx-gx)/180;rd+=(i?'L':'M')+xx+' '+(RY-sc(road(type,v*(f[0]-0.3)+xm*1.0)*1000)).toFixed(1)}
+  s+=`<path d="${rd} L200 ${RY+14} L20 ${RY+14}Z" style="fill:var(--rule-2)"/>`;
+  s+=spring(gx,yr-2,gx,yu+18,4,7).replace('var(--signal)','var(--ink-2)')+T(gx+16,(yr+yu)/2+14,'tyre','lbl');
+  s+=`<rect x="${gx-34}" y="${yu-18}" width="68" height="36" rx="5" style="fill:var(--ink);opacity:.85"/>`+T(gx,yu+4,'wheel','lbl','middle').replace('class="lbl"','class="lbl" style="fill:var(--sheet)"');
+  // spring (left) and damper/actuator (right)
+  s+=spring(gx-18,yu-18,gx-18,ys+30,6,7);
+  const dcol=mode==='act'?'var(--good)':mode==='semi'?'var(--accent)':'var(--ink-2)';
+  const ym=(yu-18+ys+30)/2;
+  s+=`<line x1="${gx+18}" y1="${yu-18}" x2="${gx+18}" y2="${ym+8}" style="stroke:${dcol};stroke-width:2"/><rect x="${gx+10}" y="${ym-6}" width="16" height="${Math.max(10,(yu-18)-(ym-6)-6)}" style="fill:none;stroke:${dcol};stroke-width:2"/><line x1="${gx+18}" y1="${ys+30}" x2="${gx+18}" y2="${ym-6}" style="stroke:${dcol};stroke-width:2"/>`;
+  s+=T(gx+30,ym+4,mode==='act'?'actuator':mode==='semi'?'CDC damper':'damper','lbl');
+  s+=`<rect x="${gx-60}" y="${ys-30}" width="120" height="60" rx="6" style="fill:var(--sheet);stroke:var(--ink);stroke-width:1.5"/>`+T(gx,ys+4,'body ¼ (400 kg)','lbl','middle');
+  // ---- time plots (right) ----
+  const X0=250,X1=700,tx=t=>X0+(t/3)*(X1-X0);
+  const Y1=y=>95-y*1000*0.9, Y2=a=>232-a*4;
+  s+=`<line class="grid" x1="${X0}" x2="${X1}" y1="95" y2="95"/><line class="grid" x1="${X0}" x2="${X1}" y1="232" y2="232"/>`;
+  s+=T(X0,24,'DISPLACEMENT (mm)','lbl')+T(X0,176,'BODY ACCELERATION (m/s²)','lbl');
+  [-50,50].forEach(m=>s+=T(X0-4,Y1(m/1000)+4,(m>0?'+':'')+m,'lbl','end'));[-10,10].forEach(a=>s+=T(X0-4,Y2(a)+4,(a>0?'+':'')+a,'lbl','end'));
+  [0,1,2,3].forEach(t=>s+=T(tx(t),296,t+' s','lbl','middle'));
+  const path=(arr,fn,st)=>{let d='';arr.forEach((r,i)=>d+=(i?'L':'M')+tx(r[0]).toFixed(1)+' '+Math.max(30,Math.min(284,fn(r))).toFixed(1));return `<path d="${d}" style="fill:none;${st}"/>`};
+  if(qcRef&&mode!=='soft'){s+=path(qcRef.out,r=>Y1(r[3]),'stroke:var(--rule-2);stroke-width:1.5;stroke-dasharray:5 4');s+=path(qcRef.out,r=>Y2(r[4]),'stroke:var(--rule-2);stroke-width:1.5;stroke-dasharray:5 4');}
+  s+=path(F,r=>Y1(r[1]),'stroke:var(--ink-2);stroke-width:1');
+  s+=path(F,r=>Y1(r[2]),'stroke:var(--accent);stroke-width:1.6');
+  s+=path(F,r=>Y1(r[3]),'stroke:var(--signal);stroke-width:2.2');
+  s+=path(F,r=>Y2(r[4]),'stroke:var(--signal);stroke-width:1.8');
+  // legend
+  s+=`<rect x="420" y="16" width="12" height="3" style="fill:var(--ink-2)"/>`+T(436,21,'road','lbl')+`<rect x="478" y="16" width="12" height="3" style="fill:var(--accent)"/>`+T(494,21,'wheel','lbl')+`<rect x="540" y="16" width="12" height="3" style="fill:var(--signal)"/>`+T(556,21,'body','lbl');
+  if(mode!=='soft')s+=`<line x1="598" x2="612" y1="18" y2="18" style="stroke:var(--rule-2);stroke-width:2;stroke-dasharray:4 3"/>`+T(616,21,'comfort ref.','lbl');
+  // cursor
+  s+=`<line x1="${tx(f[0])}" x2="${tx(f[0])}" y1="30" y2="284" style="stroke:var(--ink);stroke-width:1;opacity:.35"/>`;
+  mount('dg-qc',720,302,s,'Quarter-car suspension simulation');
+}
+function runQC(){
+  const mode=cur('qc-m').m,type=cur('qc-r').r,v=+$('#qc-v').value;$('#qc-vo').textContent=v+' km/h';
+  qcRes=simQC(mode,type,v/3.6);qcRef=simQC('soft',type,v/3.6);
+  if(qcAnim){cancelAnimationFrame(qcAnim);qcAnim=null;$('#qc-play').textContent='Play';}
+  drawQC();
+  const R=qcRes,Rf=qcRef,M=QM[mode];
+  const pct=(a,b)=>{const d=Math.round((a/b-1)*100);return(d>0?'+':'')+d+' %'};
+  let d=`${M.n}: peak body acceleration ${R.maxA.toFixed(1)} m/s² (${(R.maxA/9.81).toFixed(2)} g), RMS ${R.rmsA.toFixed(2)} m/s², maximum suspension travel ${(R.maxTr*1000).toFixed(0)} mm, tyre load falling to ${Math.max(0,R.minT).toFixed(0)} % of static`+(R.lift?' (the tyre briefly leaves the road)':'')+'. ';
+  if(mode==='soft')d+='Soft damping isolates the body from the bump, but the body keeps bouncing afterwards and uses a lot of suspension travel. Comfortable over single bumps, but floaty, with more roll and pitch in bends and under braking.';
+  else if(mode==='firm')d+=`Firm damping limits suspension travel and wheel bounce, but passes more of the road into the body: RMS body acceleration ${pct(R.rmsA,Rf.rmsA)} versus the comfort setting. On a single large bump it can even unload the tyre more, because the wheel cannot move away from the bump. A passive damper is always a compromise between these.`;
+  else if(mode==='semi')d+=`Skyhook control switches each instant between soft and firm, so the body settles faster without the harshness of a fixed firm damper: RMS body acceleration ${pct(R.rmsA,Rf.rmsA)} versus the comfort setting, for only tens of watts of valve power.`;
+  else d+=`The actuator (limited here to ±4 kN) can push as well as resist, cancelling most of the spring force and holding the body against an imaginary sky: RMS body acceleration ${pct(R.rmsA,Rf.rmsA)} versus the comfort setting. The price is energy: peak actuator power is about ${(R.maxP/1000).toFixed(1)} kW at this corner. Against a short, sharp pothole even an active system gains little without preview, which is why real systems use cameras to start moving before the wheel arrives.`;
+  d+=' Model: 400 kg sprung, 45 kg unsprung, spring 22 kN/m (body ≈ 1.2 Hz), tyre 220 kN/m; speed hump 70 mm × 3 m, pothole 50 mm × 0.6 m.';
+  $('#qc-desc').textContent=d;
+}
+if($('#dg-qc')){seg('qc-m',runQC);seg('qc-r',runQC);$('#qc-v').oninput=runQC;
+  $('#qc-play').onclick=()=>{if(qcAnim){cancelAnimationFrame(qcAnim);qcAnim=null;$('#qc-play').textContent='Play';drawQC();return}
+    $('#qc-play').textContent='Stop';const N=qcRes.out.length,t0=performance.now();
+    const step=now=>{const tt=(now-t0)/1000*0.5;const k=Math.floor(tt/3*N);if(k>=N){qcAnim=null;$('#qc-play').textContent='Play';drawQC();return}drawQC(k);qcAnim=requestAnimationFrame(step)};qcAnim=requestAnimationFrame(step)};
+  runQC();}
+
 /* ---------- Fig 2.4 BLDC six-step ---------- */
 // sector: Hall (A,B,C) and drive (high, low)
 const BL=[['101','A','B'],['100','A','C'],['110','B','C'],['010','B','A'],['011','C','A'],['001','C','B']];
@@ -4933,6 +5179,18 @@ const G=[
 ['Caster','','Chassis & ADAS','chassis','Tilt of the steering axis from vertical seen from the side; positive when the top leans rearwards. Creates trail, which gives self-centring and straight-line stability.'],
 ['Caster trail','Mechanical trail','Chassis & ADAS','chassis','Distance on the road from where the steering axis meets the ground to the centre of the tyre contact patch, roughly r·tan(caster); side forces acting on it create self-aligning torque.'],
 ['Toe','Toe-in / toe-out','Chassis & ADAS','chassis','Angle of the wheels seen from above; toe-in when the front edges point towards each other. Sets straight-line stability versus turn-in response.'],
+['Sprung mass','','Chassis & ADAS','chassis','Everything carried by the springs: body, powertrain, occupants and load.'],
+['Unsprung mass','','Chassis & ADAS','chassis','Parts below the springs that follow the road directly: wheels, tyres, brakes, hub carriers and part of the links. Lower is better for grip and comfort.'],
+['MacPherson strut','','Chassis & ADAS','chassis','Independent suspension in which the damper strut with its coil spring is a structural link, located at the bottom by one control arm. Used on the front axle of most cars.'],
+['Double wishbone','','Chassis & ADAS','chassis','Independent suspension with an upper and a lower A-shaped arm, usually of unequal length, giving good camber control.'],
+['Multi-link suspension','','Chassis & ADAS','chassis','Independent suspension with four or five separate links, so camber, toe and compliance can be tuned almost independently.'],
+['Twist beam','Torsion-beam axle','Chassis & ADAS','chassis','Semi-dependent rear axle: two trailing arms joined by a beam that twists. Cheap and compact; standard on compact front-wheel-drive cars.'],
+['Semi-active suspension','','Chassis & ADAS','chassis','Suspension whose damping is varied continuously by an ECU (CDC valves or MR fluid); the damper can resist motion but cannot add energy.'],
+['Active suspension','Fully active suspension','Chassis & ADAS','chassis','Suspension with a powered hydraulic or electromechanical actuator at each corner that can push and pull between body and wheel.'],
+['Skyhook control','','Chassis & ADAS','chassis','Control law for semi-active and active dampers that aims to damp the body\'s absolute vertical velocity, as if the damper were attached to a fixed point in the sky.'],
+['CDC','Continuous damping control','Chassis & ADAS','chassis','Damper with a proportional solenoid valve that lets the suspension ECU change damping force within milliseconds.'],
+['MR damper','Magnetorheological damper','Chassis & ADAS','chassis','Damper filled with oil containing iron particles; a magnetic coil in the piston thickens the fluid to raise damping within milliseconds.'],
+['ECAS','Electronically controlled air suspension','Chassis & ADAS','chassis','Air suspension in trucks, buses and trailers with height sensors and solenoid valves for level control, kneeling and lift-axle control.'],
 ['Thrust line','','Chassis & ADAS','chassis','Direction the rear axle actually points the car. Wheel alignment and ADAS camera and radar calibration use it as the vehicle reference.'],
 ['TCS','Traction control system','Chassis & ADAS','chassis','Prevents driven wheels from spinning by braking them and reducing drive torque.'],
 ['TEC / REC','Transmit / receive error counter','Networks','networks','Counters in each CAN node that rise with errors and fall with successful frames, driving fault confinement.'],
