@@ -253,7 +253,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
 .frame div small{display:block;color:var(--ink-2);font-size:10px}
 .frame .arb{background:var(--accent-soft)} .frame .ctl{background:var(--paper)} .frame .dat{background:var(--signal-soft)} .frame .crc{background:var(--sheet)}
 .can-nodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.can-nodes label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}
+.can-nodes .can-node{display:flex;flex-direction:column;gap:4px;min-width:0}.can-nodes label,.can-nodes .can-bl{font-size:12.5px;color:var(--ink-2)}.can-nodes .can-lbl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.can-nodes .can-bl{margin-top:4px}.can-bin{display:block;font:500 15px/1.2 var(--f-mono);letter-spacing:.06em;padding:9px 12px;border:1px dashed var(--rule-2);border-radius:8px;background:var(--paper);color:var(--ink);white-space:nowrap;overflow-x:auto}.can-bin .g{margin-right:.55em}.can-bin .g:last-child{margin-right:0}.can-bin i{font-style:normal;padding:0 1px;border-radius:3px}.can-bin i.cur{background:var(--good);color:#fff}.can-bin i.lost{background:var(--bad);color:#fff}.can-bin i.done{opacity:.45}
 .bits{border-collapse:collapse;font:500 12.5px var(--f-mono);width:100%;min-width:560px}
 .bits th,.bits td{border:1px solid var(--rule);text-align:center;padding:6px 2px;white-space:nowrap}
 .bits th{background:var(--paper);font-size:10.5px;letter-spacing:0;text-transform:none}
@@ -1792,14 +1792,14 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
       <div class="ctrls"><button class="btn pri" id="can-step">Step one bit</button><button class="btn" id="can-run">Run</button><button class="btn" id="can-reset">Reset</button><button class="btn" id="can-rand">Random IDs</button></div></div>
     <div class="fig-b">
       <div class="can-nodes">
-        <label for="can-a">Node A · EMS engine torque<input type="text" id="can-a" value="0x1A4" spellcheck="false"></label>
-        <label for="can-b">Node B · ESC wheel speeds<input type="text" id="can-b" value="0x1A0" spellcheck="false"></label>
-        <label for="can-c">Node C · BCM door status<input type="text" id="can-c" value="0x3E8" spellcheck="false"></label>
+        <div class="can-node"><label for="can-a"><span class="can-lbl">Node A · EMS engine torque</span></label><input type="text" id="can-a" value="0x1A4" spellcheck="false" autocomplete="off" aria-describedby="can-a-bin"><span class="can-bl">Binary (11-bit ID)</span><output class="can-bin" id="can-a-bin" for="can-a"></output></div>
+        <div class="can-node"><label for="can-b"><span class="can-lbl">Node B · ESC wheel speeds</span></label><input type="text" id="can-b" value="0x1A0" spellcheck="false" autocomplete="off" aria-describedby="can-b-bin"><span class="can-bl">Binary (11-bit ID)</span><output class="can-bin" id="can-b-bin" for="can-b"></output></div>
+        <div class="can-node"><label for="can-c"><span class="can-lbl">Node C · BCM door status</span></label><input type="text" id="can-c" value="0x3E8" spellcheck="false" autocomplete="off" aria-describedby="can-c-bin"><span class="can-bl">Binary (11-bit ID)</span><output class="can-bin" id="can-c-bin" for="can-c"></output></div>
       </div>
       <div class="scroll"><table class="bits" id="can-tbl"></table></div>
       <div class="status" id="can-status"></div>
     </div>
-    <div class="fig-f">Dark cells are dominant (0). The green column is the bit being compared right now; green-edged rows are the nodes still in the race. A red cell marks the bit where a node lost. Try two IDs that differ only in the last bit, or give two nodes the same ID (in a real network that causes a bit error later in the frame).</div>
+    <div class="fig-f">The binary field under each ID shows the 11 identifier bits (grouped 3-4-4 to match the hex digits) and follows the race: green is the bit being compared, red the bit where that node lost. Dark cells are dominant (0). The green column is the bit being compared right now; green-edged rows are the nodes still in the race. A red cell marks the bit where a node lost. Try two IDs that differ only in the last bit, or give two nodes the same ID (in a real network that causes a bit error later in the frame).</div>
   </figure>
 
   <h2>CAN FD frame and its extra error detection</h2>
@@ -3674,6 +3674,7 @@ function canRender(){
     bitsOf(id).forEach((v,b)=>{if(b>cs.bit){h+='<td></td>';return}let c=v?'r':'d';if(cs.lost[i]===b)c='lost';else if(cs.lost[i]!==-1&&b>cs.lost[i])c='gone';h+=`<td class="${c}${b===cs.bit?(c==='lost'?' cur':c==='gone'?'':' race'):''}">${c==='gone'?'·':v}</td>`});h+='</tr>'});
   h+='<tr class="busrow"><td class="nm">Bus</td>'+hdr.map((x,b)=>b>cs.bit?'<td></td>':`<td class="${busBits[b]?'r':'d'}${b===cs.bit?' race':''}">${busBits[b]}</td>`).join('')+'</tr>';
   $('#can-tbl').innerHTML=h;
+  canIn.forEach((sel,i)=>{const o=$(sel+'-bin');if(!o)return;const id=pHex($(sel).value),b=bitsOf(id).slice(1);let k=0,out='';[3,4,4].forEach(n=>{out+='<span class="g">';for(let j=0;j<n;j++,k++){const pos=k+1,L=cs.lost[i];const cl=L>=1&&pos===L?'lost':L!==-1&&pos>L&&pos<=cs.bit?'done':cs.bit>=1&&pos===cs.bit?'cur':cs.bit>=1&&pos<cs.bit?'done':'';out+=`<i${cl?` class="${cl}"`:''}>${b[k]}</i>`}out+='</span>'});o.innerHTML=out;o.setAttribute('aria-label','Binary '+b.join(''))});
   let st;
   if(cs.bit<0)st='Bus idle (recessive). Press <b>Step one bit</b> to start: all three nodes send SOF together.';
   else if(cs.bit<11){const lostNow=cs.lost.map((l,i)=>l===cs.bit?names[i]:null).filter(Boolean);st=`Bit ${hdr[cs.bit]}: bus reads <b>${busBits[cs.bit]?'recessive 1':'dominant 0'}</b>. `+(lostNow.length?`<span class="chip bad">${lostNow.join(', ')} lost</span> sent recessive but read dominant, so it stops transmitting and listens.`:'No node lost on this bit.')}
@@ -3684,7 +3685,7 @@ $('#can-step').onclick=()=>{if(cs.bit>=11)canReset();canStep()};
 $('#can-run').onclick=()=>{if(cs.timer){clearInterval(cs.timer);cs.timer=null;$('#can-run').textContent='Run';return}if(cs.bit>=11)canReset();$('#can-run').textContent='Pause';cs.timer=setInterval(()=>{if(!canStep()){clearInterval(cs.timer);cs.timer=null;$('#can-run').textContent='Run'}},reduce?150:550)};
 $('#can-reset').onclick=canReset;
 $('#can-rand').onclick=()=>{const base=Math.floor(Math.random()*0x700);canIn.forEach((s,i)=>$(s).value='0x'+(base+Math.floor(Math.random()*64)).toString(16).toUpperCase());canReset()};
-canIn.forEach(s=>$(s).addEventListener('change',canReset));
+canIn.forEach(s=>{$(s).addEventListener('change',canReset);$(s).addEventListener('input',()=>{if(cs.bit<0){cs.ids=canIn.map(x=>pHex($(x).value));canRender()}else canReset()})});
 canReset();
 
 /* ---------- V-model ---------- */
