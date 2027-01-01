@@ -1587,17 +1587,82 @@ show(0,0);
   </figure>
 
 
-  <h2>Then → now</h2>
-  <div class="tbl"><table>
-    <thead><tr><th>Area</th><th>2007 (book)</th><th>2026</th></tr></thead>
-    <tbody>
-      <tr><td>Battery</td><td>Flooded lead-acid; AGM emerging</td><td>EFB/AGM for start/stop; intelligent battery sensor standard; 12 V lithium (LFP) in many EVs</td></tr>
-      <tr><td>Generation</td><td>Claw-pole alternator, analogue regulator</td><td>LIN-controlled smart regulators; in hybrids a 48 V belt starter-generator; in EVs a DC-DC converter from the HV pack</td></tr>
-      <tr><td>Starting</td><td>Starter motor, start/stop just arriving</td><td>Reinforced start/stop starters; mild hybrids restart with the belt starter-generator; EVs have no starter</td></tr>
-      <tr><td>Distribution</td><td>Central fuse and relay box, star wiring</td><td><b>Zonal</b> power distribution: zone controllers with eFuses and smart switches, shorter harness, software-defined protection</td></tr>
-      <tr><td>Voltage</td><td>12 V (24 V in trucks); 42 V proposed then abandoned</td><td>48 V low-voltage networks in production (mild hybrids, some EVs); 48 V cuts current by 75 % for the same power</td></tr>
-      <tr><td>Redundancy</td><td>Two-battery systems to guarantee starting</td><td>Dual power channels for automated driving: brakes and steering must keep working after a single power fault</td></tr>
-    </tbody></table></div>
+  <h2>Then → now: how the electrical system evolved</h2>
+  <p>The vehicle electrical system grew from a battery, a dynamo and a few lamps into a managed energy network. Each step was driven by more electrical load: electric starting, then lighting and accessories, then electronics, start/stop and hybrids, and now electric drive and automated driving.</p>
+  <figure class="fig" id="ve">
+    <div class="fig-h"><span class="cap"><b>Timeline</b> · Evolution of the vehicle electrical system, 1912 to 2026</span></div>
+    <div class="fig-b">
+      <p class="small muted as-hint">Click a milestone for details. The filled dot at the right end of each row is where things stand in 2026; the dashed line marks the Bosch reference book (2007).</p>
+      <div class="scroll"><div class="st ve" id="ve-rows"></div></div>
+      <div class="st-d" id="ve-d" aria-live="polite"></div>
+    </div>
+    <div class="fig-f">Years are the first series-production use; a technology usually took years more to spread across the market.</div>
+  </figure>
+  <style>
+  .ve{--st-l:190px}.ve .st-tr{background-image:none}
+  .ve .st-tr .gl,.ve .st-ax .gl{position:absolute;top:0;bottom:0;width:1px;background:var(--rule)}
+  .ve .st-tr .bk{position:absolute;top:0;bottom:0;border-left:1.5px dashed var(--ink-2);opacity:.55}
+  .ve .st-ax .bkl{position:absolute;top:-2px;transform:translateX(4px);font:600 10.5px var(--f-mono);color:var(--ink-2)}
+  </style>
+  <script>
+  /* Chapter 05: electrical system timeline. Each milestone: [year, label, title, text]; label '2026' marks the present state. */
+  (()=>{
+  const root=document.getElementById('ve-rows'),det=document.getElementById('ve-d');if(!root||!det)return;
+  const Y0=1905,Y1=2032,px=y=>((y-Y0)/(Y1-Y0)*100).toFixed(2)+'%';
+  const S=[
+   ['volt','System voltage','6 → 12 → 48 V','var(--accent)',[
+    [1955,'1953–56','12 V replaces 6 V','US carmakers move from 6 V to 12 V systems between 1953 and 1956 (Chevrolet in 1955, Ford and Chrysler for 1956), to crank high-compression V8s and supply new loads such as air conditioning and power windows. Trucks later standardise on 24 V.'],
+    [1997,'1990s–2009','42 V attempt','An industry group specifies a 42 V "PowerNet" (three times the 14 V charging voltage) for rising electrical loads. Cost, arcing at the higher voltage and better 12 V efficiency stop it; it is abandoned by 2009.'],
+    [2016,'2016','48 V returns','The Audi SQ7 TDI adds a 48 V subsystem beside the 12 V network, with a 48 V lithium-ion battery and DC-DC converter, to power a 7 kW electric compressor and electromechanical roll stabilisation. 48 V mild hybrids follow.'],
+    [2023,'2023','48 V replaces 12 V','The Tesla Cybertruck is the first production vehicle whose whole low-voltage network runs at 48 V instead of 12 V, with a 48 V lithium-ion battery. Tesla shares its 48 V architecture with other carmakers.'],
+    [2026,'2026','Today','12 V is still the standard low-voltage network in most cars; 48 V supplies high-power loads in mild hybrids and premium cars, and a few EVs use 48 V throughout. Electric cars add an HV traction network of 400 or 800 V.']]],
+   ['gen','Generation','dynamo → alternator → DC-DC','var(--good)',[
+    [1912,'1912','Dynamo charging','Cadillac\'s electric starting and lighting system uses a DC generator (dynamo) to recharge the battery while driving: the start of the charge balance between generation and consumption.'],
+    [1960,'1960','Alternator','Chrysler fits an alternator as standard equipment on the 1960 Valiant. With silicon diode rectifiers it delivers more current at low engine speed than the dynamo, and by the end of the 1960s the rest of the industry follows.'],
+    [1970,'1970','Electronic voltage regulator','Chrysler introduces its first electronic voltage regulator, replacing vibrating-contact regulators. Regulators later move inside the alternator.'],
+    [2007,'mid-2000s','Smart regulation and recuperation','The engine management sets the alternator voltage over a digital interface (later LIN). Charging is shifted into overrun and braking, so the alternator recovers energy that would otherwise be lost.'],
+    [2010,'2010s','DC-DC instead of alternator','Battery-electric cars have no alternator: a DC-DC converter supplies the 12 V network from the high-voltage pack.'],
+    [2026,'2026','Today','Combustion cars use LIN-controlled smart alternators; mild hybrids use a 48 V belt starter-generator; EVs use a DC-DC converter, often redundant for automated driving.']]],
+   ['start','Starting','starter → start/stop → none','var(--signal)',[
+    [1912,'1912','Electric self-starter','The Cadillac Model Thirty introduces the electric starter motor, replacing the hand crank, together with electric lighting: the first complete vehicle electrical system.'],
+    [2004,'2004','Start/stop','The Citroën C3 Stop & Start uses a Valeo belt-driven starter-alternator at 14 V to switch the engine off at standstill and restart it instantly, the first such system in series production in Europe.'],
+    [2010,'2010s','Start/stop goes mainstream','To meet CO₂ targets, start/stop spreads across European cars, with reinforced starters and stronger batteries for hundreds of thousands of starts.'],
+    [2017,'late 2010s','48 V belt starter-generator','48 V mild hybrids restart the engine smoothly and quietly with a belt starter-generator, recuperate braking energy and let the engine coast switched off.'],
+    [2026,'2026','Today','Starter motors remain on combustion cars, with start/stop standard in Europe; mild hybrids restart with the starter-generator; EVs have no starter at all.']]],
+   ['bat','Battery','lead-acid → AGM/EFB → lithium','var(--warn)',[
+    [1912,'1910s','Flooded lead-acid','The lead-acid battery becomes essential once electric starting arrives, and remains the starter battery for over a century.'],
+    [1975,'1970s','Maintenance-free','Lead-calcium grids reduce water loss, so sealed maintenance-free batteries no longer need topping up.'],
+    [2007,'2000s','AGM and EFB, battery sensor','Start/stop and energy management need batteries that survive frequent cycling (AGM, EFB) and an intelligent battery sensor on the negative terminal that reports state of charge, health and function to the energy management.'],
+    [2021,'2020s','12 V lithium','Many electric cars replace the 12 V lead-acid battery with a lighter, longer-lasting lithium (often LFP) battery.'],
+    [2026,'2026','Today','EFB and AGM in combustion cars with start/stop; lithium 12 V or 48 V batteries increasingly in EVs; battery sensors standard.']]],
+   ['dist','Distribution','fuse box → eFuses → zones','var(--bad)',[
+    [1991,'1991','Networked ECUs','The Mercedes-Benz S-Class (W140) is the first series car with CAN, starting the move from point-to-point wiring to ECUs that share data over a bus.'],
+    [2005,'2000s','Smart power switches','Semiconductor high-side switches with current sensing and diagnostics replace many relays and fuses in body controllers.'],
+    [2017,'late 2010s','Electronic protection','Body controllers switch and protect many loads electronically instead of through a central fuse and relay box, for example in the Tesla Model 3.'],
+    [2026,'2026','Today','Zonal architectures: zone controllers distribute power to their corner of the car through eFuses and smart switches, shortening the harness and making protection configurable in software.']]],
+   ['em','Management & redundancy','EEM → fail-operational','var(--ink-2)',[
+    [2007,'2000s','Electrical energy management','EEM coordinates battery, generation and loads: it raises idle speed, controls alternator voltage and switches off comfort loads to keep the charge balance positive and the engine startable.'],
+    [2021,'2021','Redundant power for Level 3','Level 3 automated driving, as in the Mercedes-Benz S-Class with Drive Pilot, needs redundant power supplies so braking and steering keep working after a single electrical fault.'],
+    [2026,'2026','Today','Energy management is software in the power-distribution ECUs; safety-relevant systems get two independent power channels monitored by the functional-safety concept.']]]
+  ];
+  const decades=[];for(let y=1910;y<=2030;y+=10)decades.push(y);
+  let h='<div class="st-ax"><div></div><div>';decades.forEach(y=>h+=`<span class="${y%20?'y5':''}" style="left:${px(y)}">${y}</span>`);h+=`<i class="bkl" style="left:${px(2007)};top:-14px">book</i></div></div>`;
+  S.forEach(([id,name,sub,c,M],r)=>{h+=`<div class="st-row" style="--st-c:${c}"><div class="st-n">${name}<small>${sub}</small></div><div class="st-tr">${decades.map(y=>`<i class="gl" style="left:${px(y)}"></i>`).join('')}<i class="bk" style="left:${px(2007)}"></i><i class="ln" style="left:${px(M[0][0])};right:0"></i>`;
+   M.forEach((m,i)=>{h+=`<button type="button" class="${m[1]==='2026'?'now':''}" style="left:${px(m[0])}" data-r="${r}" data-i="${i}" aria-pressed="false" aria-label="${name}, ${m[1]}: ${m[2]}" title="${m[1]}: ${m[2]}"></button>`});h+='</div></div>'});
+  root.innerHTML=h;
+  const flat=[];S.forEach((s,r)=>s[4].forEach((m,i)=>flat.push([r,i])));flat.sort((a,b)=>S[a[0]][4][a[1]][0]-S[b[0]][4][b[1]][0]||a[0]-b[0]);
+  const show=(r,i,focus)=>{const [,name,,c,M]=S[r],m=M[i];
+   root.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===r&&+b.dataset.i===i?'true':'false'));
+   const k=flat.findIndex(x=>x[0]===r&&x[1]===i),pv=flat[k-1],nx=flat[k+1];
+   const lab=x=>`${S[x[0]][4][x[1]][1]} · ${S[x[0]][1]}`;
+   det.style.setProperty('--st-c',c);
+   det.innerHTML=`<h4>${m[2]}<span>${name} · ${m[1]}</span></h4><p>${m[3]}</p><div class="st-nav">${pv?`<button type="button" class="btn" data-go="${pv}">← ${lab(pv)}</button>`:'<span></span>'}${nx?`<button type="button" class="btn" data-go="${nx}">${lab(nx)} →</button>`:'<span></span>'}</div>`;
+   if(focus)root.querySelector(`button[data-r="${r}"][data-i="${i}"]`).focus({preventScroll:true})};
+  root.addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(b)show(+b.dataset.r,+b.dataset.i)});
+  det.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){const [r,i]=b.dataset.go.split(',').map(Number);show(r,i,true)}});
+  show(0,0);
+  })();
+  </script>
 
   <div class="revise"><h2>Revise in 60 seconds</h2><ol>
     <li>Alternator: zero current below n<sub>0</sub> ≈ 1,000 rpm; rated current at 6,000 rpm; alternator turns 2.5–3× crank speed.</li>
