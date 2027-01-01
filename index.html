@@ -239,9 +239,9 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
 .stack > div{border:1px solid var(--rule-2);border-radius:6px;padding:10px 12px;background:var(--paper);min-width:0}
 .stack .app{background:var(--accent-soft);border-color:var(--accent)}
 .stack .rte{background:var(--ink);color:var(--paper);border-color:var(--ink);text-align:center;font:600 13px var(--f-mono)}
-.stack .bsw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;background:transparent;border-style:dashed}
+.stack .bsw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:6px;background:transparent;border-style:dashed}
 .stack .bsw > div{border:1px solid var(--rule-2);border-radius:5px;padding:8px;background:var(--sheet);min-width:0}
-.stack .bsw .cdd{grid-row:span 3}
+.stack .bsw .cdd{grid-row:span 3}.stack .bsw .iohw{grid-row:span 2}
 .stack .mc{background:var(--signal-soft);border-color:var(--signal)}
 .stack b{font-weight:600}
 .stack .hw{text-align:center;font:600 12.5px var(--f-mono);background:var(--paper)}
@@ -412,7 +412,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   .xil{grid-template-columns:repeat(2,minmax(0,1fr))}
   .layers > div{grid-template-columns:minmax(0,1fr);margin-inline:0!important}
   .stack .bsw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .stack .bsw .cdd{grid-row:auto;grid-column:1/-1}
+  .stack .bsw .cdd,.stack .bsw .iohw{grid-row:auto;grid-column:1/-1}
   .io-wrap{grid-template-columns:minmax(0,1fr)}
   .io-wrap .arr{transform:rotate(90deg)}
   h2{margin-top:44px}
@@ -1107,27 +1107,32 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <figure class="fig">
     <div class="fig-h"><span class="cap"><b>Fig. 3.3</b> · Layered architecture</span></div>
     <div class="fig-b">
-      <p class="small muted as-hint">Click any block to see what it does.</p>
+      <p class="small muted as-hint">Click any block to see what it does. In the basic software, <b>rows are layers</b> (services, ECU abstraction, MCAL in blue) and <b>columns are stacks</b> (system, memory, crypto, communication, I/O), as in the AUTOSAR layered architecture.</p>
       <div class="stack" id="as-stack">
         <div class="app" data-k="app"><b>Application layer</b> — Software components (SWCs) with ports and runnables, e.g. torque arbitration, window control</div>
         <div class="rte" data-k="rte">Runtime Environment (RTE) — generated glue between SWCs and BSW</div>
         <div class="bsw">
-          <div data-k="svc"><b>Services</b><br><span class="small muted">OS, EcuM/BswM, COM, DCM (diagnostics), DEM (fault memory), NvM, Csm (crypto), SecOC</span></div>
-          <div data-k="coms"><b>Communication services</b><br><span class="small muted">PduR, CanTp, DoIP, SoAd, ComM</span></div>
-          <div data-k="memio"><b>Memory &amp; I/O</b><br><span class="small muted">NvM (memory service), IoHwAb (I/O HW abstraction)</span></div>
-          <div class="cdd" data-k="cdd"><b>Complex drivers</b><br><span class="small muted">Timing-critical or non-standard hardware: injection, motor control, sensor fusion</span></div>
-          <div data-k="ecua"><b>ECU abstraction</b><br><span class="small muted">On-board device abstraction, external transceivers, watchdog interface</span></div>
-          <div data-k="comhw"><b>Comm. HW abstraction</b><br><span class="small muted">CanIf, LinIf, EthIf, transceiver drivers</span></div>
+          <div data-k="sys"><b>System services</b><br><span class="small muted">OS, EcuM, BswM, WdgM, Dem</span></div>
+          <div data-k="mems"><b>Memory services</b><br><span class="small muted">NvM</span></div>
+          <div data-k="crys"><b>Crypto services</b><br><span class="small muted">Csm, KeyM</span></div>
+          <div data-k="coms"><b>Communication services</b><br><span class="small muted">Com, Dcm, PduR, CanTp, SecOC, DoIP, SoAd, ComM</span></div>
+          <div class="iohw" data-k="iohw"><b>I/O HW abstraction</b><br><span class="small muted">IoHwAb: signals, not pins</span></div>
+          <div class="cdd" data-k="cdd"><b>Complex drivers</b><br><span class="small muted">Timing-critical or non-standard hardware: injection, motor control</span></div>
+          <div data-k="ecua"><b>Onboard device abstraction</b><br><span class="small muted">WdgIf, SBC and external watchdog drivers</span></div>
           <div data-k="memhw"><b>Memory HW abstraction</b><br><span class="small muted">MemIf, Fee, Ea</span></div>
-          <div class="mc" data-k="mcal"><b>MCAL</b><br><span class="small muted">Mcu, Gpt, Wdg, Port, Dio, Adc, Pwm, Icu, Spi</span></div>
-          <div class="mc" data-k="mcalc"><b>MCAL</b><br><span class="small muted">Can, Lin, FlexRay, Eth drivers</span></div>
-          <div class="mc" data-k="mcalm"><b>MCAL</b><br><span class="small muted">Fls, Eep drivers</span></div>
+          <div data-k="cryhw"><b>Crypto HW abstraction</b><br><span class="small muted">CryIf</span></div>
+          <div data-k="comhw"><b>Comm. HW abstraction</b><br><span class="small muted">CanIf, LinIf, EthIf, transceiver drivers</span></div>
+          <div class="mc" data-k="mcal"><b>Microcontroller drivers</b><br><span class="small muted">Mcu, Gpt, Wdg, core test</span></div>
+          <div class="mc" data-k="mcalm"><b>Memory drivers</b><br><span class="small muted">Fls, Eep</span></div>
+          <div class="mc" data-k="mcalcr"><b>Crypto drivers</b><br><span class="small muted">Crypto (HSM)</span></div>
+          <div class="mc" data-k="mcalc"><b>Communication drivers</b><br><span class="small muted">Can, Lin, Fr, Eth, Spi</span></div>
+          <div class="mc" data-k="mcalio"><b>I/O drivers</b><br><span class="small muted">Port, Dio, Adc, Pwm, Icu</span></div>
         </div>
         <div class="hw" data-k="hw">Microcontroller hardware</div>
       </div>
       <div class="as-exp" id="as-exp" aria-live="polite"></div>
     </div>
-    <div class="fig-f">AUTOSAR Adaptive runs on POSIX operating systems for high-performance computers (ADAS, central compute) and communicates with service-oriented SOME/IP rather than fixed signals.</div>
+    <div class="fig-f">AUTOSAR Adaptive runs on POSIX operating systems for high-performance computers (ADAS, central compute) and communicates through services (SOME/IP, or DDS and local IPC) rather than fixed signals.</div>
   </figure>
   <style>
   /* Fig. 3.3: clickable AUTOSAR blocks with an explainer under the diagram */
@@ -1160,38 +1165,48 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   const D={
    app:['Application layer','Software components (SWCs)',
     'The vehicle functions themselves: window control, torque arbitration, lamp logic. Each SWC is written once and never touches registers or bus frames. It sees only its <b>ports</b>, so the same component can move to another ECU or supplier unchanged.',
-    [['Ports','Sender-receiver (data such as vehicle speed) and client-server (operations such as “lock doors”)'],['Runnables','The C functions inside an SWC. The RTE starts them on a timer, when new data arrives, or when an operation is called'],['SWC types','Application, sensor/actuator (talks to IoHwAb), composition (groups other SWCs)']],
+    [['Ports','Sender-receiver (data such as vehicle speed) and client-server (operations such as “lock doors”)'],['Runnables','The C functions inside an SWC. The RTE starts them on a timer, when new data arrives, or when an operation is called'],['SWC types','Mainly application, sensor/actuator (talks to IoHwAb) and compositions that group other SWCs; also service and CDD components']],
     ['rte'],
     'A window-lift SWC reads the switch position on one port and writes a motor request on another. It has no idea whether the switch is wired to this ECU or arrives over LIN from a door module.'],
    rte:['Interface layer','Runtime Environment (RTE)',
     'Code <b>generated</b> by the configuration tool for one specific ECU. It implements the Virtual Functional Bus: it connects SWC ports to each other and to the basic software, and maps runnables to OS tasks.',
     [['API','<code>Rte_Read_…</code>, <code>Rte_Write_…</code>, <code>Rte_Call_…</code>, generated per port'],['Routing','Same ECU: a plain copy in RAM. Another ECU: through COM and the network stack'],['Scheduling','Runnables are placed in OS tasks. The RTE also keeps shared data consistent between tasks']],
-    ['app','svc','memio','cdd'],
+    ['app','sys','mems','crys','coms','iohw','cdd'],
     'When the window SWC calls <code>Rte_Write_MotorReq()</code>, the generated code either stores the value for a local SWC or passes it to <code>Com_SendSignal()</code> to go out on the bus.'],
-   svc:['Services layer','Services',
-    'Standard services every ECU needs, independent of the microcontroller: the operating system, start-up and mode management, diagnostics, fault memory, non-volatile data, crypto and message security.',
-    [['OS','OSEK-based: tasks, interrupts, alarms, schedule tables; memory and timing protection for safety ECUs'],['EcuM / BswM','Start-up, shutdown, sleep/wake-up and mode switching'],['COM','Packs signals into I-PDUs, handles cyclic/on-change sending and reception timeouts'],['DCM / DEM','UDS diagnostic services (sessions, 0x27, 0x22, 0x31) / fault events, DTCs and freeze frames'],['Csm / SecOC','Crypto jobs for the HSM / MAC and freshness value on protected messages']],
-    ['rte','coms','memio','ecua'],
-    'A tester sends <code>0x19 0x02</code> (read DTCs). DCM decodes the request, asks DEM for matching DTCs, and sends the response back down the stack.'],
+   sys:['Services layer','System services',
+    'Services every ECU needs, independent of the microcontroller: the operating system, start-up and mode management, supervision of the software\'s timing, and the memory of detected faults.',
+    [['OS','OSEK-based: tasks, interrupts, alarms, schedule tables; memory and timing protection for safety ECUs'],['EcuM / BswM','Start-up, shutdown, sleep and wake-up / rule-based mode switching for the whole basic software'],['WdgM','Watchdog manager: checks that critical tasks run, in the right order and often enough'],['Dem','Diagnostic Event Manager: debounces fault events, stores DTCs with freeze frames']],
+    ['rte','ecua','mems','coms'],
+    'At start-up EcuM initialises the MCAL drivers and starts the OS; BswM then switches the ECU to its run mode and asks ComM for full communication.'],
+   mems:['Services layer','Memory services',
+    '<b>NvM</b> keeps data that must survive power-off (learned values, odometer, configuration) in RAM mirrors and writes them to flash or EEPROM in the background.',
+    [['NvM blocks','RAM mirror + CRC + optional redundant copy; written on request or at shutdown'],['Why here','The application asks “store this block”, never for an address, a flash sector or an erase cycle']],
+    ['rte','sys','memhw'],
+    'At ignition off, BswM (or EcuM) calls <code>NvM_WriteAll()</code>. NvM passes each changed block to MemIf, which selects Fee to store it in data flash.'],
+   crys:['Services layer','Crypto services',
+    'One interface for all cryptography. Applications and other modules request jobs: compute a MAC, verify a signature, generate a random number. They never see where the key is or which engine does the work.',
+    [['Csm','Crypto Service Manager: queues synchronous or asynchronous crypto jobs'],['KeyM','Key manager: key and certificate handling, for example certificate chains for 0x29 authentication'],['Used by','SecOC, Dcm (0x27/0x29), secure boot checks, application SWCs']],
+    ['rte','coms','cryhw'],
+    'SecOC needs a MAC for an outgoing frame: it calls Csm, CryIf routes the job to the Crypto driver, and the AES-CMAC is computed inside the HSM with a key the main CPU never sees.'],
    coms:['Services layer','Communication services',
-    'Bus-independent handling of messages above the hardware drivers. Upper modules (COM, DCM) never know which bus a PDU uses; these modules route, segment and connect it.',
-    [['PduR','PDU router: sends each PDU to the right lower module (CanIf, CanTp, SoAd) or gateways it between buses'],['CanTp','ISO 15765-2 transport: splits long diagnostic messages into first/consecutive frames with flow control'],['DoIP / SoAd','ISO 13400 diagnostics over IP; Socket Adaptor maps PDUs to TCP/UDP sockets'],['ComM','Requests and releases network communication (full, silent, no communication)']],
-    ['svc','comhw'],
-    'A 40-byte UDS response does not fit one classic CAN frame. PduR hands it to CanTp, which sends a First Frame, waits for Flow Control, then sends Consecutive Frames.'],
-   memio:['Services / ECU abstraction','Memory & I/O',
-    '<b>NvM</b> keeps data that must survive power-off (learned values, odometer, configuration) in RAM mirrors and writes them to flash or EEPROM. <b>IoHwAb</b> gives sensor/actuator SWCs a clean signal-level view of pins and ADC channels.',
-    [['NvM blocks','RAM mirror + CRC + optional redundant copy; written on request or at shutdown'],['IoHwAb','Turns “ADC channel 7, raw 2048” into “pedal position 50 %”; ECU-specific, written per board'],['Why here','The application asks for “store this block” or “read this signal”, never for an address or a pin']],
-    ['rte','svc','memhw','ecua'],
-    'At ignition off, EcuM asks NvM to write all changed blocks. NvM passes each block to MemIf, which selects Fee to store it in data flash.'],
+    'Everything about messages above the hardware drivers. Com and Dcm never know which bus a PDU uses; PduR, the transport protocols and the socket adaptor route, segment and connect it.',
+    [['Com','Packs signals into I-PDUs, sends them cyclically or on change, monitors reception timeouts'],['Dcm','UDS diagnostic services (sessions, 0x22, 0x27, 0x31, 0x19 with data from Dem)'],['PduR','PDU router: sends each PDU to the right lower module (CanIf, CanTp, SoAd) or gateways it between buses'],['CanTp','ISO 15765-2 transport: splits long messages into first and consecutive frames with flow control'],['SecOC','Adds MAC and freshness value to protected PDUs and checks them on reception'],['DoIP / SoAd','ISO 13400 diagnostics over IP / Socket Adaptor maps PDUs to TCP and UDP sockets'],['ComM','Requests and releases communication per network (full, silent, no communication)']],
+    ['rte','sys','crys','comhw'],
+    'A 40-byte UDS response does not fit one classic CAN frame. Dcm hands it to PduR, which passes it to CanTp; CanTp sends a First Frame, waits for Flow Control, then sends Consecutive Frames.'],
+   iohw:['ECU abstraction layer','I/O hardware abstraction',
+    '<b>IoHwAb</b> gives sensor and actuator SWCs a clean, physical view of the board: “pedal position 50 %” instead of “ADC channel 7, raw 2048”. It has no services layer above it; SWCs reach it through the RTE.',
+    [['Written for','This board: which pin, which ADC channel, which scaling and filtering'],['Below','The MCAL I/O drivers (Adc, Dio, Pwm, Icu) or external chips on SPI']],
+    ['rte','mcalio'],
+    'A pedal sensor SWC reads <code>PedalPos</code> through the RTE. IoHwAb starts the ADC group, converts the raw value to a percentage and checks the redundant second track.'],
    cdd:['Crosses all layers','Complex device drivers (CDD)',
     'The escape hatch for anything too fast or too special for the layered path: fuel injection timed to crank angle, motor-control PWM, a custom sensor protocol. A CDD can access the microcontroller directly and still offer ports to SWCs through the RTE.',
     [['When','Deadlines of microseconds, or hardware AUTOSAR does not standardise'],['Access','Direct to peripherals and interrupts, alongside or instead of MCAL'],['Cost','Not portable: it is rewritten for each microcontroller, so keep it small']],
     ['rte','hw'],
     'An engine ECU fires injectors at a crank angle. Waiting for an RTE task would add jitter, so a CDD reacts in the crank-tooth interrupt and drives the injector output directly.'],
-   ecua:['ECU abstraction layer','ECU abstraction',
-    'Hides how <b>this circuit board</b> is built. It knows which peripherals are on-chip and which sit on external chips over SPI, so the layers above see one uniform interface.',
-    [['On-board devices','External watchdog, system-basis chip (SBC), power supply ICs'],['External devices','Transceivers, external EEPROM or ADC on SPI'],['Interfaces','WdgIf and similar modules pick the right driver, internal or external']],
-    ['svc','memio','mcal'],
+   ecua:['ECU abstraction layer','Onboard device abstraction',
+    'Hides how <b>this circuit board</b> is built for system devices such as watchdogs and power-supply chips: whether they are inside the microcontroller or external chips on SPI, the layers above see one interface.',
+    [['On-board devices','External watchdog, system-basis chip (SBC), power-supply ICs'],['Interfaces','WdgIf picks the right watchdog driver, internal or external']],
+    ['sys','mcal'],
     'WdgM checks that the critical tasks ran. If they did, WdgIf triggers the watchdog, which may be inside the MCU or in an external SBC.'],
    comhw:['ECU abstraction layer','Communication hardware abstraction',
     'One interface per bus type that does not depend on which CAN or Ethernet controller is used, on-chip or external.',
@@ -1201,16 +1216,31 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
    memhw:['ECU abstraction layer','Memory hardware abstraction',
     'Makes flash look like EEPROM, and hides whether storage is internal or external.',
     [['MemIf','Chooses the storage device for each NvM block'],['Fee','Flash EEPROM emulation: writes data in pages, handles erase cycles and wear levelling'],['Ea','EEPROM abstraction for a real (often external) EEPROM']],
-    ['memio','mcalm'],
+    ['mems','mcalm'],
     'Data flash must be erased a whole sector at a time. Fee appends new versions of a block and erases old sectors in the background, so NvM can write small blocks often.'],
-   mcal:['Microcontroller abstraction layer','MCAL: microcontroller and I/O drivers',
-    'The only software that touches registers. Usually supplied by the chip vendor (Infineon, NXP, ST), configured with their tools for the exact part number.',
-    [['Mcu / Gpt / Wdg','Clocks and PLL, general-purpose timers, internal watchdog'],['Port / Dio','Pin modes and multiplexing / reading and writing digital pins'],['Adc / Pwm / Icu','Analogue conversion, PWM outputs, input capture for frequency and duty cycle'],['Spi','Serial link to external chips used by the ECU abstraction']],
+   cryhw:['ECU abstraction layer','Crypto hardware abstraction',
+    '<b>CryIf</b>, the crypto interface, routes each Csm job to the right crypto driver: the HSM, a second crypto chip, or a software library.',
+    [['Why','Csm and its users stay the same whether the key lives in an HSM, in a SHE module or in software'],['Keys','Key slots are addressed by ID; the key value itself stays inside the driver or HSM']],
+    ['crys','mcalcr'],
+    'A low-cost ECU without an HSM uses a software crypto driver; a gateway uses its AURIX HSM. Only the CryIf and driver configuration differ.'],
+   mcal:['Microcontroller abstraction layer','MCAL: microcontroller drivers',
+    'MCAL is the only software that touches registers. It is usually supplied by the chip vendor (Infineon, NXP, ST, Renesas) and configured with their tools for the exact part number. The microcontroller drivers handle the chip itself.',
+    [['Mcu','Clocks, PLL, reset reason, low-power modes'],['Gpt / Wdg','General-purpose timers / internal watchdog'],['Core and RAM tests','Start-up and run-time self-tests for safety ECUs']],
     ['ecua','hw'],
     'Porting the ECU from one microcontroller to another means swapping and reconfiguring MCAL; everything above it can stay the same.'],
+   mcalio:['Microcontroller abstraction layer','MCAL: I/O drivers',
+    'Drivers for the chip\'s pins and analogue and timer peripherals.',
+    [['Port / Dio','Pin modes and multiplexing / reading and writing digital pins'],['Adc','Analogue conversion in groups, triggered by software or hardware'],['Pwm / Icu','PWM outputs / input capture for frequency and duty cycle']],
+    ['iohw','hw'],
+    'IoHwAb asks <code>Adc_StartGroupConversion()</code> for the pedal group; the result arrives in a buffer and IoHwAb scales it.'],
+   mcalcr:['Microcontroller abstraction layer','MCAL: crypto drivers',
+    'The driver for the chip\'s crypto hardware, usually the HSM. It passes jobs to the HSM firmware and returns results; keys never leave the HSM.',
+    [['Runs','AES encryption and CMAC, hashing, signature verification, random numbers, depending on the HSM'],['Alternative','A software crypto library can be configured as a crypto driver on chips without an HSM']],
+    ['cryhw','hw'],
+    'During secure flashing, Dcm asks Csm to verify the image signature; the Crypto driver hands the job to the HSM and reports the result.'],
    mcalc:['Microcontroller abstraction layer','MCAL: communication drivers',
-    'Drivers for the bus controllers built into the microcontroller.',
-    [['Can','Fills hardware message buffers, configures acceptance filters and bit timing, reports bus-off'],['Lin / Fr','LIN master scheduling; FlexRay controller (Fr) with its static and dynamic segments'],['Eth','Ethernet MAC: frame buffers and DMA descriptors']],
+    'Drivers for the communication controllers built into the microcontroller.',
+    [['Can','Fills hardware message buffers, configures acceptance filters and bit timing, reports bus-off'],['Lin','Sends LIN headers and responses; the schedule tables themselves run in LinIf'],['Fr','FlexRay controller with its static and dynamic segments'],['Eth','Ethernet MAC: frame buffers and DMA descriptors'],['Spi','SPI links to external chips: transceivers, SBCs, external EEPROM']],
     ['comhw','hw'],
     '<code>Can_Write()</code> copies an L-PDU into a free hardware mailbox; the CAN controller then handles arbitration, bit stuffing and CRC on its own.'],
    mcalm:['Microcontroller abstraction layer','MCAL: memory drivers',
@@ -1221,8 +1251,8 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
    hw:['Hardware','Microcontroller hardware',
     'The silicon: CPU cores, flash and RAM, timers, ADCs, CAN/LIN/Ethernet controllers, and in modern parts an HSM for security and lockstep cores for safety.',
     [['Reached through','MCAL drivers, and directly by complex drivers'],['Examples','Infineon AURIX TC3xx, NXP S32K, Renesas RH850, ST Stellar']],
-    ['mcal','mcalc','mcalm','cdd'],
-    'Everything above MCAL is the same C code on any chip; only MCAL and complex drivers change when the hardware does.']
+    ['mcal','mcalm','mcalcr','mcalc','mcalio','cdd'],
+    'Change the microcontroller and MCAL and the complex drivers change; change the circuit board and the ECU abstraction changes too. Services, RTE and SWCs stay the same C code.']
   };
   const keys=[...st.querySelectorAll('[data-k]')].map(b=>b.dataset.k);
   const blk=k=>st.querySelector(`[data-k="${k}"]`);
