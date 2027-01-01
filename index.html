@@ -1374,16 +1374,101 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     </tbody></table></div>
 
   <h2>Then → now: environment sensors</h2>
-  <p>The 2007-era car had one long-range radar for ACC and ultrasonic parking sensors. A 2026 car with Level 2+ assistance fuses data from a full sensor set.</p>
+  <p>Environment sensing grew one sensor type at a time. Ultrasonic parking aids came first, lidar and radar arrived with adaptive cruise control in the 1990s, cameras took over lane and sign recognition in the 2000s, and driver-monitoring cameras became a legal requirement in the 2020s. A 2026 car with Level 2+ assistance fuses data from all of them.</p>
+  <figure class="fig" id="st">
+    <div class="fig-h"><span class="cap"><b>Timeline</b> · Evolution of automotive environment sensors, 1982 to 2026</span></div>
+    <div class="fig-b">
+      <p class="small muted as-hint">Click a milestone for details. The filled dot at the right end of each row is where the technology stands in 2026.</p>
+      <div class="scroll"><div class="st" id="st-rows"></div></div>
+      <div class="st-d" id="st-d" aria-live="polite"></div>
+    </div>
+    <div class="fig-f">Years are the first series-production use or the date a regulation applies; earlier research systems are not shown. Sources: manufacturer and supplier announcements, EU Regulation 2019/2144 (General Safety Regulation), US FMVSS 111.</div>
+  </figure>
+  <h3>What each sensor is good at</h3>
   <div class="tbl"><table>
-    <thead><tr><th>Sensor</th><th>Measures</th><th>Strength</th><th>Weakness</th><th>2026 state</th></tr></thead>
+    <thead><tr><th>Sensor</th><th>Measures</th><th>Strength</th><th>Weakness</th></tr></thead>
     <tbody>
-      <tr><td><b>Ultrasonic</b></td><td>Distance, &lt; 5 m</td><td>Cheap, any light</td><td>Short range only</td><td>Parking, low-speed manoeuvring; some OEMs replace with cameras</td></tr>
-      <tr><td><b>Radar (77 GHz)</b></td><td>Range, relative speed (Doppler), angle</td><td>Works in rain, fog, darkness</td><td>Lower angular resolution</td><td><b>4D imaging radar</b> adds elevation and dense point clouds; 8Tx8Rx single-chip transceivers are in mass production</td></tr>
-      <tr><td><b>Camera</b></td><td>Colour image, classification</td><td>Reads signs, lanes, lights</td><td>Glare, darkness, no direct range</td><td>8 MP front cameras; links over SerDes (GMSL, FPD-Link, ASA)</td></tr>
-      <tr><td><b>Lidar</b></td><td>3D point cloud by laser time of flight</td><td>Precise range and shape</td><td>Cost, heavy rain/snow</td><td>Mostly on premium and L3 vehicles</td></tr>
-      <tr><td><b>Interior camera / radar</b></td><td>Driver gaze, occupants, child presence</td><td>Detects drowsiness and distraction</td><td>Privacy design needed</td><td>Driver monitoring required for new EU cars under the General Safety Regulation</td></tr>
+      <tr><td><b>Ultrasonic</b></td><td>Distance, &lt; 5 m</td><td>Cheap, works in any light</td><td>Short range only</td></tr>
+      <tr><td><b>Radar (77 GHz)</b></td><td>Range, relative speed (Doppler), angle</td><td>Works in rain, fog and darkness</td><td>Lower angular resolution</td></tr>
+      <tr><td><b>Camera</b></td><td>Colour image, classification</td><td>Reads signs, lanes and lights</td><td>Glare, darkness, no direct range</td></tr>
+      <tr><td><b>Lidar</b></td><td>3D point cloud by laser time of flight</td><td>Precise range and shape</td><td>Cost, heavy rain or snow</td></tr>
+      <tr><td><b>Interior camera / radar</b></td><td>Driver gaze, occupants, child presence</td><td>Detects drowsiness and distraction</td><td>Needs privacy-aware design</td></tr>
     </tbody></table></div>
+<style>
+/* ---------- Chapter 04: environment sensor timeline ---------- */
+.st{--st-l:150px;min-width:620px}
+.st-ax,.st-row{display:grid;grid-template-columns:var(--st-l) minmax(0,1fr);align-items:center}
+.st-ax{height:24px;font:500 11.5px var(--f-mono);color:var(--ink-2)}
+.st-ax div,.st-tr{position:relative}
+.st-ax span{position:absolute;transform:translateX(-50%)}
+.st-n{font:600 14px/1.2 var(--f-body);padding-right:10px}
+.st-n small{display:block;font:500 11px var(--f-mono);color:var(--ink-2);margin-top:2px}
+.st-tr{height:44px;background-image:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 100%);background-size:calc(100%*10/48) 100%}
+.st-tr .ln{position:absolute;top:21px;height:3px;border-radius:2px;background:var(--st-c);opacity:.55}
+.st-tr button{position:absolute;top:14px;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;border:2.5px solid var(--st-c);background:var(--sheet);cursor:pointer;padding:0;touch-action:manipulation}
+.st-tr button.now{background:var(--st-c)}
+.st-tr button:hover,.st-tr button[aria-pressed="true"]{transform:scale(1.3);box-shadow:0 0 0 3px color-mix(in srgb,var(--st-c) 30%,transparent)}
+.st-tr button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.st-d{margin:12px 0 0;padding:14px 16px;border:1px solid var(--rule);border-left:4px solid var(--st-c,var(--accent));border-radius:8px;background:var(--paper);font-size:14.5px}
+.st-d h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px;font:600 16px var(--f-body)}
+.st-d h4 span{font:600 12px var(--f-mono);color:var(--st-c,var(--accent))}
+.st-d p{margin:0 0 8px;max-width:74ch}.st-d p:last-child{margin-bottom:0}
+.st-d .st-nav{display:flex;flex-direction:row;justify-content:space-between;gap:8px;margin-top:10px}.st-d .st-nav .btn{display:inline-block;width:auto!important;flex:0 1 auto;margin:0}
+@media (max-width:600px){.st{--st-l:92px;min-width:0}.st-n{font-size:12.5px}.st-n small{font-size:10px}.st-ax .y5{display:none}.st-tr button{width:13px;height:13px;margin-left:-6.5px;top:16px;border-width:2px}}
+@media (prefers-reduced-motion:reduce){.st-tr button:hover,.st-tr button[aria-pressed="true"]{transform:none}}
+</style>
+<script>
+/* Chapter 04: environment sensor timeline. Each milestone: [year, label, title, text]; label '2026' marks the present state. */
+(()=>{
+const root=document.getElementById('st-rows'),det=document.getElementById('st-d');if(!root||!det)return;
+const Y0=1980,Y1=2028,px=y=>((y-Y0)/(Y1-Y0)*100).toFixed(2)+'%';
+const S=[
+ ['us','Ultrasonic','40–50 kHz sound','var(--good)',[
+  [1982,'1982','First ultrasonic parking aid','Toyota fits "Back Sonar" to the Corona: sensors in the rear bumper and a display on the dashboard warn of obstacles while reversing. The same time-of-flight principle is used in every parking sensor today.'],
+  [2006,'mid-2000s','Parking space measurement','Side-facing ultrasonic sensors measure the gap while driving past, and semi-automatic parking systems steer the car into it while the driver controls the pedals.'],
+  [2022,'2022','Camera-only parking','Tesla stops fitting ultrasonic sensors and estimates close-range distances from its cameras instead, a first sign that ultrasonic sensors can be replaced.'],
+  [2026,'2026','Today','Still the cheapest way to measure the last metre: parking and low-speed manoeuvring, typically 8 to 12 sensors per car. Some manufacturers replace them with camera-based distance estimation.']]],
+ ['rd','Radar','24 → 77 GHz','var(--accent)',[
+  [1998,'1998','First radar ACC','The Mercedes-Benz S-Class (W220) introduces Distronic, the first radar-based adaptive cruise control, using a 77 GHz long-range radar behind the grille.'],
+  [2003,'2003','Radar-based emergency braking','Honda\'s Collision Mitigation Brake System (Inspire, Japan) uses radar to warn and then brake automatically when a rear-end collision can no longer be avoided.'],
+  [2005,'2005','Short-range radar and stop-and-go','The next S-Class (W221) adds 24 GHz short-range radars to the 77 GHz sensor, so ACC can follow traffic down to a standstill. Corner radars later take on blind-spot and cross-traffic warning.'],
+  [2020,'2020','4D imaging radar','Continental announces the ARS540, described as the first production-ready 4D imaging radar: it measures elevation as well as range, speed and azimuth, with about 300 m range.'],
+  [2026,'2026','Today','A typical Level 2+ car has one front and four corner radars in the 76–81 GHz band (the old 24 GHz wideband band has been phased out). Single-chip CMOS transceivers and 4D imaging radars give dense point clouds; radar remains the sensor that works in rain, fog and darkness.']]],
+ ['cm','Camera','CMOS image sensor','var(--signal)',[
+  [1999,'1999','Stereo camera ACC','Subaru offers camera-based adaptive cruise control on the Japanese-market Legacy Lancaster, using a stereo camera pair to measure distance.'],
+  [2008,'2008','Stereo camera braking','Subaru EyeSight combines stereo cameras with automatic pre-collision braking, showing that cameras alone can support emergency braking.'],
+  [2018,'2018','Rear-view camera required','In the USA, rear-view cameras become mandatory on all new light vehicles (FMVSS 111), making cameras standard equipment.'],
+  [2026,'2026','Today','8 MP front cameras read lanes, signs, lights and objects with neural networks; surround-view cameras cover parking. Video travels over SerDes links (GMSL, FPD-Link, ASA Motion Link) to the ADAS computer.']]],
+ ['ld','Lidar','905 / 1550 nm laser','var(--warn)',[
+  [1992,'1992','Laser distance warning','Mitsubishi introduces a lidar-based distance warning on the Japanese-market Debonair. It warns the driver but does not control speed.'],
+  [1995,'1995','First adaptive cruise control','The Mitsubishi Diamante\'s Preview Distance Control uses lidar to adjust speed by throttle and downshifting: the first ACC, before radar systems arrived.'],
+  [2008,'2008','Low-speed automatic braking','Volvo City Safety uses a short-range infrared laser sensor behind the windscreen to brake automatically in city traffic.'],
+  [2017,'2017','First scanning lidar','The Audi A8 is the first production car with a scanning lidar (Valeo SCALA), developed for its Level 3 traffic-jam system.'],
+  [2021,'2021','Lidar for Level 3','The Honda Legend and Mercedes-Benz S-Class, the first cars approved for SAE Level 3, both use Valeo scanning lidars.'],
+  [2026,'2026','Today','Mostly on premium cars, Level 3 systems and many Chinese EVs with a roof-mounted lidar. Solid-state designs and falling prices are widening its use.']]],
+ ['in','Interior sensing','IR camera, 60 GHz radar','var(--bad)',[
+  [2017,'2017','Driver-monitoring camera','Hands-free highway assistants start using an infrared driver-facing camera to check that the driver is still watching the road (for example GM Super Cruise).'],
+  [2019,'2019','EU General Safety Regulation','Regulation (EU) 2019/2144 is adopted. It makes drowsiness and distraction warnings, among many other systems, mandatory in stages.'],
+  [2024,'2024','Distraction warning for new types','From 7 July 2024, advanced driver distraction warning (ADDW) is required for new vehicle types in the EU, and drowsiness warning for all new vehicles.'],
+  [2026,'2026','Today','Since 7 July 2026, every new car and van in the EU needs a camera-based distraction warning. In-cabin radars also detect a child left behind, which Euro NCAP rewards.']]]
+];
+let h='<div class="st-ax"><div></div><div>';for(let y=1985;y<=2025;y+=5)h+=`<span class="${y%10?'y5':''}" style="left:${px(y)}">${y}</span>`;h+='</div></div>';
+S.forEach(([id,name,sub,c,M],r)=>{h+=`<div class="st-row" style="--st-c:${c}"><div class="st-n">${name}<small>${sub}</small></div><div class="st-tr"><i class="ln" style="left:${px(M[0][0])};right:0"></i>`;
+ M.forEach((m,i)=>{h+=`<button type="button" class="${m[1]==='2026'?'now':''}" style="left:${px(m[0])}" data-r="${r}" data-i="${i}" aria-pressed="false" aria-label="${name}, ${m[1]}: ${m[2]}" title="${m[1]}: ${m[2]}"></button>`});h+='</div></div>'});
+root.innerHTML=h;
+const flat=[];S.forEach((s,r)=>s[4].forEach((m,i)=>flat.push([r,i])));flat.sort((a,b)=>S[a[0]][4][a[1]][0]-S[b[0]][4][b[1]][0]||a[0]-b[0]);
+const show=(r,i,focus)=>{const [,name,,c,M]=S[r],m=M[i];
+ root.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===r&&+b.dataset.i===i?'true':'false'));
+ const k=flat.findIndex(x=>x[0]===r&&x[1]===i),pv=flat[k-1],nx=flat[k+1];
+ const lab=x=>{const mm=S[x[0]][4][x[1]];return `${mm[1]} · ${S[x[0]][1]}`};
+ det.style.setProperty('--st-c',c);
+ det.innerHTML=`<h4>${m[2]}<span>${name} · ${m[1]}</span></h4><p>${m[3]}</p><div class="st-nav">${pv?`<button type="button" class="btn" data-go="${pv}">← ${lab(pv)}</button>`:'<span></span>'}${nx?`<button type="button" class="btn" data-go="${nx}">${lab(nx)} →</button>`:'<span></span>'}</div>`;
+ if(focus)root.querySelector(`button[data-r="${r}"][data-i="${i}"]`).focus({preventScroll:true})};
+root.addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(b)show(+b.dataset.r,+b.dataset.i)});
+det.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){const [r,i]=b.dataset.go.split(',').map(Number);show(r,i,true)}});
+show(0,0);
+})();
+</script>
 
   <h2>Actuators and power stages</h2>
   <div class="cols">
