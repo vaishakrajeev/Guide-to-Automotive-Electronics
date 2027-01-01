@@ -1592,7 +1592,7 @@ show(0,0);
   <figure class="fig" id="ve">
     <div class="fig-h"><span class="cap"><b>Timeline</b> · Evolution of the vehicle electrical system, 1912 to 2026</span></div>
     <div class="fig-b">
-      <p class="small muted as-hint">Click a milestone for details. The filled dot at the right end of each row is where things stand in 2026; the dashed line marks the Bosch reference book (2007).</p>
+      <p class="small muted as-hint">Click a milestone for details. The filled dot at the right end of each row is where things stand in 2026.</p>
       <div class="scroll"><div class="st ve" id="ve-rows"></div></div>
       <div class="st-d" id="ve-d" aria-live="polite"></div>
     </div>
@@ -1601,8 +1601,6 @@ show(0,0);
   <style>
   .ve{--st-l:190px}.ve .st-tr{background-image:none}
   .ve .st-tr .gl,.ve .st-ax .gl{position:absolute;top:0;bottom:0;width:1px;background:var(--rule)}
-  .ve .st-tr .bk{position:absolute;top:0;bottom:0;border-left:1.5px dashed var(--ink-2);opacity:.55}
-  .ve .st-ax .bkl{position:absolute;top:-2px;transform:translateX(4px);font:600 10.5px var(--f-mono);color:var(--ink-2)}
   </style>
   <script>
   /* Chapter 05: electrical system timeline. Each milestone: [year, label, title, text]; label '2026' marks the present state. */
@@ -1646,8 +1644,8 @@ show(0,0);
     [2026,'2026','Today','Energy management is software in the power-distribution ECUs; safety-relevant systems get two independent power channels monitored by the functional-safety concept.']]]
   ];
   const decades=[];for(let y=1910;y<=2030;y+=10)decades.push(y);
-  let h='<div class="st-ax"><div></div><div>';decades.forEach(y=>h+=`<span class="${y%20?'y5':''}" style="left:${px(y)}">${y}</span>`);h+=`<i class="bkl" style="left:${px(2007)};top:-14px">book</i></div></div>`;
-  S.forEach(([id,name,sub,c,M],r)=>{h+=`<div class="st-row" style="--st-c:${c}"><div class="st-n">${name}<small>${sub}</small></div><div class="st-tr">${decades.map(y=>`<i class="gl" style="left:${px(y)}"></i>`).join('')}<i class="bk" style="left:${px(2007)}"></i><i class="ln" style="left:${px(M[0][0])};right:0"></i>`;
+  let h='<div class="st-ax"><div></div><div>';decades.forEach(y=>h+=`<span class="${y%20?'y5':''}" style="left:${px(y)}">${y}</span>`);h+='</div></div>';
+  S.forEach(([id,name,sub,c,M],r)=>{h+=`<div class="st-row" style="--st-c:${c}"><div class="st-n">${name}<small>${sub}</small></div><div class="st-tr">${decades.map(y=>`<i class="gl" style="left:${px(y)}"></i>`).join('')}<i class="ln" style="left:${px(M[0][0])};right:0"></i>`;
    M.forEach((m,i)=>{h+=`<button type="button" class="${m[1]==='2026'?'now':''}" style="left:${px(m[0])}" data-r="${r}" data-i="${i}" aria-pressed="false" aria-label="${name}, ${m[1]}: ${m[2]}" title="${m[1]}: ${m[2]}"></button>`});h+='</div></div>'});
   root.innerHTML=h;
   const flat=[];S.forEach((s,r)=>s[4].forEach((m,i)=>flat.push([r,i])));flat.sort((a,b)=>S[a[0]][4][a[1]][0]-S[b[0]][4][b[1]][0]||a[0]-b[0]);
