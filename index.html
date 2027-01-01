@@ -1006,7 +1006,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     'A 0–16 V input through a 3:1 divider reaches the 5 V ADC at no more than 5.3 V, so a small clamp keeps it safe and 1 LSB of a 12-bit ADC equals about 3.7 mV on the input.'],
    mcu:['The brain','Microcontroller',
     'One chip holding the CPU, memory and every peripheral the ECU needs. Automotive parts are qualified to AEC-Q100 for -40 °C to +125 °C and carry safety and security features that consumer chips lack.',
-    [['Inside','CPU cores, flash and RAM, ADC, timers, bus controllers, watchdog and HSM'],['Families','Infineon AURIX, NXP S32K and S32, Renesas RH850, ST Stellar'],['Software view','MCAL drivers are the only code that touches its registers']],
+    [['Inside','CPU cores, flash and RAM, ADC, timers, bus controllers, watchdog and HSM, GPIO and interrupt controller, serial links and DMA'],['Families','Infineon AURIX, NXP S32K and S32, Renesas RH850, ST Stellar'],['Software view','MCAL drivers are the only code that touches its registers']],
     ['inp','out','pwr','trx'],
     'A body module may use a single-core Cortex-M at 80 MHz; a brake controller uses a multicore AURIX with lockstep cores at 300 MHz.'],
    cpu:['Inside the MCU','CPU cores (lockstep)',
@@ -1039,6 +1039,16 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     [['Window watchdog','Must be serviced neither too early nor too late, so it catches both a hung and a runaway program'],['External watchdog','In an SBC with its own clock, so it still works if the MCU clock fails'],['HSM','Separate core with private memory, AES and true random number generator; keys never leave it'],['HSM uses','Secure boot, SecOC MACs, UDS 0x27/0x29 authentication']],
     ['cpu','mem','pwr'],
     'At power-up the HSM checks the signature of the application before the main cores start it. A tampered image fails the check and the ECU stays in the bootloader.'],
+   gpio:['Inside the MCU','GPIO · interrupt controller',
+    'Digital pins the software can read and drive, and the interrupt controller that lets hardware events stop the running code when something urgent happens.',
+    [['GPIO','Pins set up by registers as inputs or outputs, with pull-ups and pin multiplexing (MCAL Port and Dio drivers)'],['Uses','Switch inputs, relay and lamp-driver enables, chip selects, wake-up lines'],['Interrupt controller','Gives every event a priority, so time-critical ones run first and can interrupt less urgent ones']],
+    ['inp','out','cpu'],
+    'A crank-tooth interrupt preempts a CAN receive interrupt: a late tooth would mistime injection, while the CAN frame can wait a few microseconds in its hardware buffer.'],
+   ser:['Inside the MCU','SPI · UART · I²C · DMA',
+    'Serial links to other chips on the same board, and a DMA engine that moves data without using the CPU.',
+    [['SPI','Fast link to the system-basis chip, smart power switches, external EEPROM and transceivers with diagnostics'],['UART','The basis of LIN, and debug consoles'],['I²C','Slower board-level chips such as some sensors and EEPROMs'],['DMA','Copies ADC results, Ethernet frames and SPI data between peripherals and memory on its own']],
+    ['pwr','out','adc','com','cpu'],
+    'Every PWM period, DMA copies the three motor phase currents from the ADC into RAM, so the control loop starts with fresh data without spending CPU time on copying.'],
    out:['Power electronics','Output stage',
     'Switches the currents that move things, far more than a microcontroller pin can supply, and reports when something is wrong.',
     [['Low-side switch','Connects the load to ground: injectors, relay coils, solenoids'],['High-side switch','Connects the load to battery: lamps, heaters; smart switches add current sensing'],['H-bridge','Four switches drive a DC motor both ways: windows, throttle, mirrors'],['Inductive loads','Flyback or clamp path for the energy stored in the coil'],['Diagnostics','Open load, short to battery, short to ground, over-temperature become DTCs']],
@@ -1060,7 +1070,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
     ['trx'],
     'A workshop tester on the OBD port reaches this ECU through the gateway, which forwards diagnostic requests onto the right bus.']
   };
-  const ord=['pwr','sens','inp','mcu','cpu','mem','adc','tim','com','wdg','out','load','trx','net'];
+  const ord=['pwr','sens','inp','mcu','cpu','mem','adc','tim','com','wdg','gpio','ser','out','load','trx','net'];
   const ex=document.getElementById('hw-exp'),host=document.getElementById('dg-ecu');if(!ex||!host)return;
   let gs=[];const g=k=>gs.find(x=>x.dataset.k===k);
   function show(k,focus){
@@ -1085,25 +1095,8 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   })();
   </script>
 
-  <h2>Inside the microcontroller</h2>
-  <p>The microcontroller is where the ECU's software meets the physical world through on-chip peripherals. The same handful appears in every automotive MCU, from a small Arm Cortex-M in a seat module to a multicore AURIX in a brake controller.</p>
-  <div class="tbl"><table>
-    <thead><tr><th>Peripheral</th><th>What it does</th><th>Automotive example</th></tr></thead>
-    <tbody>
-      <tr><td>GPIO</td><td>Digital in/out pins configured by registers</td><td>Switch inputs, relay and lamp drivers, chip selects</td></tr>
-      <tr><td>ADC</td><td>Converts a voltage to a number (typically 12 bit); queued or triggered scans</td><td>Sensor voltages, motor phase currents synchronised to PWM</td></tr>
-      <tr><td>Timers / PWM</td><td>Counters with compare and capture channels</td><td>Injector and ignition timing, motor PWM, wheel-speed frequency capture</td></tr>
-      <tr><td>UART, SPI, I²C</td><td>Serial links to other chips</td><td>SBCs, smart switches, EEPROM, LIN (UART-based)</td></tr>
-      <tr><td>CAN / CAN FD, Ethernet MAC</td><td>Network controllers with message filtering and buffers</td><td>Every networked ECU; zone controllers</td></tr>
-      <tr><td>DMA</td><td>Moves data between peripherals and memory without the CPU</td><td>ADC result buffers, Ethernet frames</td></tr>
-      <tr><td>Interrupt controller</td><td>Prioritises events so time-critical ones run first</td><td>Crank-tooth interrupt preempts a CAN receive</td></tr>
-      <tr><td>Watchdog, lockstep, ECC</td><td>Detect a stuck program, CPU faults and memory bit errors</td><td>ASIL C/D controllers (brakes, steering, airbag)</td></tr>
-      <tr><td>HSM</td><td>Isolated security core with crypto accelerators and key storage</td><td>Secure boot, SecOC, diagnostic authentication</td></tr>
-    </tbody></table></div>
-  <p class="small muted">Typical families: Arm Cortex-M (body and comfort, STM32/S32K), Infineon TriCore AURIX (powertrain, chassis, gateways), Arm Cortex-R (safety controllers), Arm Cortex-A SoCs (central compute and infotainment).</p>
-
   <h2>AUTOSAR Classic software stack</h2>
-  <p>AUTOSAR separates application logic from hardware so the same software component can move between ECUs and suppliers. Application components talk only to the RTE; the basic software (BSW) does the rest.</p>
+  <p>Every peripheral inside the microcontroller in Fig. 3.2 is driven by a small vendor-supplied driver, the <b>MCAL</b>, the lowest layer of the AUTOSAR stack below. AUTOSAR separates application logic from hardware so the same software component can move between ECUs and suppliers. Application components talk only to the RTE; the basic software (BSW) does the rest.</p>
   <figure class="fig">
     <div class="fig-h"><span class="cap"><b>Fig. 3.3</b> · Layered architecture</span></div>
     <div class="fig-b">
@@ -3676,19 +3669,19 @@ $$('#ev-mode button').forEach(b=>b.onclick=()=>evSet(b.dataset.m)); evSet('drive
 /* ---------- ECU internal ---------- */
 (function(){
   let s='';
-  const w=[['M130 150 H158',1],['M290 150 H318',1],['M550 150 H578',1],['M710 150 H738',1],['M435 46 V58',1],['M435 250 V268',0],['M550 294 H598',0]];
+  const w=[['M130 150 H158',1],['M290 150 H318',1],['M550 150 H578',1],['M710 150 H738',1],['M435 46 V58',1],['M435 296 V314',0],['M550 340 H598',0]];
   w.forEach(([d,a])=>s+=P(d,'wire',a?'marker-end="url(#ah)"':''));
   const G=(k,o)=>`<g class="hk" data-k="${k}">${o}</g>`;
   s+=G('sens',B(10,120,120,60,'Sensors','switches · inputs'));
   s+=G('inp',B(160,120,130,60,'Input stage','filter · clamp|ADC scaling'));
-  s+=G('mcu',`<rect class="blk acc" x="320" y="60" width="230" height="190" rx="8"/>`+T(435,80,'Microcontroller','t','middle'));
-  [['cpu','CPU cores','lockstep'],['mem','Flash · RAM','ECC'],['adc','ADC',''],['tim','Timers · PWM',''],['com','CAN · LIN · Eth',''],['wdg','Watchdog · HSM','']].forEach((b,i)=>s+=G(b[0],B(332+(i%2)*106,92+Math.floor(i/2)*50,100,40,b[1],b[2])));
+  s+=G('mcu',`<rect class="blk acc" x="320" y="60" width="230" height="236" rx="8"/>`+T(435,80,'Microcontroller','t','middle'));
+  [['cpu','CPU cores','lockstep'],['mem','Flash · RAM','ECC'],['adc','ADC',''],['tim','Timers · PWM',''],['com','CAN · LIN · Eth',''],['wdg','Watchdog · HSM',''],['gpio','GPIO','interrupts'],['ser','SPI · UART · I²C','DMA']].forEach((b,i)=>s+=G(b[0],B(332+(i%2)*106,92+Math.floor(i/2)*50,100,40,b[1],b[2])));
   s+=G('out',B(580,120,130,60,'Output stage','high/low-side|H-bridge'));
   s+=G('load',B(740,120,72,60,'Loads',''));
   s+=G('pwr',B(250,6,370,40,'Power supply','12 V → 5 V / 3.3 V · reverse-polarity and load-dump protection'));
-  s+=G('trx',B(320,270,230,48,'Transceivers','CAN FD · LIN · 100BASE-T1 PHY'));
-  s+=G('net',B(600,270,140,48,'Vehicle network',''));
-  mount('dg-ecu',820,326,s,'Generic ECU hardware architecture');
+  s+=G('trx',B(320,316,230,48,'Transceivers','CAN FD · LIN · 100BASE-T1 PHY'));
+  s+=G('net',B(600,316,140,48,'Vehicle network',''));
+  mount('dg-ecu',820,372,s,'Generic ECU hardware architecture');
 })();
 
 /* ---------- ECU explorer ---------- */
