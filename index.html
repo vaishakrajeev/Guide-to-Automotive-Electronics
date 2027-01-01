@@ -197,6 +197,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
 /* ECU catalogue */
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .ecugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ecu-net{min-width:640px}.ecu-net .nk{cursor:pointer;-webkit-tap-highlight-color:transparent}.ecu-net .nk:focus{outline:none}.ecu-net .nk:hover .blk,.ecu-net .nk:focus-visible .blk{stroke:var(--signal);stroke-width:2}.ecu-net .nk.nsel .blk{fill:var(--signal-soft);stroke:var(--signal);stroke-width:2.6}.ecu-net .nk.nnb .blk{stroke:var(--signal);stroke-dasharray:4 3;stroke-width:1.8}.ecu-net .dim{opacity:.28}.ecu-net .eth{stroke:var(--accent);stroke-width:3;fill:none}.ecu-net .lin{stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:5 3;fill:none}.ecu-net .dl{font:600 10.5px var(--f-mono);letter-spacing:.06em;fill:var(--ink-2)}.ecu-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0}.ecu-key span{display:inline-flex;align-items:center;gap:6px}.ecu-key i{display:inline-block;width:18px;height:10px;border-radius:3px}.ecu-key .k-sel{background:var(--signal-soft);box-shadow:inset 0 0 0 2px var(--signal)}.ecu-key .k-nb{box-shadow:inset 0 0 0 1.5px var(--signal);background:transparent;border:1px dashed var(--signal)}.ecu-key .k-bus{height:3px;background:var(--ink)}.ecu-key .k-eth{height:3px;background:var(--accent)}.ecu-key .k-lin{height:0;border-top:2px dashed var(--ink-2)}
 .ecu{border:1px solid var(--rule);background:var(--paper);border-radius:8px;padding:10px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;min-width:0}
 .ecu b{display:block;font:600 13px var(--f-mono)}
 .ecu span{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.35;margin-top:2px}
@@ -958,11 +959,13 @@ td.num,th.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-s
   <p class="lede">A modern car carries anywhere from 30 to over 100 ECUs. Each one is a small embedded computer that reads inputs, runs control software and drives outputs, and they are grouped into functional domains.</p>
 
   <h2>ECU explorer</h2>
+  <p>A modern car has dozens of ECUs, grouped by domain. Each domain shares a bus, and a central gateway connects the domains, the diagnostic port and the telematics unit to each other. The map below shows a typical domain architecture; click an ECU to see what it does and which other ECUs it works with.</p>
   <figure class="fig">
-    <div class="fig-h"><span class="cap"><b>Fig. 3.1</b> · Select a domain, then an ECU to see its block diagram</span></div>
+    <div class="fig-h"><span class="cap"><b>Fig. 3.1</b> · The vehicle network of ECUs: click an ECU, or pick a domain</span></div>
     <div class="fig-b">
       <div class="chips" id="ecu-dom" role="group" aria-label="Domain"></div>
-      <div class="ecugrid" id="ecu-grid"></div>
+      <div class="scroll"><div id="ecu-grid" class="ecu-net"></div></div>
+      <p class="small muted ecu-key"><span><i class="k-sel"></i>selected</span><span><i class="k-nb"></i>works with the selected ECU</span><span><i class="k-bus"></i>CAN / CAN FD bus</span><span><i class="k-eth"></i>Automotive Ethernet</span><span><i class="k-lin"></i>LIN</span></p>
       <div class="ecu-detail" id="ecu-detail"></div>
     </div>
   </figure>
@@ -3757,14 +3760,42 @@ const ECU_MORE={
  CGW:['The central gateway connects all the domain buses and the OBD port. It routes each frame or PDU to the buses that need it, converts between CAN, CAN FD and Ethernet, and blocks anything not in its routing table. It enforces diagnostic security (only an authenticated tester may reach some services), often hosts the intrusion detection system and coordinates OTA updates across ECUs.',
   [['ECM','powertrain signals routed to other domains'],['ESC','chassis signals routed to ADAS and cluster'],['BCM','body signals and power modes'],['ADCU','vehicle data for ADAS'],['IVI','vehicle data, filtered by the firewall'],['TCM','OTA packages and remote commands from the backend']]]
 };
+/* Fig. 3.1: vehicle network map. Positions: [x, y] of each ECU box (60 × 34). */
+const ECU_POS={ECM:[20,26],TCU:[84,26],VCU:[148,26],BMS:[212,26],MCU:[276,26],OBC:[340,26],
+ ESC:[480,26],EPS:[570,26],ACU:[660,26],EPB:[750,26],
+ IVI:[560,140],IPC:[660,140],TCM:[760,140],
+ BCM:[40,356],HVAC:[190,356],PEPS:[290,356],DCU:[120,404],
+ FCM:[480,356],RDR:[570,356],ADCU:[660,356],PAS:[750,356],CGW:[370,176]};
+function ecuNet(){
+  const W=60,H=34,BT=80,BB=340,ET=203,sel=ECU_MORE[ecuSel]?ECU_MORE[ecuSel][1].map(x=>x[0]):[];
+  const dm=d=>ecuDom!=='all'&&d!==ecuDom&&d!=='gw'?' dim':'';
+  let s='';
+  // buses and links to the gateway
+  s+=`<g class="${dm('pt')}">${P(`M14 ${BT} H400 V176`,'bus')}${T(14,BT+18,'POWERTRAIN · CAN FD','dl')}</g>`;
+  s+=`<g class="${dm('ch')}">${P(`M460 176 V${BT} H842`,'bus')}${T(842,BT+18,'CHASSIS · CAN FD','dl','end')}</g>`;
+  s+=`<g class="${dm('bd')}">${P(`M14 ${BB} H400 V232`,'bus')}${T(14,BB-8,'BODY · CAN','dl')}${P('M70 390 V421 H120','lin')}${T(74,434,'LIN','dl')}</g>`;
+  s+=`<g class="${dm('ad')}">${P(`M460 232 V${BB} H842`,'bus')}${T(842,BB-8,'ADAS · CAN FD + ETHERNET','dl','end')}</g>`;
+  s+=`<g class="${dm('ic')}">${P(`M490 ${ET} H842`,'eth')}${T(842,ET+18,'INFOTAINMENT · ETHERNET','dl','end')}</g>`;
+  s+=`<g class="${ecuDom!=='all'?'dim':''}">${P('M300 203 H370','eth')}<rect x="190" y="186" width="110" height="34" rx="6" style="fill:var(--paper);stroke:var(--ink-2);stroke-dasharray:5 3;stroke-width:1.4"/>${T(245,208,'OBD-II port','t','middle')}${T(245,240,'UDS on CAN · DoIP','dl','middle')}</g>`;
+  // stubs + boxes
+  ECUS.forEach(([k,,d])=>{const pos=ECU_POS[k];if(!pos)return;const [x,y]=pos,cx=x+W/2;let stub='';
+    if(k==='CGW'){}else if(k==='DCU'){}
+    else if(y<BT)stub=P(`M${cx} ${y+H} V${BT}`,'wire');
+    else if(y>BB)stub=P(`M${cx} ${BB} V${y}`,'wire');
+    else stub=P(`M${cx} ${y+H} V${ET}`,'wire');
+    const w=k==='CGW'?120:W,h=k==='CGW'?56:H,cls=`nk${k===ecuSel?' nsel':''}${sel.includes(k)?' nnb':''}${dm(k==='CGW'?'gw':d)}`;
+    const o=ECUS.find(e=>e[0]===k);
+    s+=`<g class="${cls}" data-e="${k}" tabindex="0" role="button" aria-pressed="${k===ecuSel}" aria-label="${o[1]}"><title>${o[1]}</title>${stub}${k==='CGW'?B(x,y,w,h,'Central gateway','CGW · firewall','acc'):B(x,y,w,h,k,'')}</g>`});
+  mount('ecu-grid',860,440,s,'Vehicle network of ECUs');
+  $$('#ecu-grid .nk').forEach(g=>{const go=()=>{const k=g.dataset.e,o=ECUS.find(x=>x[0]===k);if(ecuDom!=='all'&&o[2]!==ecuDom)ecuDom='all';ecuSel=k;ecuRender();$('#ecu-grid .nk.nsel')?.focus({preventScroll:true})};g.onclick=go;g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}});
+}
 let ecuDom='all',ecuSel='ESC';
 function ecuRender(){
   $('#ecu-dom').innerHTML=[['all','All']].concat(Object.entries(DOMS)).map(([k,v])=>`<button class="btn" aria-pressed="${k===ecuDom}" data-d="${k}" style="${k===ecuDom?'background:var(--ink);color:var(--paper);border-color:var(--ink)':''}">${v}</button>`).join('');
   $$('#ecu-dom button').forEach(b=>b.onclick=()=>{ecuDom=b.dataset.d;ecuRender()});
   const list=ECUS.filter(e=>ecuDom==='all'||e[2]===ecuDom);
   if(!list.find(e=>e[0]===ecuSel))ecuSel=list[0][0];
-  $('#ecu-grid').innerHTML=list.map(e=>`<button class="ecu" aria-pressed="${e[0]===ecuSel}" data-e="${e[0]}"><b>${e[0]}</b><span>${e[1]}</span></button>`).join('');
-  $$('#ecu-grid .ecu').forEach(b=>b.onclick=()=>{ecuSel=b.dataset.e;ecuRender()});
+  ecuNet();
   const e=ECUS.find(x=>x[0]===ecuSel);
   $('#ecu-detail').innerHTML=`<h3 style="margin-top:0">${e[1]} (${e[0]})</h3><p>${e[3]}</p>
    <div class="io-wrap"><div class="io col" style="display:flex;flex-direction:column;gap:6px"><span class="io-h">Inputs</span>${e[4].map(x=>`<span style="border:1px solid var(--rule-2);border-radius:6px;padding:6px 9px;font-size:13px;background:var(--sheet)">${x}</span>`).join('')}</div>
@@ -3772,7 +3803,7 @@ function ecuRender(){
    <div style="display:flex;flex-direction:column;gap:6px"><span class="io-h">Outputs</span>${e[5].map(x=>`<span style="border:1px solid var(--rule-2);border-radius:6px;padding:6px 9px;font-size:13px;background:var(--sheet)">${x}</span>`).join('')}</div></div>
    <div class="meta" style="margin-top:12px"><span>Network <b>${e[6]}</b></span><span>Typical ASIL <b>${e[7]}</b> <span class="small">(set by each OEM's HARA)</span></span></div>
    ${ECU_MORE[e[0]]?`<div class="ecu-more"><h4>How it works</h4><p>${ECU_MORE[e[0]][0]}</p><h4>Works with these ECUs</h4><ul class="ecu-links">${ECU_MORE[e[0]][1].map(([k,w])=>{const o=ECUS.find(x=>x[0]===k);return `<li><button type="button" class="ecu-lk" data-e="${k}" title="Open ${o?o[1]:k}">${k}</button><span><b>${o?o[1]:k}</b> · ${w}</span></li>`}).join('')}</ul><p class="small muted">Click an ECU to open it. Exact signals differ between manufacturers and architectures.</p></div>`:''}`;
-  $$('#ecu-detail .ecu-lk').forEach(b=>b.onclick=()=>{const k=b.dataset.e,o=ECUS.find(x=>x[0]===k);if(!o)return;if(ecuDom!=='all'&&o[2]!==ecuDom)ecuDom='all';ecuSel=k;ecuRender();const d=$('#ecu-detail');const r=d.getBoundingClientRect();if(r.top<0)d.scrollIntoView({behavior:'smooth',block:'start'});$('#ecu-grid .ecu[aria-pressed="true"]')?.focus({preventScroll:true})});
+  $$('#ecu-detail .ecu-lk').forEach(b=>b.onclick=()=>{const k=b.dataset.e,o=ECUS.find(x=>x[0]===k);if(!o)return;if(ecuDom!=='all'&&o[2]!==ecuDom)ecuDom='all';ecuSel=k;ecuRender();const d=$('#ecu-detail');const r=d.getBoundingClientRect();if(r.top<0)d.scrollIntoView({behavior:'smooth',block:'start'});$('#ecu-grid .nk.nsel')?.focus({preventScroll:true})});
 }
 ecuRender();
 
