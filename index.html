@@ -6203,8 +6203,7 @@ function draw(){
   s+=`<path d="M${X+200} ${cy0} V${py+30}" style="stroke:var(--ink-2);stroke-dasharray:3 3"/>`;
   s+=`<path d="M${X+180} ${cy0+9} H${X+120} V280" style="stroke:${C[86]};stroke-width:${on?3:2}"/><text x="${X+150}" y="${cy0+4}" class="t" style="fill:${C[86]}">86</text>`;
   s+=`<path d="M${X+220} ${cy0+9} H${X+300} V280" style="stroke:${C[85]};stroke-width:${on?3:2}"/><text x="${X+234}" y="${cy0+4}" class="t" style="fill:${C[85]}">85</text>`;
-  s+=`<path d="M${X+60} 280 H${X+120}" style="stroke:${C[86]};stroke-width:2"/><path d="M${X+40} 280 l18 -8" style="stroke:var(--ink);stroke-width:2"/><circle cx="${X+38}" cy="280" r="3" style="fill:var(--ink)"/><text x="${X+10}" y="300" class="s">switch / ECU output (KL15)</text>`;
-  if(on)s+=`<path d="M${X+40} 280 H${X+60}" style="stroke:var(--ink);stroke-width:2"/>`;
+  s+=`<path d="M${X+60} 280 H${X+120}" style="stroke:${C[86]};stroke-width:2"/><path d="${on?`M${X+40} 280 H${X+60}`:`M${X+40} 280 l18 -8`}" style="stroke:var(--ink);stroke-width:2"/><circle cx="${X+38}" cy="280" r="3" style="fill:var(--ink)"/><circle cx="${X+60}" cy="280" r="2.5" style="fill:var(--ink)"/><text x="${X+10}" y="300" class="s">switch / ECU output (KL15)</text>`;
   s+=`<path d="M${X+290} 280 H${X+310} M${X+294} 286 H${X+306} M${X+298} 292 H${X+302}" style="stroke:var(--ink);stroke-width:2"/><text x="${X+318}" y="290" class="s">KL31 ground</text>`;
   el.innerHTML=`<svg class="dg" viewBox="0 0 ${X+520} 310" role="img" aria-label="Relay base view with DIN 72552 terminal numbers and circuit">${s}</svg>`;
   el.querySelectorAll('.pin').forEach(g=>{const f=()=>{sel=g.dataset.p;draw();el.querySelector(`.pin[data-p="${sel}"]`)?.focus()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
